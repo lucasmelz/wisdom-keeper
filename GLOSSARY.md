@@ -60,6 +60,10 @@ _Avoid_: PvP, battle mode
 The program-controlled side in a Versus mode game. It sees only what a human player in its seat would see.
 _Avoid_: AI, bot, CPU
 
+**Room**:
+An online Versus mode game between two players, joined by opening the link its host shares.
+_Avoid_: Lobby, match, session
+
 **Gallery**:
 The part of the app for viewing every Card in 3D, as study material, outside of play.
 _Avoid_: Collection, encyclopedia
