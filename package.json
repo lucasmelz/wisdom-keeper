@@ -7,7 +7,8 @@
 		"dev": "vite",
 		"build": "vite build",
 		"lint": "biome check --write .",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"prototype:versus-board": "vite --open '/?prototype=versus-board'"
 	},
 	"dependencies": {
 		"@react-three/drei": "^9.121.5",
