@@ -5,7 +5,7 @@ type CardsCommonProps = {
 	name: string;
 	description: string;
 	image: string;
-	backgroundImage?: string;
+	backgroundImage: string;
 	backgroundColor?: string;
 	fontColor?: string;
 };

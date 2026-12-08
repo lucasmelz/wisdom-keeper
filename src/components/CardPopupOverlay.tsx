@@ -2,7 +2,7 @@ import { Canvas } from "@react-three/fiber";
 // biome-ignore lint/style/useImportType: <explanation>
 import React, { Suspense } from "react";
 import { useGameState } from "../hooks/useGameState";
-import Card from "./Card";
+import { Card } from "../shared/Card";
 
 export const CardPopupOverlay: React.FC = () => {
 	const { cardPopupState, hideCardPopup } = useGameState();
@@ -25,16 +25,16 @@ export const CardPopupOverlay: React.FC = () => {
 					<directionalLight position={[5, 5, 5]} intensity={1} />
 
 					<Suspense fallback={null}>
-						<Card
-							position={[0, 0, -50]}
-							rotation={[0, 0, 0]}
-							title={card.name}
-							description={card.description}
-							imagePath={card.image}
-							scale={5} // Larger scale for better visibility in the popup
-							fontColor={card.fontColor}
-							backgroundImage={backgroundImage}
-						/>
+						{/* Larger scale for better visibility in the popup */}
+						<group position={[0, 0, -50]} scale={5}>
+							<Card
+								title={card.name}
+								description={card.description}
+								image={card.image}
+								background={backgroundImage}
+								fontColor={card.fontColor}
+							/>
+						</group>
 					</Suspense>
 				</Canvas>
 			</div>

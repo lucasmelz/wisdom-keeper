@@ -4,7 +4,7 @@ import { animated, useChain, useSpring, useSpringRef } from "react-spring";
 import * as THREE from "three";
 import { useGameState } from "../hooks/useGameState";
 import { useNormalizedCoordinates } from "../hooks/useNormalizedCoordinates";
-import Card from "./Card";
+import { Card } from "../shared/Card";
 
 const AnimatedGroup = animated("group");
 
@@ -85,16 +85,20 @@ const Scenario = () => {
 				position={transformAnimation.position}
 				scale={transformAnimation.scale}
 			>
-				<Card
-					title={deck[0].name}
-					description={deck[0].description}
-					imagePath={deck[0].image}
-					backgroundImage={deck[0].backgroundImage}
-					fontColor={deck[0].fontColor}
+				{/* biome-ignore lint/a11y/useKeyWithClickEvents: a 3D group has no keyboard focus */}
+				<group
 					position={initialPositionCard}
 					rotation={[Math.PI, Math.PI / 1.42, Math.PI]}
 					onClick={handleCardClick}
-				/>
+				>
+					<Card
+						title={deck[0].name}
+						description={deck[0].description}
+						image={deck[0].image}
+						background={deck[0].backgroundImage}
+						fontColor={deck[0].fontColor}
+					/>
+				</group>
 			</AnimatedGroup>
 
 			<Environment preset="sunset" background map={envMap} />

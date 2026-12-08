@@ -8,8 +8,8 @@ import * as THREE from "three";
 import { useSettings } from "../app/settings";
 import { getSlots } from "../data/getSlots";
 import { useGameState } from "../hooks/useGameState";
+import { Card } from "../shared/Card";
 import type { Language } from "../types/types";
-import Card from "./Card";
 import AnimatedLine from "./Line";
 
 // Clamp function to keep values within bounds
@@ -51,16 +51,15 @@ const SlotMesh: React.FC<{
 	if (placedCard) {
 		return (
 			<group>
-				<Card
-					position={pos}
-					rotation={[-Math.PI / 2, 0, 0]}
-					title={placedCard.name}
-					description={placedCard.description}
-					imagePath={placedCard.image}
-					scale={1.39}
-					fontColor={placedCard.fontColor}
-					backgroundImage={backgroundImage}
-				/>
+				<group position={pos} rotation={[-Math.PI / 2, 0, 0]} scale={1.39}>
+					<Card
+						title={placedCard.name}
+						description={placedCard.description}
+						image={placedCard.image}
+						background={backgroundImage}
+						fontColor={placedCard.fontColor}
+					/>
+				</group>
 
 				{/* Hover overlay */}
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: <explanation> */}

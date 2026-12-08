@@ -32,8 +32,8 @@ import {
 	unfulfilledDependencyToast,
 } from "../data/getToasts";
 import { useGameState } from "../hooks/useGameState";
+import { Card } from "../shared/Card";
 import type { CardPhase, CardState } from "../types/types";
-import Card from "./Card";
 
 interface CarouselConfig {
 	position: readonly [number, number, number];
@@ -395,18 +395,22 @@ const AnimatedCard: React.FC<CardState> = ({
 			scale={scale}
 			{...(dragBindings() as AnimatedProps<AnimatedComponent<"group">>)}
 		>
-			<Card
-				title={cardProps.name}
-				description={cardProps.description}
-				imagePath={cardProps.image}
+			{/* biome-ignore lint/a11y/useKeyWithClickEvents: a 3D group has no keyboard focus */}
+			<group
 				position={cardProps.position}
 				rotation={cardProps.rotation}
 				scale={cardProps.scale}
-				fontColor={cardProps.fontColor}
-				backgroundImage={cardProps.backgroundImage}
 				onClick={handleClick}
-				isHoveringSlot={isHoveringSlot}
-			/>
+			>
+				<Card
+					title={cardProps.name}
+					description={cardProps.description}
+					image={cardProps.image}
+					background={cardProps.backgroundImage}
+					fontColor={cardProps.fontColor}
+					highlight={isHoveringSlot}
+				/>
+			</group>
 		</animated.group>
 	);
 };
