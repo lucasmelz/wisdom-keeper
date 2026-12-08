@@ -64,6 +64,14 @@ _Avoid_: AI, bot, CPU
 An online Versus mode game between two players, joined by opening the link its host shares.
 _Avoid_: Lobby, match, session
 
+**Host**:
+The player who opens a Room and shares its link. The Host's side keeps the game and decides whether each move is legal.
+_Avoid_: Server, owner, player 1
+
+**Guest**:
+The one player who joins a Room through its link. A Room has exactly one Guest, and it sees only what its own seat may know.
+_Avoid_: Client, joiner, player 2
+
 **Gallery**:
 The part of the app for viewing every Card in 3D, as study material, outside of play.
 _Avoid_: Collection, encyclopedia
