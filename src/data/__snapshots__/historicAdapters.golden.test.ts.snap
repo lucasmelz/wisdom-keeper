@@ -1,0 +1,7231 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Historic getters in English > getCards 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Humans are like prisoners chained in a cave, seeing only shadows of reality. Philosophy helps us break free to see true reality.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/allegoryOfTheCave.jpeg",
+    "name": "Allegory of the Cave",
+    "philosophers": [
+      "Plato",
+    ],
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Anaxagoras believed atoms must have the same properties as their resulting substances, like wetness in water or hardness in iron.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaxagoras.jpg",
+    "name": "Anaxagoras",
+    "school": "Pluralist School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "For Anaximander, the primordial principle of reality is an endless, unlimited mass (apeiron), subject to neither old age nor decay.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximander.png",
+    "name": "Anaximander of Miletus",
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaximenes argued that air is the basic element of the universe from which all things are created.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximenes.jpg",
+    "name": "Anaximenes of Miletus",
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Aristotle wrote vastly about logic, metaphysics, ethics, and natural science. He emphasized empirical observation and practical wisdom.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/aristotle.jpg",
+    "name": "Aristotle",
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Artistic skill is founded on the rational perception of objects and the differences between them.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/rational-art.png",
+    "name": "Art is founded on reason",
+    "philosophers": [
+      "Speusippus",
+    ],
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "All reality is an indivisible unity, continuous and eternal.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/monism.jpg",
+    "name": "Being is One",
+    "philosophers": [
+      "Parmenides of Elea",
+      "Zeno of Elea",
+      "Melissus of Samos",
+    ],
+    "school": "Eleatic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Ten fundamental types that classify all existing things, including substance, quantity, and quality.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/tenCategories.jpg",
+    "name": "Categories of Being",
+    "philosophers": [
+      "Aristotle",
+    ],
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "For Cratylus, reality is utterly particular (one individual event, one moment of time, one individual thing after another).",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/cratylus.jpeg",
+    "name": "Cratylus",
+    "school": "Heraclitean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Democritus was interested in many subjects and wrote about ethics, mathematics, music, and cosmology.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/democritus.jpg",
+    "name": "Democritus",
+    "school": "Pluralist School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "The Eleatics believed the senses cannot provide knowledge about the nature of reality: only pure thought is able to arrive at the truth.",
+    "fontColor": "black",
+    "founder": "Parmenides of Elea",
+    "image": "assets/figures/schools/eleaticSchool.jpg",
+    "name": "Eleatic School",
+    "philosophers": [
+      "Parmenides of Elea",
+      "Zeno of Elea",
+      "Melissus of Samos",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "The fire consumes what is persistent, being a symbol of the constant transformation of reality.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/fire.jpg",
+    "name": "Fire as symbol of change",
+    "philosophers": [
+      "Heraclitus",
+      "Cratylus",
+    ],
+    "school": "Heraclitean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Everything has four causes: material (what it's made of), formal (what defines it), efficient (what created it), and final (its purpose).",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/fourcauses.png",
+    "name": "Four Causes",
+    "philosophers": [
+      "Aristotle",
+      "Theophrastus",
+    ],
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Virtue lies in the middle ground between extremes of excess and deficiency.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/goldenMean.jpeg",
+    "name": "Golden Mean",
+    "philosophers": [
+      "Aristotle",
+      "Theophrastus",
+    ],
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "The Heraclitean school has as its maxim the idea of a world in perpetual change: panta rei (everything flows).",
+    "fontColor": "white",
+    "founder": "Heraclitus",
+    "image": "assets/figures/schools/heracliteanSchool.jpg",
+    "name": "Heraclitean School",
+    "philosophers": [
+      "Heraclitus",
+      "Cratylus",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "For Heraclitus, the reason and structure of reality is a constant flux, always "becoming" but never "being".",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/heraclitus.jpg",
+    "name": "Heraclitus",
+    "school": "Heraclitean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Homoeomeria posits that matter's smallest parts share properties with their substances and contain portions of everything.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/homoeomeria.png",
+    "name": "Homoeomeria",
+    "philosophers": [
+      "Anaxagoras",
+    ],
+    "school": "Pluralist School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Aristotle called them "natural philosophers". One of their major concerns was: what is the origin of the universe?",
+    "fontColor": "white",
+    "founder": "Thales of Miletus",
+    "image": "assets/figures/schools/ionianSchool.jpg",
+    "name": "Ionian School",
+    "philosophers": [
+      "Thales of Miletus",
+      "Anaximander of Miletus",
+      "Anaximenes of Miletus",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Wisdom begins with acknowledging one's ignorance and examining one's beliefs.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/knowThyself.jpeg",
+    "name": "Know Thyself",
+    "philosophers": [
+      "Socrates",
+    ],
+    "school": "Socratic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Leucippus proposed that everything consists of indivisible atoms separated by empty space.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/leucippus.jpg",
+    "name": "Leucippus",
+    "school": "Pluralist School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Melissus argued that reality is a single, infinite whole that cannot be created, destroyed, divided, or changed.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/melissus.jpg",
+    "name": "Melissus of Samos",
+    "school": "Eleatic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "The first to write a text in the form of a philosophical proof. For Parmenides, all reality is one.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/parmenides.png",
+    "name": "Parmenides of Elea",
+    "school": "Eleatic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "The Aristotelians focused on the natural science, logic, and ethics through empirical observation and rational analysis.",
+    "fontColor": "black",
+    "founder": "Aristotle",
+    "image": "assets/figures/schools/peripatetics.jpg",
+    "name": "Peripatetic School",
+    "philosophers": [
+      "Aristotle",
+      "Theophrastus",
+      "Strato of Lampsacus",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Philolaus argued that the ideas of limit and the unlimited are at the foundation of reality.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/philolaus.jpg",
+    "name": "Philolaus",
+    "school": "Pythagorean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Student of Socrates and teacher of Aristotle, his writings on justice, beauty, and knowledge shaped Western philosophy.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/plato.jpg",
+    "name": "Plato",
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "The Platonics emphasized the pursuit of truth through dialectic reasoning and the study of Forms as the true reality.",
+    "fontColor": "white",
+    "founder": "Plato",
+    "image": "assets/figures/schools/platonicSchool.png",
+    "name": "Platonic School",
+    "philosophers": [
+      "Plato",
+      "Speusippus",
+      "Xenocrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "The pluralists believed the universe is made of countless small particles invisible to the senses.",
+    "fontColor": "white",
+    "founder": "Leucippus",
+    "image": "assets/figures/schools/pluralistSchool.jpg",
+    "name": "Pluralist School",
+    "philosophers": [
+      "Leucippus",
+      "Democritus",
+      "Anaxagoras",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Pythagoras made huge discoveries in mathematics and he created the theory of musical intervals.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/pythagoras.jpg",
+    "name": "Pythagoras",
+    "school": "Pythagorean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "For the Pythagoreans, there is a harmony that organizes the universe and its revelation is possible through mathematics.",
+    "fontColor": "white",
+    "founder": "Pythagoras",
+    "image": "assets/figures/schools/pythagoreanSchool.jpg",
+    "name": "Pythagorean School",
+    "philosophers": [
+      "Pythagoras",
+      "Philolaus",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Known for his method of questioning to expose the limitations of knowledge. He emphasized the importance of self-knowledge.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/socrates.jpeg",
+    "name": "Socrates",
+    "school": "Socratic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Questioning technique used to examine beliefs and uncover truth through systematic dialogue.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/socraticMethod.jpeg",
+    "name": "Socratic Method",
+    "philosophers": [
+      "Socrates",
+    ],
+    "school": "Socratic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Emphasized ethical inquiry through questioning and dialogue to discover truth and achieve virtue.",
+    "fontColor": "white",
+    "founder": "Socrates",
+    "image": "assets/figures/schools/socraticSchool.jpg",
+    "name": "Socratic School",
+    "philosophers": [
+      "Socrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Speusippus furthered Plato's threefold division of philosophy into Dialectics, Ethics, and Physics.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/speusippus.jpg",
+    "name": "Speusippus",
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Known as 'The Physicist', focused on natural science and argued that nature operates by its own forces without divine intervention.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/strato.jpg",
+    "name": "Strato of Lampsacus",
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Considered the first western philosopher, Thales was also an engineer and mathematician. He argued water was the origin of everything.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/thales.jpg",
+    "name": "Thales of Miletus",
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "If AC is a diameter and B is a point on the diameter's circle, the angle ∠ ABC is a right angle.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/thalesTheorem.png",
+    "name": "Thales's Theorem",
+    "philosophers": [
+      "Thales of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "For Anaximenes, air is the origin of the physical world. By rarefaction and condensation air turns into different substances.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theAir.jpg",
+    "name": "The Air",
+    "philosophers": [
+      "Anaximenes of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "For the early atomists, matter is made of indivisible small particles that are combined in empty space.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/atom.png",
+    "name": "The Atom",
+    "philosophers": [
+      "Democritus",
+      "Leucippus",
+    ],
+    "school": "Pluralist School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaximenes, at least in the Western world, was the first to infer that the moonlight is reflected sunlight.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/discoveryAnaximenes.png",
+    "name": "The discovery of Anaximenes",
+    "philosophers": [
+      "Anaximenes of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaximander made the first map to be known by the ancient Greeks, representing three continents: Europe, Africa and Asia.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/firstMap.png",
+    "name": "The first Western cartographer",
+    "philosophers": [
+      "Anaximander of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "For the Pythaghoreans the numbers are the organizing principles of the universe.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theNumber.jpg",
+    "name": "The Numbers",
+    "philosophers": [
+      "Pythagoras",
+      "Philolaus",
+    ],
+    "school": "Pythagorean School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "For Anaximander, the originary principle of reality is an undefined element in which everything is contained in an undifferentiated manner.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/apeiron.jpg",
+    "name": "The unlimited (apeiron)",
+    "philosophers": [
+      "Anaximander of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Succeeded Aristotle as head of the Peripatetic school. Known for systematic study of botany and expansion of ethical theory.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/theophrastus.jpg",
+    "name": "Theophrastus",
+    "school": "Peripatetic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "The physical world is an imperfect reflection of the perfect world of Forms, which are the true, eternal, and unchanging reality.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theoryOfForms.jpeg",
+    "name": "Theory of Forms",
+    "philosophers": [
+      "Plato",
+    ],
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Xenocrates conceived unity as the first male deity ruling in heaven, and duality as the female mother of gods governing the changeable world.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/unityAndDuality.jpg",
+    "name": "Unity and Duality",
+    "philosophers": [
+      "Xenocrates",
+    ],
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Moral excellence comes from understanding, and wrongdoing stems from ignorance.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/virtueIsKnowledge.jpeg",
+    "name": "Virtue is Knowledge",
+    "philosophers": [
+      "Socrates",
+    ],
+    "school": "Socratic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "For Thales, all things derive from water in some way. The world floats over water.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/water.jpeg",
+    "name": "Water as the Primordial Principle",
+    "philosophers": [
+      "Thales of Miletus",
+    ],
+    "school": "Ionian School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Xenocrates merged Platonic philosophy with mathematics, arguing that mathematical objects and Ideas are identical.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/xenocrates.jpg",
+    "name": "Xenocrates",
+    "school": "Platonic School",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Zeno created paradoxes to argue against the possibility of space, time, and motion. His conclusion: reality is a single entity.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/zeno.png",
+    "name": "Zeno of Elea",
+    "school": "Eleatic School",
+  },
+]
+`;
+
+exports[`Historic getters in English > getChronology 1`] = `
+{
+  "335": [
+    "Strato of Lampsacus",
+  ],
+  "371": [
+    "Theophrastus",
+  ],
+  "384": [
+    "Aristotle",
+  ],
+  "396": [
+    "Xenocrates",
+  ],
+  "410": [
+    "Speusippus",
+  ],
+  "428": [
+    "Plato",
+  ],
+  "440": [
+    "Cratylus",
+  ],
+  "460": [
+    "Democritus",
+  ],
+  "469": [
+    "Socrates",
+  ],
+  "470": [
+    "Leucippus",
+    "Philolaus",
+  ],
+  "490": [
+    "Melissus of Samos",
+  ],
+  "500": [
+    "Zeno of Elea",
+    "Anaxagoras",
+  ],
+  "515": [
+    "Parmenides of Elea",
+  ],
+  "544": [
+    "Heraclitus",
+  ],
+  "570": [
+    "Pythagoras",
+  ],
+  "585": [
+    "Anaximenes of Miletus",
+  ],
+  "610": [
+    "Anaximander of Miletus",
+  ],
+  "624": [
+    "Thales of Miletus",
+  ],
+}
+`;
+
+exports[`Historic getters in English > getConnections 1`] = `
+[
+  {
+    "cards": [
+      "Socrates",
+      "Socratic School",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 10,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Socrates",
+      "Socratic Method",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -10,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Socrates",
+      "Know Thyself",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Socrates",
+      "Virtue is Knowledge",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platonic School",
+      "Plato",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -25,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -35,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platonic School",
+      "Speusippus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platonic School",
+      "Xenocrates",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Plato",
+      "Theory of Forms",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Plato",
+      "Allegory of the Cave",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Xenocrates",
+      "Unity and Duality",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Speusippus",
+      "Art is founded on reason",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Peripatetic School",
+      "Aristotle",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristotle",
+      "Four Causes",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristotle",
+      "Golden Mean",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Theophrastus",
+      "Golden Mean",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristotle",
+      "Categories of Being",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Peripatetic School",
+      "Strato of Lampsacus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Peripatetic School",
+      "Theophrastus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Eleatic School",
+      "Melissus of Samos",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Eleatic School",
+      "Zeno of Elea",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Eleatic School",
+      "Parmenides of Elea",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Parmenides of Elea",
+      "Being is One",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 23,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Zeno of Elea",
+      "Being is One",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Melissus of Samos",
+      "Being is One",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pythagorean School",
+      "Pythagoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pythagorean School",
+      "Philolaus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pythagoras",
+      "The Numbers",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Philolaus",
+      "The Numbers",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Heraclitean School",
+      "Heraclitus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Heraclitean School",
+      "Cratylus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Heraclitus",
+      "Fire as symbol of change",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Cratylus",
+      "Fire as symbol of change",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pluralist School",
+      "Anaxagoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pluralist School",
+      "Democritus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pluralist School",
+      "Leucippus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Leucippus",
+      "The Atom",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Democritus",
+      "The Atom",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxagoras",
+      "Homoeomeria",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Ionian School",
+      "Thales of Miletus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Ionian School",
+      "Anaximander of Miletus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Ionian School",
+      "Anaximenes of Miletus",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximander of Miletus",
+      "The first Western cartographer",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximander of Miletus",
+      "The unlimited (apeiron)",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximenes of Miletus",
+      "The discovery of Anaximenes",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximenes of Miletus",
+      "The Air",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Thales of Miletus",
+      "Thales's Theorem",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Thales of Miletus",
+      "Water as the Primordial Principle",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+]
+`;
+
+exports[`Historic getters in English > getDependencies 1`] = `
+{
+  "Allegory of the Cave": [
+    "Plato",
+  ],
+  "Anaxagoras": [
+    "Pluralist School",
+  ],
+  "Anaximander of Miletus": [
+    "Ionian School",
+  ],
+  "Anaximenes of Miletus": [
+    "Ionian School",
+  ],
+  "Aristotle": [],
+  "Art is founded on reason": [
+    "Speusippus",
+  ],
+  "Being is One": [
+    "Parmenides of Elea",
+    "Zeno of Elea",
+    "Melissus of Samos",
+  ],
+  "Categories of Being": [
+    "Aristotle",
+  ],
+  "Cratylus": [
+    "Heraclitean School",
+  ],
+  "Democritus": [
+    "Pluralist School",
+  ],
+  "Eleatic School": [
+    "Parmenides of Elea",
+  ],
+  "Fire as symbol of change": [
+    "Heraclitus",
+    "Cratylus",
+  ],
+  "Four Causes": [
+    "Aristotle",
+    "Theophrastus",
+  ],
+  "Golden Mean": [
+    "Aristotle",
+    "Theophrastus",
+  ],
+  "Heraclitean School": [
+    "Heraclitus",
+  ],
+  "Heraclitus": [],
+  "Homoeomeria": [
+    "Anaxagoras",
+  ],
+  "Ionian School": [
+    "Thales of Miletus",
+  ],
+  "Know Thyself": [
+    "Socrates",
+  ],
+  "Leucippus": [],
+  "Melissus of Samos": [
+    "Eleatic School",
+  ],
+  "Parmenides of Elea": [],
+  "Peripatetic School": [
+    "Aristotle",
+  ],
+  "Philolaus": [
+    "Pythagorean School",
+  ],
+  "Plato": [],
+  "Platonic School": [
+    "Plato",
+  ],
+  "Pluralist School": [
+    "Leucippus",
+  ],
+  "Pythagoras": [],
+  "Pythagorean School": [
+    "Pythagoras",
+  ],
+  "Socrates": [],
+  "Socratic Method": [
+    "Socrates",
+  ],
+  "Socratic School": [
+    "Socrates",
+  ],
+  "Speusippus": [
+    "Platonic School",
+  ],
+  "Strato of Lampsacus": [
+    "Peripatetic School",
+  ],
+  "Thales of Miletus": [],
+  "Thales's Theorem": [
+    "Thales of Miletus",
+  ],
+  "The Air": [
+    "Anaximenes of Miletus",
+  ],
+  "The Atom": [
+    "Democritus",
+    "Leucippus",
+  ],
+  "The Numbers": [
+    "Pythagoras",
+    "Philolaus",
+  ],
+  "The discovery of Anaximenes": [
+    "Anaximenes of Miletus",
+  ],
+  "The first Western cartographer": [
+    "Anaximander of Miletus",
+  ],
+  "The unlimited (apeiron)": [
+    "Anaximander of Miletus",
+  ],
+  "Theophrastus": [
+    "Peripatetic School",
+  ],
+  "Theory of Forms": [
+    "Plato",
+  ],
+  "Unity and Duality": [
+    "Xenocrates",
+  ],
+  "Virtue is Knowledge": [
+    "Socrates",
+  ],
+  "Water as the Primordial Principle": [
+    "Thales of Miletus",
+  ],
+  "Xenocrates": [
+    "Platonic School",
+  ],
+  "Zeno of Elea": [
+    "Eleatic School",
+  ],
+}
+`;
+
+exports[`Historic getters in English > getSlots 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Ionian School",
+    "position": [
+      0,
+      1,
+      76,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Thales of Miletus",
+    "position": [
+      0,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Thales's Theorem",
+    "position": [
+      -4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Water as the Primordial Principle",
+    "position": [
+      4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaximenes of Miletus",
+    "position": [
+      18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "The discovery of Anaximenes",
+    "position": [
+      22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "The Air",
+    "position": [
+      13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaximander of Miletus",
+    "position": [
+      -18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "The first Western cartographer",
+    "position": [
+      -22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "The unlimited (apeiron)",
+    "position": [
+      -13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Heraclitean School",
+    "position": [
+      34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Heraclitus",
+    "position": [
+      34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Cratylus",
+    "position": [
+      42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Fire as symbol of change",
+    "position": [
+      34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Pythagorean School",
+    "position": [
+      -34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Pythagoras",
+    "position": [
+      -34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Philolaus",
+    "position": [
+      -42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "The Numbers",
+    "position": [
+      -34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Pluralist School",
+    "position": [
+      22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Leucippus",
+    "position": [
+      22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Democritus",
+    "position": [
+      13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "The Atom",
+    "position": [
+      18,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Anaxagoras",
+    "position": [
+      30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Homoeomeria",
+    "position": [
+      30.9,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Eleatic School",
+    "position": [
+      -22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Parmenides of Elea",
+    "position": [
+      -22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Melissus of Samos",
+    "position": [
+      -30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Zeno of Elea",
+    "position": [
+      -13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Being is One",
+    "position": [
+      -22.3,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Socratic School",
+    "position": [
+      0,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Socrates",
+    "position": [
+      0,
+      1,
+      2,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Socratic Method",
+    "position": [
+      0,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Know Thyself",
+    "position": [
+      -8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Virtue is Knowledge",
+    "position": [
+      8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Platonic School",
+    "position": [
+      0,
+      1,
+      -24,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Plato",
+    "position": [
+      0,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Theory of Forms",
+    "position": [
+      -4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Allegory of the Cave",
+    "position": [
+      4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Speusippus",
+    "position": [
+      -13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Xenocrates",
+    "position": [
+      13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Unity and Duality",
+    "position": [
+      13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Art is founded on reason",
+    "position": [
+      -13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Peripatetic School",
+    "position": [
+      0,
+      1,
+      -62,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Aristotle",
+    "position": [
+      0,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Four Causes",
+    "position": [
+      0,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Golden Mean",
+    "position": [
+      8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Categories of Being",
+    "position": [
+      -8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Strato of Lampsacus",
+    "position": [
+      -12,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Theophrastus",
+    "position": [
+      12,
+      1,
+      -74,
+    ],
+  },
+]
+`;
+
+exports[`Historic getters in Portuguese > getCards 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Excelência moral vem do entendimento; erros decorrem da ignorância.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/virtueIsKnowledge.jpeg",
+    "name": "A virtude é conhecimento",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escola Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Tales, todas as coisas derivam da água. O mundo flutua sobre água.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/water.jpeg",
+    "name": "Água como Princípio Primordial",
+    "philosophers": [
+      "Tales de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Humanos como prisioneiros vendo sombras. A filosofia liberta para ver a verdadeira realidade.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/allegoryOfTheCave.jpeg",
+    "name": "Alegoria da Caverna",
+    "philosophers": [
+      "Platão",
+    ],
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Anaxágoras acreditava que átomos devem ter propriedades idênticas às substâncias resultantes, como umidade na água.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaxagoras.jpg",
+    "name": "Anaxágoras",
+    "school": "Escola Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaximandro, o princípio primordial da realidade é uma massa infinita e ilimitada (apeiron), não sujeita ao envelhecimento ou decadência.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximander.png",
+    "name": "Anaximandro de Mileto",
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Defendia que o ar é o elemento básico do universo, do qual todas as coisas são criadas.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximenes.jpg",
+    "name": "Anaxímenes de Mileto",
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Aristóteles escreveu extensamente sobre lógica, metafísica, ética e ciência natural. Enfatizava a observação empírica e a sabedoria prática.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/aristotle.jpg",
+    "name": "Aristóteles",
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Habilidade artística baseada na percepção racional de objetos e suas diferenças.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/rational-art.png",
+    "name": "Arte fundamentada na razão",
+    "philosophers": [
+      "Espeusipo",
+    ],
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Dez tipos fundamentais classificando existências: substância, quantidade, qualidade etc.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/tenCategories.jpg",
+    "name": "Categorias do Ser",
+    "philosophers": [
+      "Aristóteles",
+    ],
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "A sabedoria começa ao reconhecer a própria ignorância e examinar crenças.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/knowThyself.jpeg",
+    "name": "Conhece-te a ti mesmo",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escola Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Para Crátilo, a realidade é completamente particular (eventos individuais e momentos únicos no tempo).",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/cratylus.jpeg",
+    "name": "Crátilo",
+    "school": "Escola Heraclítica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Demócrito interessava-se por ética, matemática, música e cosmologia. Expandiu a teoria atômica.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/democritus.jpg",
+    "name": "Demócrito",
+    "school": "Escola Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaxímenes foi o primeiro no Ocidente a inferir que a luz lunar é reflexo da solar.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/discoveryAnaximenes.png",
+    "name": "Descoberta de Anaxímenes",
+    "philosophers": [
+      "Anaxímenes de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Acreditavam que os sentidos não revelam a verdadeira natureza da realidade - apenas o pensamento puro.",
+    "fontColor": "black",
+    "founder": "Parmênides de Eleia",
+    "image": "assets/figures/schools/eleaticSchool.jpg",
+    "name": "Escola Eleática",
+    "philosophers": [
+      "Parmênides de Eleia",
+      "Zenão de Eleia",
+      "Melisso de Samos",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Sua máxima é a ideia de um mundo em mudança perpétua: panta rei (tudo flui).",
+    "fontColor": "white",
+    "founder": "Heráclito",
+    "image": "assets/figures/schools/heracliteanSchool.jpg",
+    "name": "Escola Heraclítica",
+    "philosophers": [
+      "Heráclito",
+      "Crátilo",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Aristóteles os chamava de 'filósofos naturais'. Sua principal questão: qual a origem do universo?",
+    "fontColor": "white",
+    "founder": "Tales de Mileto",
+    "image": "assets/figures/schools/ionianSchool.jpg",
+    "name": "Escola Jônica",
+    "philosophers": [
+      "Tales de Mileto",
+      "Anaximandro de Mileto",
+      "Anaxímenes de Mileto",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Focavam em ciência natural, lógica e ética através de observação empírica e análise racional.",
+    "fontColor": "black",
+    "founder": "Aristóteles",
+    "image": "assets/figures/schools/peripatetics.jpg",
+    "name": "Escola Peripatética",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+      "Estratão de Lâmpsaco",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Acreditavam numa harmonia universal revelável através da matemática.",
+    "fontColor": "white",
+    "founder": "Pitágoras",
+    "image": "assets/figures/schools/pythagoreanSchool.jpg",
+    "name": "Escola Pitagórica",
+    "philosophers": [
+      "Pitágoras",
+      "Filolau",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Buscavam a verdade através da dialética e estudo das Formas como realidade última.",
+    "fontColor": "white",
+    "founder": "Platão",
+    "image": "assets/figures/schools/platonicSchool.png",
+    "name": "Escola Platônica",
+    "philosophers": [
+      "Platão",
+      "Speusippus",
+      "Xenócrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Criam que o universo é composto por incontáveis partículas invisíveis aos sentidos.",
+    "fontColor": "white",
+    "founder": "Leucipo",
+    "image": "assets/figures/schools/pluralistSchool.jpg",
+    "name": "Escola Pluralista",
+    "philosophers": [
+      "Leucipo",
+      "Demócrito",
+      "Anaxágoras",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Enfatizava a investigação ética através do diálogo para descobrir verdades e alcançar virtude.",
+    "fontColor": "white",
+    "founder": "Sócrates",
+    "image": "assets/figures/schools/socraticSchool.jpg",
+    "name": "Escola Socrática",
+    "philosophers": [
+      "Sócrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Avançou a divisão tripartite da filosofia de Platão em Dialética, Ética e Física.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/speusippus.jpg",
+    "name": "Espeusipo",
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Conhecido como 'O Físico', focava em ciência natural e argumentava que a natureza opera por forças próprias.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/strato.jpg",
+    "name": "Estratão de Lâmpsaco",
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Filolau defendia que as ideias de limite e ilimitado estão na base da realidade.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/philolaus.jpg",
+    "name": "Filolau",
+    "school": "Escola Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "O fogo consome o persistente, simbolizando a transformação constante da realidade.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/fire.jpg",
+    "name": "Fogo como símbolo da mudança",
+    "philosophers": [
+      "Heráclito",
+      "Crátilo",
+    ],
+    "school": "Escola Heraclítica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Para Heráclito, a estrutura da realidade é um fluxo constante - sempre 'tornando-se', nunca 'sendo'.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/heraclitus.jpg",
+    "name": "Heráclito",
+    "school": "Escola Heraclítica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Postula que as menores partes da matéria compartilham propriedades com suas substâncias.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/homoeomeria.png",
+    "name": "Homeomeria",
+    "philosophers": [
+      "Anaxágoras",
+    ],
+    "school": "Escola Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "A virtude está no equilíbrio entre extremos de excesso e falta.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/goldenMean.jpeg",
+    "name": "Justa Medida",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+    ],
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Leucipo propôs que tudo consiste em átomos indivisíveis separados pelo vácuo.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/leucippus.jpg",
+    "name": "Leucipo",
+    "school": "Escola Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Melisso argumentava que a realidade é um todo único e infinito que não pode ser criado, destruído, dividido ou alterado.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/melissus.jpg",
+    "name": "Melisso de Samos",
+    "school": "Escola Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Técnica de questionamento para examinar crenças e revelar verdades via diálogo.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/socraticMethod.jpeg",
+    "name": "Método Socrático",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escola Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaxímenes, o ar origina o mundo físico através de rarefação e condensação.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theAir.jpg",
+    "name": "O Ar",
+    "philosophers": [
+      "Anaxímenes de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Para os primeiros atomistas, a matéria consiste em partículas indivisíveis no vácuo.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/atom.png",
+    "name": "O Átomo",
+    "philosophers": [
+      "Demócrito",
+      "Leucipo",
+    ],
+    "school": "Escola Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaximandro, o princípio originário é um elemento indefinido contendo tudo de forma indiferenciada.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/apeiron.jpg",
+    "name": "O ilimitado (apeiron)",
+    "philosophers": [
+      "Anaximandro de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaximandro criou o primeiro mapa conhecido pelos gregos antigos, representando três continentes: Europa, África e Ásia.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/firstMap.png",
+    "name": "O primeiro cartógrafo ocidental",
+    "philosophers": [
+      "Anaximandro de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Toda realidade é uma unidade indivisível, contínua e eterna.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/monism.jpg",
+    "name": "O Ser é Um",
+    "philosophers": [
+      "Parmênides de Eleia",
+      "Zenão de Eleia",
+      "Melisso de Samos",
+    ],
+    "school": "Escola Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Para os pitagóricos, números são princípios organizadores do universo.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theNumber.jpg",
+    "name": "Os Números",
+    "philosophers": [
+      "Pitágoras",
+      "Filolau",
+    ],
+    "school": "Escola Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "O primeiro a escrever um texto na forma de prova filosófica. Para Parmênides, toda a realidade é una.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/parmenides.png",
+    "name": "Parmênides de Eleia",
+    "school": "Escola Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Pitágoras fez grandes descobertas matemáticas e criou a teoria dos intervalos musicais.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/pythagoras.jpg",
+    "name": "Pitágoras",
+    "school": "Escola Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Discípulo de Sócrates e professor de Aristóteles, seus escritos sobre justiça, beleza e conhecimento moldaram a filosofia ocidental.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/plato.jpg",
+    "name": "Platão",
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Tudo tem quatro causas: material, formal, eficiente e final.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/fourcauses.png",
+    "name": "Quatro Causas",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+    ],
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Conhecido por seu método de questionamento para expor as limitações do conhecimento. Ele enfatizava a importância do autoconhecimento.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/socrates.jpeg",
+    "name": "Sócrates",
+    "school": "Escola Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Considerado o primeiro filósofo ocidental, também foi engenheiro e matemático. Defendia que a água era a origem de tudo.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/thales.jpg",
+    "name": "Tales de Mileto",
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Sucedeu Aristóteles na Escola Peripatética. Expandiu estudos de botânica e teoria ética.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/theophrastus.jpg",
+    "name": "Teofrasto",
+    "school": "Escola Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Se AC é um diâmetro e B está na circunferência, o ângulo ∠ABC é reto.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/thalesTheorem.png",
+    "name": "Teorema de Tales",
+    "philosophers": [
+      "Tales de Mileto",
+    ],
+    "school": "Escola Jônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "O mundo físico é reflexo imperfeito das Formas - realidade eterna e imutável.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theoryOfForms.jpeg",
+    "name": "Teoria das Formas",
+    "philosophers": [
+      "Platão",
+    ],
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Xenócrates via a unidade como divindade celestial masculina e dualidade como mãe dos deuses.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/unityAndDuality.jpg",
+    "name": "Unidade e Dualidade",
+    "philosophers": [
+      "Xenócrates",
+    ],
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Fundiu a filosofia platônica com a matemática, argumentando que objetos matemáticos e Ideias são idênticos.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/xenocrates.jpg",
+    "name": "Xenócrates",
+    "school": "Escola Platônica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Zenão criou paradoxos para argumentar contra a possibilidade de espaço, tempo e movimento. Conclusão: a realidade é una.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/zeno.png",
+    "name": "Zenão de Eleia",
+    "school": "Escola Eleática",
+  },
+]
+`;
+
+exports[`Historic getters in Portuguese > getChronology 1`] = `
+{
+  "335": [
+    "Estratão de Lâmpsaco",
+  ],
+  "371": [
+    "Teofrasto",
+  ],
+  "384": [
+    "Aristóteles",
+  ],
+  "396": [
+    "Xenócrates",
+  ],
+  "410": [
+    "Espeusipo",
+  ],
+  "428": [
+    "Platão",
+  ],
+  "440": [
+    "Crátilo",
+  ],
+  "460": [
+    "Demócrito",
+  ],
+  "469": [
+    "Sócrates",
+  ],
+  "470": [
+    "Leucipo",
+    "Filolau",
+  ],
+  "490": [
+    "Melisso de Samos",
+  ],
+  "500": [
+    "Zenão de Eleia",
+    "Anaxágoras",
+  ],
+  "515": [
+    "Parmênides de Eleia",
+  ],
+  "544": [
+    "Heráclito",
+  ],
+  "570": [
+    "Pitágoras",
+  ],
+  "585": [
+    "Anaxímenes de Mileto",
+  ],
+  "610": [
+    "Anaximandro de Mileto",
+  ],
+  "624": [
+    "Tales de Mileto",
+  ],
+}
+`;
+
+exports[`Historic getters in Portuguese > getConnections 1`] = `
+[
+  {
+    "cards": [
+      "Sócrates",
+      "Escola Socrática",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 10,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "Método Socrático",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -10,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "Conhece-te a ti mesmo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "A virtude é conhecimento",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Platônica",
+      "Platão",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -25,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -35,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Platônica",
+      "Espeusipo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Platônica",
+      "Xenócrates",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platão",
+      "Teoria das Formas",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platão",
+      "Alegoria da Caverna",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Xenócrates",
+      "Unidade e Dualidade",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Espeusipo",
+      "Arte fundamentada na razão",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Peripatética",
+      "Aristóteles",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Quatro Causas",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Justa Medida",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Teofrasto",
+      "Justa Medida",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Categorias do Ser",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Peripatética",
+      "Estratão de Lâmpsaco",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Peripatética",
+      "Teofrasto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Eleática",
+      "Melisso de Samos",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Eleática",
+      "Zenão de Eleia",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Eleática",
+      "Parmênides de Eleia",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Parmênides de Eleia",
+      "O Ser é Um",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 23,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Zenão de Eleia",
+      "O Ser é Um",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Melisso de Samos",
+      "O Ser é Um",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Pitagórica",
+      "Pitágoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Pitagórica",
+      "Filolau",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pitágoras",
+      "Os Números",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Filolau",
+      "Os Números",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Heraclítica",
+      "Heráclito",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Heraclítica",
+      "Crátilo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Heráclito",
+      "Fogo como símbolo da mudança",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Crátilo",
+      "Fogo como símbolo da mudança",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Pluralista",
+      "Anaxágoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Pluralista",
+      "Demócrito",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Pluralista",
+      "Leucipo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Leucipo",
+      "O Átomo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Demócrito",
+      "O Átomo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxágoras",
+      "Homeomeria",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Jônica",
+      "Tales de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Jônica",
+      "Anaximandro de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escola Jônica",
+      "Anaxímenes de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximandro de Mileto",
+      "O primeiro cartógrafo ocidental",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximandro de Mileto",
+      "O ilimitado (apeiron)",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxímenes de Mileto",
+      "Descoberta de Anaxímenes",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxímenes de Mileto",
+      "O Ar",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Tales de Mileto",
+      "Teorema de Tales",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Tales de Mileto",
+      "Água como Princípio Primordial",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+]
+`;
+
+exports[`Historic getters in Portuguese > getDependencies 1`] = `
+{
+  "A virtude é conhecimento": [
+    "Sócrates",
+  ],
+  "Alegoria da Caverna": [
+    "Platão",
+  ],
+  "Anaximandro de Mileto": [
+    "Escola Jônica",
+  ],
+  "Anaxágoras": [
+    "Escola Pluralista",
+  ],
+  "Anaxímenes de Mileto": [
+    "Escola Jônica",
+  ],
+  "Aristóteles": [],
+  "Arte fundamentada na razão": [
+    "Espeusipo",
+  ],
+  "Categorias do Ser": [
+    "Aristóteles",
+  ],
+  "Conhece-te a ti mesmo": [
+    "Sócrates",
+  ],
+  "Crátilo": [
+    "Escola Heraclítica",
+  ],
+  "Demócrito": [
+    "Escola Pluralista",
+  ],
+  "Descoberta de Anaxímenes": [
+    "Anaxímenes de Mileto",
+  ],
+  "Escola Eleática": [
+    "Parmênides de Eleia",
+  ],
+  "Escola Heraclítica": [
+    "Heráclito",
+  ],
+  "Escola Jônica": [
+    "Tales de Mileto",
+  ],
+  "Escola Peripatética": [
+    "Aristóteles",
+  ],
+  "Escola Pitagórica": [
+    "Pitágoras",
+  ],
+  "Escola Platônica": [
+    "Platão",
+  ],
+  "Escola Pluralista": [
+    "Leucipo",
+  ],
+  "Escola Socrática": [
+    "Sócrates",
+  ],
+  "Espeusipo": [
+    "Escola Platônica",
+  ],
+  "Estratão de Lâmpsaco": [
+    "Escola Peripatética",
+  ],
+  "Filolau": [
+    "Escola Pitagórica",
+  ],
+  "Fogo como símbolo da mudança": [
+    "Heráclito",
+    "Crátilo",
+  ],
+  "Heráclito": [],
+  "Homeomeria": [
+    "Anaxágoras",
+  ],
+  "Justa Medida": [
+    "Aristóteles",
+    "Teofrasto",
+  ],
+  "Leucipo": [],
+  "Melisso de Samos": [
+    "Escola Eleática",
+  ],
+  "Método Socrático": [
+    "Sócrates",
+  ],
+  "O Ar": [
+    "Anaxímenes de Mileto",
+  ],
+  "O Ser é Um": [
+    "Parmênides de Eleia",
+    "Zenão de Eleia",
+    "Melisso de Samos",
+  ],
+  "O ilimitado (apeiron)": [
+    "Anaximandro de Mileto",
+  ],
+  "O primeiro cartógrafo ocidental": [
+    "Anaximandro de Mileto",
+  ],
+  "O Átomo": [
+    "Demócrito",
+    "Leucipo",
+  ],
+  "Os Números": [
+    "Pitágoras",
+    "Filolau",
+  ],
+  "Parmênides de Eleia": [],
+  "Pitágoras": [],
+  "Platão": [],
+  "Quatro Causas": [
+    "Aristóteles",
+    "Teofrasto",
+  ],
+  "Sócrates": [],
+  "Tales de Mileto": [],
+  "Teofrasto": [
+    "Escola Peripatética",
+  ],
+  "Teorema de Tales": [
+    "Tales de Mileto",
+  ],
+  "Teoria das Formas": [
+    "Platão",
+  ],
+  "Unidade e Dualidade": [
+    "Xenócrates",
+  ],
+  "Xenócrates": [
+    "Escola Platônica",
+  ],
+  "Zenão de Eleia": [
+    "Escola Eleática",
+  ],
+  "Água como Princípio Primordial": [
+    "Tales de Mileto",
+  ],
+}
+`;
+
+exports[`Historic getters in Portuguese > getSlots 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Escola Jônica",
+    "position": [
+      0,
+      1,
+      76,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Tales de Mileto",
+    "position": [
+      0,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Teorema de Tales",
+    "position": [
+      -4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Água como Princípio Primordial",
+    "position": [
+      4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaxímenes de Mileto",
+    "position": [
+      18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Descoberta de Anaxímenes",
+    "position": [
+      22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "O Ar",
+    "position": [
+      13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaximandro de Mileto",
+    "position": [
+      -18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "O primeiro cartógrafo ocidental",
+    "position": [
+      -22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "O ilimitado (apeiron)",
+    "position": [
+      -13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Escola Heraclítica",
+    "position": [
+      34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Heráclito",
+    "position": [
+      34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Crátilo",
+    "position": [
+      42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Fogo como símbolo da mudança",
+    "position": [
+      34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Escola Pitagórica",
+    "position": [
+      -34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Pitágoras",
+    "position": [
+      -34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Filolau",
+    "position": [
+      -42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Os Números",
+    "position": [
+      -34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Escola Pluralista",
+    "position": [
+      22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Leucipo",
+    "position": [
+      22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Demócrito",
+    "position": [
+      13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "O Átomo",
+    "position": [
+      18,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Anaxágoras",
+    "position": [
+      30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Homeomeria",
+    "position": [
+      30.9,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Escola Eleática",
+    "position": [
+      -22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Parmênides de Eleia",
+    "position": [
+      -22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Melisso de Samos",
+    "position": [
+      -30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Zenão de Eleia",
+    "position": [
+      -13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "O Ser é Um",
+    "position": [
+      -22.3,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Escola Socrática",
+    "position": [
+      0,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Sócrates",
+    "position": [
+      0,
+      1,
+      2,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Método Socrático",
+    "position": [
+      0,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Conhece-te a ti mesmo",
+    "position": [
+      -8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "A virtude é conhecimento",
+    "position": [
+      8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Escola Platônica",
+    "position": [
+      0,
+      1,
+      -24,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Platão",
+    "position": [
+      0,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Teoria das Formas",
+    "position": [
+      -4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Alegoria da Caverna",
+    "position": [
+      4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Espeusipo",
+    "position": [
+      -13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Xenócrates",
+    "position": [
+      13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Unidade e Dualidade",
+    "position": [
+      13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Arte fundamentada na razão",
+    "position": [
+      -13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Escola Peripatética",
+    "position": [
+      0,
+      1,
+      -62,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Aristóteles",
+    "position": [
+      0,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Quatro Causas",
+    "position": [
+      0,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Justa Medida",
+    "position": [
+      8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Categorias do Ser",
+    "position": [
+      -8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Estratão de Lâmpsaco",
+    "position": [
+      -12,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Teofrasto",
+    "position": [
+      12,
+      1,
+      -74,
+    ],
+  },
+]
+`;
+
+exports[`Historic getters in Spanish > getCards 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Tales, todas las cosas derivan del agua. El mundo flota sobre agua.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/water.jpeg",
+    "name": "Agua como Principio Primordial",
+    "philosophers": [
+      "Tales de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Humanos como prisioneros viendo sombras. La filosofía libera para ver la verdadera realidad.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/allegoryOfTheCave.jpeg",
+    "name": "Alegoría de la Caverna",
+    "philosophers": [
+      "Platón",
+    ],
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Creía que los átomos deben tener propiedades idénticas a sus sustancias resultantes, como humedad en el agua.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaxagoras.jpg",
+    "name": "Anaxágoras",
+    "school": "Escuela Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaximandro, el principio primordial de la realidad es una masa infinita e ilimitada (apeiron), no sujeta a decadencia.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximander.png",
+    "name": "Anaximandro de Mileto",
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Sostenía que el aire es el elemento básico del universo, del cual se crean todas las cosas.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/anaximenes.jpg",
+    "name": "Anaxímenes de Mileto",
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Aristóteles escribió extensamente sobre lógica, metafísica, ética y ciencia natural. Enfatizaba la observación empírica y la sabiduría práctica.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/aristotle.jpg",
+    "name": "Aristóteles",
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Habilidad artística basada en percepción racional de objetos y sus diferencias.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/rational-art.png",
+    "name": "Arte fundamentado en la razón",
+    "philosophers": [
+      "Espeusipo",
+    ],
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Diez tipos fundamentales que clasifican existencias: sustancia, cantidad, calidad etc.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/tenCategories.jpg",
+    "name": "Categorías del Ser",
+    "philosophers": [
+      "Aristóteles",
+    ],
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "La sabiduría comienza al reconocer la propia ignorancia y examinar creencias.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/knowThyself.jpeg",
+    "name": "Conócete a ti mismo",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escuela Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Para Crátilo, la realidad es completamente particular (eventos individuales y momentos únicos en el tiempo).",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/cratylus.jpeg",
+    "name": "Crátilo",
+    "school": "Escuela Heraclitiana",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Todo tiene cuatro causas: material, formal, eficiente y final.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/fourcauses.png",
+    "name": "Cuatro Causas",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+    ],
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Se interesó en ética, matemáticas, música y cosmología. Expandió la teoría atómica.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/democritus.jpg",
+    "name": "Demócrito",
+    "school": "Escuela Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaxímenes fue el primero en Occidente en inferir que la luz lunar es reflejo de la solar.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/discoveryAnaximenes.png",
+    "name": "Descubrimiento de Anaxímenes",
+    "philosophers": [
+      "Anaxímenes de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaxímenes, el aire origina el mundo físico mediante rarefacción y condensación.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theAir.jpg",
+    "name": "El Aire",
+    "philosophers": [
+      "Anaxímenes de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Para los primeros atomistas, la materia consiste en partículas indivisibles en el vacío.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/atom.png",
+    "name": "El Átomo",
+    "philosophers": [
+      "Demócrito",
+      "Leucipo",
+    ],
+    "school": "Escuela Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Anaximandro creó el primer mapa conocido por los antiguos griegos, representando tres continentes: Europa, África y Asia.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/firstMap.png",
+    "name": "El primer cartógrafo occidental",
+    "philosophers": [
+      "Anaximandro de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Toda realidad es una unidad indivisible, continua y eterna.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/monism.jpg",
+    "name": "El Ser es Uno",
+    "philosophers": [
+      "Parménides de Elea",
+      "Zenón de Elea",
+      "Meliso de Samos",
+    ],
+    "school": "Escuela Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Creían que los sentidos no revelan la verdadera naturaleza de la realidad - solo el pensamiento puro.",
+    "fontColor": "black",
+    "founder": "Parménides de Elea",
+    "image": "assets/figures/schools/eleaticSchool.jpg",
+    "name": "Escuela Eleática",
+    "philosophers": [
+      "Parménides de Elea",
+      "Zenón de Elea",
+      "Meliso de Samos",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Su máxima es la idea de un mundo en cambio perpetuo: panta rei (todo fluye).",
+    "fontColor": "white",
+    "founder": "Heráclito",
+    "image": "assets/figures/schools/heracliteanSchool.jpg",
+    "name": "Escuela Heraclitiana",
+    "philosophers": [
+      "Heráclito",
+      "Crátilo",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Aristóteles los llamaba 'filósofos naturales'. Su principal cuestión: ¿cuál es el origen del universo?",
+    "fontColor": "white",
+    "founder": "Tales de Mileto",
+    "image": "assets/figures/schools/ionianSchool.jpg",
+    "name": "Escuela Jónica",
+    "philosophers": [
+      "Tales de Mileto",
+      "Anaximandro de Mileto",
+      "Anaxímenes de Mileto",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Se enfocaban en ciencia natural, lógica y ética mediante observación empírica y análisis racional.",
+    "fontColor": "black",
+    "founder": "Aristóteles",
+    "image": "assets/figures/schools/peripatetics.jpg",
+    "name": "Escuela Peripatética",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+      "Estratón de Lámpsaco",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Creían en una armonía universal revelable a través de las matemáticas.",
+    "fontColor": "white",
+    "founder": "Pitágoras",
+    "image": "assets/figures/schools/pythagoreanSchool.jpg",
+    "name": "Escuela Pitagórica",
+    "philosophers": [
+      "Pitágoras",
+      "Filolao",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Buscaban la verdad mediante dialéctica y estudio de las Formas como realidad última.",
+    "fontColor": "white",
+    "founder": "Platón",
+    "image": "assets/figures/schools/platonicSchool.png",
+    "name": "Escuela Platónica",
+    "philosophers": [
+      "Platón",
+      "Espeusipo",
+      "Jenócrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Creían que el universo está compuesto por innumerables partículas invisibles a los sentidos.",
+    "fontColor": "white",
+    "founder": "Leucipo",
+    "image": "assets/figures/schools/pluralistSchool.jpg",
+    "name": "Escuela Pluralista",
+    "philosophers": [
+      "Leucipo",
+      "Demócrito",
+      "Anaxágoras",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Enfatizaba la investigación ética mediante diálogo para descubrir verdades y alcanzar virtud.",
+    "fontColor": "white",
+    "founder": "Sócrates",
+    "image": "assets/figures/schools/socraticSchool.jpg",
+    "name": "Escuela Socrática",
+    "philosophers": [
+      "Sócrates",
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Avanzó la división tripartita de la filosofía de Platón en Dialéctica, Ética y Física.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/speusippus.jpg",
+    "name": "Espeusipo",
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Conocido como 'El Físico', se enfocó en ciencia natural y argumentó que la naturaleza opera por sus propias fuerzas.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/strato.jpg",
+    "name": "Estratón de Lámpsaco",
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Sostenía que las ideas de límite e ilimitado son la base de la realidad.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/philolaus.jpg",
+    "name": "Filolao",
+    "school": "Escuela Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "El fuego consume lo persistente, simbolizando la transformación constante de la realidad.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/fire.jpg",
+    "name": "Fuego como símbolo del cambio",
+    "philosophers": [
+      "Heráclito",
+      "Crátilo",
+    ],
+    "school": "Escuela Heraclitiana",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "description": "Para Heráclito, la estructura de la realidad es un flujo constante - siempre 'deveniendo', nunca 'siendo'.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/heraclitus.jpg",
+    "name": "Heráclito",
+    "school": "Escuela Heraclitiana",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Postula que las partes más pequeñas de la materia comparten propiedades con sus sustancias.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/homoeomeria.png",
+    "name": "Homeomería",
+    "philosophers": [
+      "Anaxágoras",
+    ],
+    "school": "Escuela Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Fusionó la filosofía platónica con las matemáticas, argumentando que objetos matemáticos e Ideas son idénticos.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/xenocrates.jpg",
+    "name": "Jenócrates",
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "La virtud está en el equilibrio entre extremos de exceso y deficiencia.",
+    "fontColor": "black",
+    "image": "assets/figures/ideas/goldenMean.jpeg",
+    "name": "Justo Medio",
+    "philosophers": [
+      "Aristóteles",
+      "Teofrasto",
+    ],
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "La excelencia moral viene del entendimiento; errores provienen de ignorancia.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/virtueIsKnowledge.jpeg",
+    "name": "La virtud es conocimiento",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escuela Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "description": "Propuso que todo consiste en átomos indivisibles separados por el vacío.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/leucippus.jpg",
+    "name": "Leucipo",
+    "school": "Escuela Pluralista",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Para Anaximandro, el principio originario es un elemento indefinido que contiene todo de forma indiferenciada.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/apeiron.jpg",
+    "name": "Lo ilimitado (apeiron)",
+    "philosophers": [
+      "Anaximandro de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Para los pitagóricos, los números son principios organizadores del universo.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theNumber.jpg",
+    "name": "Los Números",
+    "philosophers": [
+      "Pitágoras",
+      "Filolao",
+    ],
+    "school": "Escuela Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Argumentaba que la realidad es un todo único e infinito que no puede crearse, destruirse, dividirse ni alterarse.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/melissus.jpg",
+    "name": "Meliso de Samos",
+    "school": "Escuela Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Técnica de cuestionamiento para examinar creencias y revelar verdades mediante diálogo.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/socraticMethod.jpeg",
+    "name": "Método Socrático",
+    "philosophers": [
+      "Sócrates",
+    ],
+    "school": "Escuela Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Primero en escribir textos en forma de prueba filosófica. Para Parménides, toda la realidad es una unidad.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/parmenides.png",
+    "name": "Parménides de Elea",
+    "school": "Escuela Eleática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "description": "Hizo grandes descubrimientos matemáticos y creó la teoría de los intervalos musicales.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/pythagoras.jpg",
+    "name": "Pitágoras",
+    "school": "Escuela Pitagórica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Discípulo de Sócrates y maestro de Aristóteles, sus escritos sobre justicia, belleza y conocimiento moldearon la filosofía occidental.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/plato.jpg",
+    "name": "Platón",
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "description": "Conocido por su método de cuestionamiento para exponer las limitaciones del conocimiento. Enfatizaba la importancia del autoconocimiento.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/socrates.jpeg",
+    "name": "Sócrates",
+    "school": "Escuela Socrática",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Considerado el primer filósofo occidental, también fue ingeniero y matemático. Sostenía que el agua era el origen de todo.",
+    "fontColor": "white",
+    "image": "assets/figures/philosophers/thales.jpg",
+    "name": "Tales de Mileto",
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "description": "Sucedió a Aristóteles en la Escuela Peripatética. Expandió estudios de botánica y teoría ética.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/theophrastus.jpg",
+    "name": "Teofrasto",
+    "school": "Escuela Peripatética",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "description": "Si AC es un diámetro y B está en la circunferencia, el ángulo ∠ABC es recto.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/thalesTheorem.png",
+    "name": "Teorema de Tales",
+    "philosophers": [
+      "Tales de Mileto",
+    ],
+    "school": "Escuela Jónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "El mundo físico es reflejo imperfecto de las Formas - realidad eterna e inmutable.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/theoryOfForms.jpeg",
+    "name": "Teoría de las Formas",
+    "philosophers": [
+      "Platón",
+    ],
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "description": "Jenócrates veía la unidad como deidad celestial masculina y dualidad como madre de los dioses.",
+    "fontColor": "white",
+    "image": "assets/figures/ideas/unityAndDuality.jpg",
+    "name": "Unidad y Dualidad",
+    "philosophers": [
+      "Jenócrates",
+    ],
+    "school": "Escuela Platónica",
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "description": "Creó paradojas para argumentar contra la posibilidad del espacio, tiempo y movimiento. Conclusión: la realidad es una entidad única.",
+    "fontColor": "black",
+    "image": "assets/figures/philosophers/zeno.png",
+    "name": "Zenón de Elea",
+    "school": "Escuela Eleática",
+  },
+]
+`;
+
+exports[`Historic getters in Spanish > getChronology 1`] = `
+{
+  "335": [
+    "Estratón de Lámpsaco",
+  ],
+  "371": [
+    "Teofrasto",
+  ],
+  "384": [
+    "Aristóteles",
+  ],
+  "396": [
+    "Jenócrates",
+  ],
+  "410": [
+    "Espeusipo",
+  ],
+  "428": [
+    "Platón",
+  ],
+  "440": [
+    "Crátilo",
+  ],
+  "460": [
+    "Demócrito",
+  ],
+  "469": [
+    "Sócrates",
+  ],
+  "470": [
+    "Leucipo",
+    "Filolao",
+  ],
+  "490": [
+    "Meliso de Samos",
+  ],
+  "500": [
+    "Zenón de Elea",
+    "Anaxágoras",
+  ],
+  "515": [
+    "Parménides de Elea",
+  ],
+  "544": [
+    "Heráclito",
+  ],
+  "570": [
+    "Pitágoras",
+  ],
+  "585": [
+    "Anaxímenes de Mileto",
+  ],
+  "610": [
+    "Anaximandro de Mileto",
+  ],
+  "624": [
+    "Tales de Mileto",
+  ],
+}
+`;
+
+exports[`Historic getters in Spanish > getConnections 1`] = `
+[
+  {
+    "cards": [
+      "Sócrates",
+      "Escuela Socrática",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 10,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "Método Socrático",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -10,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 0,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "Conócete a ti mismo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": -8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Sócrates",
+      "La virtud es conocimiento",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 0,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -4.05,
+      },
+      Vector3 {
+        "x": 8.7,
+        "y": 0.7,
+        "z": -8,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Platónica",
+      "Platón",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -25,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -35,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Platónica",
+      "Espeusipo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Platónica",
+      "Jenócrates",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -22,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -29.9,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -31.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platón",
+      "Teoría de las Formas",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": -4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Platón",
+      "Alegoría de la Caverna",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -42.1,
+      },
+      Vector3 {
+        "x": 4.4,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Jenócrates",
+      "Unidad y Dualidad",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": 13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Espeusipo",
+      "Arte fundamentado en la razón",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -35,
+      },
+      Vector3 {
+        "x": -13.15,
+        "y": 0.7,
+        "z": -45.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Peripatética",
+      "Aristóteles",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Cuatro Causas",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -75,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Justo Medio",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 7.8,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Teofrasto",
+      "Justo Medio",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": 9.5,
+        "y": 0.7,
+        "z": -85,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Aristóteles",
+      "Categorías del Ser",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -78,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -80,
+      },
+      Vector3 {
+        "x": -8.5,
+        "y": 0.7,
+        "z": -83,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Peripatética",
+      "Estratón de Lámpsaco",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": -12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Peripatética",
+      "Teofrasto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -62,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -67.9,
+      },
+      Vector3 {
+        "x": 12,
+        "y": 0.7,
+        "z": -69.9,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Eleática",
+      "Meliso de Samos",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Eleática",
+      "Zenón de Elea",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Eleática",
+      "Parménides de Elea",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Parménides de Elea",
+      "El Ser es Uno",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 23,
+      },
+      Vector3 {
+        "x": -22.4,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Zenón de Elea",
+      "El Ser es Uno",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -13.6,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -20.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Meliso de Samos",
+      "El Ser es Uno",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": -31.2,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 20.1,
+      },
+      Vector3 {
+        "x": -23.9,
+        "y": 0.7,
+        "z": 18,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Pitagórica",
+      "Pitágoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Pitagórica",
+      "Filolao",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Pitágoras",
+      "Los Números",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Filolao",
+      "Los Números",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": -42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": -35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Heraclitiana",
+      "Heráclito",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 56,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 60,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Heraclitiana",
+      "Crátilo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 58.1,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 56.2,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Heráclito",
+      "Fuego como símbolo del cambio",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 34.3,
+        "y": 0.7,
+        "z": 42,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Crátilo",
+      "Fuego como símbolo del cambio",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 50,
+      },
+      Vector3 {
+        "x": 42.8,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 46,
+      },
+      Vector3 {
+        "x": 35.7,
+        "y": 0.7,
+        "z": 44,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Pluralista",
+      "Anaxágoras",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 23.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Pluralista",
+      "Demócrito",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 34,
+      },
+      Vector3 {
+        "x": 20.9,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 31.95,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Pluralista",
+      "Leucipo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 33,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 29,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Leucipo",
+      "El Átomo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 22.4,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 19.01,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Demócrito",
+      "El Átomo",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 13.6,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 20,
+      },
+      Vector3 {
+        "x": 17.15,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxágoras",
+      "Homeomería",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 21,
+      },
+      Vector3 {
+        "x": 31.2,
+        "y": 0.7,
+        "z": 19,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Jónica",
+      "Tales de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 65,
+      },
+      Vector3 {
+        "x": 0,
+        "y": 0.7,
+        "z": 75,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Jónica",
+      "Anaximandro de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": -1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": -18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Escuela Jónica",
+      "Anaxímenes de Mileto",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 71,
+      },
+      Vector3 {
+        "x": 1.5,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 70.1,
+      },
+      Vector3 {
+        "x": 18.15,
+        "y": 0.7,
+        "z": 69.1,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximandro de Mileto",
+      "El primer cartógrafo occidental",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaximandro de Mileto",
+      "Lo ilimitado (apeiron)",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxímenes de Mileto",
+      "Descubrimiento de Anaxímenes",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 19,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 22.5,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Anaxímenes de Mileto",
+      "El Aire",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 17.2,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 13.7,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Tales de Mileto",
+      "Teorema de Tales",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": -0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": -4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+  {
+    "cards": [
+      "Tales de Mileto",
+      "Agua como Principio Primordial",
+    ],
+    "isActive": false,
+    "points": [
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 60,
+      },
+      Vector3 {
+        "x": 0.85,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 58,
+      },
+      Vector3 {
+        "x": 4.35,
+        "y": 0.7,
+        "z": 56,
+      },
+    ],
+  },
+]
+`;
+
+exports[`Historic getters in Spanish > getDependencies 1`] = `
+{
+  "Agua como Principio Primordial": [
+    "Tales de Mileto",
+  ],
+  "Alegoría de la Caverna": [
+    "Platón",
+  ],
+  "Anaximandro de Mileto": [
+    "Escuela Jónica",
+  ],
+  "Anaxágoras": [
+    "Escuela Pluralista",
+  ],
+  "Anaxímenes de Mileto": [
+    "Escuela Jónica",
+  ],
+  "Aristóteles": [],
+  "Arte fundamentado en la razón": [
+    "Espeusipo",
+  ],
+  "Categorías del Ser": [
+    "Aristóteles",
+  ],
+  "Conócete a ti mismo": [
+    "Sócrates",
+  ],
+  "Crátilo": [
+    "Escuela Heraclitiana",
+  ],
+  "Cuatro Causas": [
+    "Aristóteles",
+    "Teofrasto",
+  ],
+  "Demócrito": [
+    "Escuela Pluralista",
+  ],
+  "Descubrimiento de Anaxímenes": [
+    "Anaxímenes de Mileto",
+  ],
+  "El Aire": [
+    "Anaxímenes de Mileto",
+  ],
+  "El Ser es Uno": [
+    "Parménides de Elea",
+    "Zenón de Elea",
+    "Meliso de Samos",
+  ],
+  "El primer cartógrafo occidental": [
+    "Anaximandro de Mileto",
+  ],
+  "El Átomo": [
+    "Demócrito",
+    "Leucipo",
+  ],
+  "Escuela Eleática": [
+    "Parménides de Elea",
+  ],
+  "Escuela Heraclitiana": [
+    "Heráclito",
+  ],
+  "Escuela Jónica": [
+    "Tales de Mileto",
+  ],
+  "Escuela Peripatética": [
+    "Aristóteles",
+  ],
+  "Escuela Pitagórica": [
+    "Pitágoras",
+  ],
+  "Escuela Platónica": [
+    "Platón",
+  ],
+  "Escuela Pluralista": [
+    "Leucipo",
+  ],
+  "Escuela Socrática": [
+    "Sócrates",
+  ],
+  "Espeusipo": [
+    "Escuela Platónica",
+  ],
+  "Estratón de Lámpsaco": [
+    "Escuela Peripatética",
+  ],
+  "Filolao": [
+    "Escuela Pitagórica",
+  ],
+  "Fuego como símbolo del cambio": [
+    "Heráclito",
+    "Crátilo",
+  ],
+  "Heráclito": [],
+  "Homeomería": [
+    "Anaxágoras",
+  ],
+  "Jenócrates": [
+    "Escuela Platónica",
+  ],
+  "Justo Medio": [
+    "Aristóteles",
+    "Teofrasto",
+  ],
+  "La virtud es conocimiento": [
+    "Sócrates",
+  ],
+  "Leucipo": [],
+  "Lo ilimitado (apeiron)": [
+    "Anaximandro de Mileto",
+  ],
+  "Los Números": [
+    "Pitágoras",
+    "Filolao",
+  ],
+  "Meliso de Samos": [
+    "Escuela Eleática",
+  ],
+  "Método Socrático": [
+    "Sócrates",
+  ],
+  "Parménides de Elea": [],
+  "Pitágoras": [],
+  "Platón": [],
+  "Sócrates": [],
+  "Tales de Mileto": [],
+  "Teofrasto": [
+    "Escuela Peripatética",
+  ],
+  "Teorema de Tales": [
+    "Tales de Mileto",
+  ],
+  "Teoría de las Formas": [
+    "Platón",
+  ],
+  "Unidad y Dualidad": [
+    "Jenócrates",
+  ],
+  "Zenón de Elea": [
+    "Escuela Eleática",
+  ],
+}
+`;
+
+exports[`Historic getters in Spanish > getSlots 1`] = `
+[
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Escuela Jónica",
+    "position": [
+      0,
+      1,
+      76,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Tales de Mileto",
+    "position": [
+      0,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Teorema de Tales",
+    "position": [
+      -4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Agua como Principio Primordial",
+    "position": [
+      4.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaxímenes de Mileto",
+    "position": [
+      18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Descubrimiento de Anaxímenes",
+    "position": [
+      22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "El Aire",
+    "position": [
+      13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Anaximandro de Mileto",
+    "position": [
+      -18,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "El primer cartógrafo occidental",
+    "position": [
+      -22.3,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/ionianBackground.png",
+    "fontColor": "white",
+    "name": "Lo ilimitado (apeiron)",
+    "position": [
+      -13.7,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Escuela Heraclitiana",
+    "position": [
+      34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Heráclito",
+    "position": [
+      34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Crátilo",
+    "position": [
+      42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/heracliteanBackground.jpg",
+    "fontColor": "white",
+    "name": "Fuego como símbolo del cambio",
+    "position": [
+      34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Escuela Pitagórica",
+    "position": [
+      -34,
+      1,
+      64,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Pitágoras",
+    "position": [
+      -34,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Filolao",
+    "position": [
+      -42.5,
+      1,
+      52,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pythagoreanBackground.jpg",
+    "fontColor": "black",
+    "name": "Los Números",
+    "position": [
+      -34,
+      1,
+      40,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Escuela Pluralista",
+    "position": [
+      22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Leucipo",
+    "position": [
+      22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Demócrito",
+    "position": [
+      13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "El Átomo",
+    "position": [
+      18,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Anaxágoras",
+    "position": [
+      30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/pluralistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Homeomería",
+    "position": [
+      30.9,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Escuela Eleática",
+    "position": [
+      -22.3,
+      1,
+      38,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Parménides de Elea",
+    "position": [
+      -22.3,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Meliso de Samos",
+    "position": [
+      -30.9,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "Zenón de Elea",
+    "position": [
+      -13.7,
+      1,
+      26,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/eleaticsBackground.jpg",
+    "fontColor": "black",
+    "name": "El Ser es Uno",
+    "position": [
+      -22.3,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Escuela Socrática",
+    "position": [
+      0,
+      1,
+      14,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Sócrates",
+    "position": [
+      0,
+      1,
+      2,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Método Socrático",
+    "position": [
+      0,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "Conócete a ti mismo",
+    "position": [
+      -8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/socraticBackground.jpg",
+    "fontColor": "white",
+    "name": "La virtud es conocimiento",
+    "position": [
+      8.6,
+      1,
+      -10,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Escuela Platónica",
+    "position": [
+      0,
+      1,
+      -24,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Platón",
+    "position": [
+      0,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Teoría de las Formas",
+    "position": [
+      -4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Alegoría de la Caverna",
+    "position": [
+      4.3,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Espeusipo",
+    "position": [
+      -13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Jenócrates",
+    "position": [
+      13,
+      1,
+      -36,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Unidad y Dualidad",
+    "position": [
+      13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/platonistsBackground.jpg",
+    "fontColor": "white",
+    "name": "Arte fundamentado en la razón",
+    "position": [
+      -13,
+      1,
+      -48,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Escuela Peripatética",
+    "position": [
+      0,
+      1,
+      -62,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Aristóteles",
+    "position": [
+      0,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Cuatro Causas",
+    "position": [
+      0,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Justo Medio",
+    "position": [
+      8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Categorías del Ser",
+    "position": [
+      -8.5,
+      1,
+      -86,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Estratón de Lámpsaco",
+    "position": [
+      -12,
+      1,
+      -74,
+    ],
+  },
+  {
+    "backgroundImage": "assets/backgrounds/aristotelicBackground.jpg",
+    "fontColor": "black",
+    "name": "Teofrasto",
+    "position": [
+      12,
+      1,
+      -74,
+    ],
+  },
+]
+`;

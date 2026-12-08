@@ -1,38 +1,6 @@
 import { deckPosition } from "../constants/positions";
-import {
-	ideas as ideasEnglish,
-	philosophers as philosophersEnglish,
-	schools as schoolsEnglish,
-} from "../data/english/cards";
-import {
-	ideas as ideasPortuguese,
-	philosophers as philosophersPortuguese,
-	schools as schoolsPortuguese,
-} from "../data/portuguese/cards";
-import {
-	ideas as ideasSpanish,
-	philosophers as philosophersSpanish,
-	schools as schoolsSpanish,
-} from "../data/spanish/cards";
+import { getCards } from "../data/getCards";
 import type { CardState, Language } from "../types/types";
-
-const getCards = (language: Language) => {
-	switch (language) {
-		case "English": {
-			return [...philosophersEnglish, ...schoolsEnglish, ...ideasEnglish];
-		}
-		case "Spanish": {
-			return [...philosophersSpanish, ...schoolsSpanish, ...ideasSpanish];
-		}
-		case "Portuguese": {
-			return [
-				...philosophersPortuguese,
-				...schoolsPortuguese,
-				...ideasPortuguese,
-			];
-		}
-	}
-};
 
 const createNewDeck = (language: Language): CardState[] => {
 	// Combine all arrays into one
