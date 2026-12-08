@@ -39,10 +39,10 @@ const createNewDeck = (language: Language): CardState[] => {
 	const combined = getCards(language);
 
 	const cardStates: CardState[] = [];
-	const drawingSound = new Audio("/assets/sounds/drawing.mp3");
-	const droppingSound = new Audio("/assets/sounds/dropping-card.mp3");
-	const gameOverSound = new Audio("/assets/sounds/gameover.mp3");
-	const victorySound = new Audio("/assets/sounds/victory.mp3");
+	const drawingSound = new Audio("assets/sounds/drawing.mp3");
+	const droppingSound = new Audio("assets/sounds/dropping-card.mp3");
+	const gameOverSound = new Audio("assets/sounds/gameover.mp3");
+	const victorySound = new Audio("assets/sounds/victory.mp3");
 
 	// Fisher-Yates shuffle algorithm
 	for (let i = combined.length - 1; i > 0; i--) {

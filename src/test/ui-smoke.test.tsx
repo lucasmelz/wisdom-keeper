@@ -31,7 +31,7 @@ describe("ui test environment", () => {
 
 	it("fails axe for a serious violation", async () => {
 		// biome-ignore lint/a11y/useAltText: the missing alt is the violation under test
-		const { container } = render(<img src="/phi.svg" />);
+		const { container } = render(<img src="phi.svg" />);
 
 		expect(await axe(container)).not.toHaveNoViolations();
 	});

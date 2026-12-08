@@ -31,7 +31,7 @@ function Card({
 	const texture = useTexture(imagePath);
 	const backgroundTexture = backgroundImage
 		? useTexture(backgroundImage)
-		: useTexture("/assets/backgrounds/pythagoreanBackground.jpg");
+		: useTexture("assets/backgrounds/pythagoreanBackground.jpg");
 
 	return (
 		// biome-ignore lint/a11y/useKeyWithClickEvents: <explanation>
@@ -76,7 +76,7 @@ function Card({
 						fontWeight={600}
 						maxWidth={4}
 						textAlign="center"
-						font="/assets/AguDisplay-Regular.ttf"
+						font="assets/AguDisplay-Regular.ttf"
 					>
 						{title}
 					</Text>
@@ -97,7 +97,7 @@ function Card({
 						textAlign="center"
 						color={fontColor}
 						fontWeight={500}
-						font="/assets/DMSans_36pt-Regular.ttf"
+						font="assets/DMSans_36pt-Regular.ttf"
 					>
 						{description}
 					</Text>

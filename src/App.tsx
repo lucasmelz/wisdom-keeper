@@ -8,7 +8,7 @@ function App() {
 	const { scene, setScene, settings } = useGameState();
 
 	const music = useMemo(() => {
-		const audio = new Audio("/assets/sounds/openingsong.mp3");
+		const audio = new Audio("assets/sounds/openingsong.mp3");
 		audio.loop = true;
 		return audio;
 	}, []);
@@ -48,7 +48,7 @@ function App() {
 		<main
 			className={"w-screen h-screen"}
 			style={{
-				backgroundImage: 'url("/assets/initial-screen.jpg")',
+				backgroundImage: 'url("assets/initial-screen.jpg")',
 				backgroundSize: "cover",
 				backgroundPosition: "center",
 			}}

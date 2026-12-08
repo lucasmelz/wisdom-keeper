@@ -10,12 +10,12 @@ const YearsChangeIndicator = () => {
 	const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
 	const connectionSound = useMemo(
-		() => new Audio("/assets/sounds/connection.mp3"),
+		() => new Audio("assets/sounds/connection.mp3"),
 		[],
 	);
 
 	const failureSound = useMemo(
-		() => new Audio("/assets/sounds/failure.mp3"),
+		() => new Audio("assets/sounds/failure.mp3"),
 		[],
 	);
 

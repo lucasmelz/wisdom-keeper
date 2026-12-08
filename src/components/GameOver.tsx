@@ -56,7 +56,10 @@ const GameOver = () => {
 
 	return (
 		<div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 text-black">
-			<div className="p-6 rounded-lg max-w-2xl bg-[url(/assets/popupbackground.jpeg)] bg-cover text-lg flex justify-center items-center flex-col gap-4">
+			<div
+				className="p-6 rounded-lg max-w-2xl bg-cover text-lg flex justify-center items-center flex-col gap-4"
+				style={{ backgroundImage: 'url("assets/popupbackground.jpeg")' }}
+			>
 				<h1
 					className="text-5xl font-semibold mb-2 text-red-500"
 					style={{
