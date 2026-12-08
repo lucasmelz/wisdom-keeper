@@ -11,12 +11,15 @@ import {
 import type { WheelEvent } from "react";
 import React from "react";
 import { Toaster } from "react-hot-toast";
+import { useNavigate } from "react-router";
 import { Vector3 } from "three";
+import { leavingGame } from "../app/LeaveGameGuard";
+import { useSettings } from "../app/settings";
 import { AnimatedCard } from "../components/AnimatedCard";
 import { Board } from "../components/Board";
 import { CardPopupOverlay } from "../components/CardPopupOverlay";
 import { GameOver } from "../components/GameOver";
-import { Loader, SceneSuspended } from "../components/Loader";
+import { Loader, SceneReady, SceneSuspended } from "../components/Loader";
 import { PenaltyPopup } from "../components/PenaltyPopup";
 import RaycasterHandler from "../components/RaycasterHandler";
 import { RulesPopup } from "../components/RulesPopup";
@@ -48,18 +51,16 @@ export const GameScene = () => {
 		handCount,
 		year,
 		penaltyPopupState,
-		setScene,
 		isGameLoading,
 		setIsGameLoading,
-		settings,
-		setSettings,
-		resetGameState,
-		language,
 		hasSeenRules,
 		setHasSeenRules,
 		gameOver,
 		victory,
 	} = useGameState();
+	const { language, music, setMusic, soundEffects, setSoundEffects } =
+		useSettings();
+	const navigate = useNavigate();
 
 	const [carouselRotation, setCarouselRotation] = useState(0);
 	const rotationInterval = useRef<number | null>(null);
@@ -68,6 +69,10 @@ export const GameScene = () => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	// True while the Canvas Suspense fallback is showing (3D assets loading).
 	const [isSceneSuspended, setIsSceneSuspended] = useState(false);
+	const markSceneLoaded = useCallback(
+		() => setIsGameLoading(false),
+		[setIsGameLoading],
+	);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -175,36 +180,26 @@ export const GameScene = () => {
 						<div className="absolute right-0 mt-2 w-34 bg-[#713200]/90 rounded-lg shadow-xl overflow-hidden">
 							<button
 								type="button"
-								onClick={() => {
-									setScene("start");
-									resetGameState();
-								}}
+								onClick={() => navigate("/", { state: leavingGame })}
 								className="w-full px-4 py-3 text-white hover:bg-[#964708]/90 text-sm font-medium text-center transition-colors cursor-pointer"
 							>
 								{getExitCaption(language)}
 							</button>
 							<button
 								type="button"
-								onClick={() =>
-									setSettings({
-										...settings,
-										playSoundEffects: !settings.playSoundEffects,
-									})
-								}
+								onClick={() => setSoundEffects(!soundEffects)}
 								className="w-full px-4 py-3 hover:bg-[#964708]/90 transition-colors"
 							>
 								<div className="flex justify-between items-center text-sm font-medium text-white">
 									<span>{getSoundsCaption(language)}</span>
 									<div
 										className={`relative inline-block w-10 h-6 rounded-full transition-colors duration-300 cursor-pointer ${
-											settings.playSoundEffects
-												? "bg-amber-600"
-												: "bg-amber-600/60"
+											soundEffects ? "bg-amber-600" : "bg-amber-600/60"
 										}`}
 									>
 										<div
 											className={`absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 ${
-												settings.playSoundEffects
+												soundEffects
 													? "translate-x-4" // Moves 1rem (16px) to the right
 													: "translate-x-0"
 											}`}
@@ -214,24 +209,19 @@ export const GameScene = () => {
 							</button>
 							<button
 								type="button"
-								onClick={() =>
-									setSettings({
-										...settings,
-										playMusic: !settings.playMusic,
-									})
-								}
+								onClick={() => setMusic(!music)}
 								className="w-full px-4 py-3 hover:bg-[#964708]/90 transition-colors"
 							>
 								<div className="flex justify-between items-center text-sm font-medium text-white">
 									<span>{getMusicCaption(language)}</span>
 									<div
 										className={`relative inline-block w-10 h-6 rounded-full transition-colors duration-300 cursor-pointer ${
-											settings.playMusic ? "bg-amber-600" : "bg-amber-600/60"
+											music ? "bg-amber-600" : "bg-amber-600/60"
 										}`}
 									>
 										<div
 											className={`absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all duration-300 ${
-												settings.playMusic ? "translate-x-4" : "translate-x-0"
+												music ? "translate-x-4" : "translate-x-0"
 											}`}
 										/>
 									</div>
@@ -255,9 +245,7 @@ export const GameScene = () => {
 			<CardPopupOverlay />
 
 			<Toaster />
-			{isSceneSuspended && (
-				<Loader onLoadComplete={() => setIsGameLoading(false)} />
-			)}
+			{isSceneSuspended && <Loader />}
 			<Canvas onWheel={handleCanvasWheel} gl={{ antialias: true, alpha: true }}>
 				{/* <OrbitControls /> */}
 				<ambientLight intensity={3.8} />
@@ -265,6 +253,7 @@ export const GameScene = () => {
 				<Suspense
 					fallback={<SceneSuspended onSuspendedChange={setIsSceneSuspended} />}
 				>
+					<SceneReady onReady={markSceneLoaded} />
 					<RaycasterHandler />
 
 					<Board />
