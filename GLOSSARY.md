@@ -56,6 +56,10 @@ The single-player v1 mode, in which the player places every Philosopher before t
 The v2 mode in which two sides, a player against the computer or against another player, build Combinations to score points.
 _Avoid_: PvP, battle mode
 
+**Room**:
+An online Versus mode game between two players, joined by opening the link its host shares.
+_Avoid_: Lobby, match, session
+
 **Gallery**:
 The part of the app for viewing every Card in 3D, as study material, outside of play.
 _Avoid_: Collection, encyclopedia
