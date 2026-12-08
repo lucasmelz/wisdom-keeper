@@ -72,4 +72,15 @@ const SceneSuspended = ({
 	return null;
 };
 
-export { Loader, SceneSuspended };
+// Rendered inside the Canvas's Suspense boundary: it mounts only once every
+// 3D asset has loaded, at once when they are already cached, and then tells
+// the DOM side the scene is ready.
+const SceneReady = ({ onReady }: { onReady: () => void }) => {
+	useEffect(() => {
+		onReady();
+	}, [onReady]);
+
+	return null;
+};
+
+export { Loader, SceneReady, SceneSuspended };

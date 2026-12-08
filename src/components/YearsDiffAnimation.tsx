@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { animated, useSpring } from "react-spring";
+import { useSettings } from "../app/settings";
 import { useGameState } from "../hooks/useGameState";
 
 const YearsChangeIndicator = () => {
-	const { decrementYearBy, settings } = useGameState();
+	const { decrementYearBy } = useGameState();
+	const soundEffects = useSettings((settings) => settings.soundEffects);
 	const [previousValue, setPreviousValue] = useState(decrementYearBy);
 	const [difference, setDifference] = useState<number | null>(null);
 	const [isVisible, setIsVisible] = useState(false);
@@ -29,7 +31,7 @@ const YearsChangeIndicator = () => {
 			setIsVisible(true);
 			setPreviousValue(currentValue);
 
-			if (settings.playSoundEffects) {
+			if (soundEffects) {
 				if (newDifference < 0) {
 					connectionSound.play();
 				} else {

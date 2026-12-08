@@ -1,9 +1,13 @@
 import React, { useMemo } from "react";
 
+import { useNavigate } from "react-router";
+import { useSettings } from "../app/settings";
 import { useGameState } from "../hooks/useGameState";
 
 const Victory = () => {
-	const { language, resetGameState, setVictory, setLanguage } = useGameState();
+	const { setVictory } = useGameState();
+	const language = useSettings((settings) => settings.language);
+	const navigate = useNavigate();
 
 	const header = useMemo(() => {
 		switch (language) {
@@ -100,7 +104,7 @@ const Victory = () => {
 					<button
 						type="button"
 						onClick={() => {
-							resetGameState();
+							navigate("/");
 						}}
 						className={
 							"px-4 py-2 rounded font-semibold bg-blue-700 text-white hover:bg-blue-600 cursor-pointer"

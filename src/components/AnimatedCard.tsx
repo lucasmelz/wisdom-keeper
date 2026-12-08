@@ -16,6 +16,7 @@ import {
 	useSpring,
 } from "react-spring";
 import { type Group, Vector3 } from "three";
+import { useSettings } from "../app/settings";
 import {
 	centerPosition,
 	deckPosition,
@@ -74,12 +75,12 @@ const AnimatedCard: React.FC<CardState> = ({
 		setDecrementYearBy,
 		decrementYearBy,
 		quizzesLeft,
-		settings,
 		dependencies,
-		language,
 		setGameOver,
 		setVictory,
 	} = useGameState();
+	const language = useSettings((settings) => settings.language);
+	const soundEffects = useSettings((settings) => settings.soundEffects);
 
 	const cardRef = useRef<Group>(null);
 
@@ -167,13 +168,13 @@ const AnimatedCard: React.FC<CardState> = ({
 						setDropPosition([slotPosition.x, slotPosition.y, slotPosition.z]);
 						setPhase("dropped");
 						placeCardOnBoard(slotIndex, cardProps.name);
-						if (settings.playSoundEffects) {
+						if (soundEffects) {
 							droppingSound.play().catch(console.error);
 						}
 						if (placedCards.length === 48) {
 							setTimeout(() => {
 								setVictory(true);
-								if (settings.playSoundEffects) {
+								if (soundEffects) {
 									victorySound.play();
 								}
 							}, 2000);
@@ -297,7 +298,7 @@ const AnimatedCard: React.FC<CardState> = ({
 					setCarouselRotation(0);
 
 					if (year <= 335 && placedCards.length < 49) {
-						if (settings.playSoundEffects) {
+						if (soundEffects) {
 							gameOverSound.play();
 						}
 						setGameOver(true);
@@ -353,7 +354,7 @@ const AnimatedCard: React.FC<CardState> = ({
 
 	const handleClick = (event: ThreeEvent<MouseEvent>) => {
 		if (cardProps.topCard && phase === "deck" && !blockDraw) {
-			if (settings.playSoundEffects) {
+			if (soundEffects) {
 				drawingSound.play().catch(console.error);
 			}
 			setPhase("center-back");

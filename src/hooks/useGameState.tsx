@@ -30,39 +30,11 @@ export const useGameState = create<GameState>((set) => ({
 			hasSeenRules,
 		}));
 	},
-	isReady: false,
-	language: "English",
-	setLanguage: (language) => {
-		set((state) => ({
-			...state,
-			language,
-		}));
-	},
-	setIsReady: (isReady) => {
-		set((state) => ({
-			...state,
-			isReady,
-		}));
-	},
 	isGameLoading: true,
 	setIsGameLoading: (loading) => {
 		set((state) => ({
 			...state,
 			isGameLoading: loading,
-		}));
-	},
-	settings: { playMusic: true, playSoundEffects: true },
-	setSettings: (settings) => {
-		set((state) => ({
-			...state,
-			settings,
-		}));
-	},
-	scene: "start",
-	setScene: (scene) => {
-		set((state) => ({
-			...state,
-			scene,
 		}));
 	},
 	year: 700,
@@ -273,20 +245,20 @@ export const useGameState = create<GameState>((set) => ({
 				: { ...state, slotsRefs: newRefs };
 		});
 	},
-	resetGameState: (restart?: boolean) => {
-		set((state) => ({
-			isReady: true,
+	// Called each time the player enters #/historic, with the language they
+	// chose. The scene clears isGameLoading once it has mounted.
+	resetGameState: (language) => {
+		set(() => ({
 			gameOver: false,
 			victory: false,
-			isGameLoading: false,
-			settings: { ...state.settings },
-			scene: restart ? "game" : "start",
+			isGameLoading: true,
 			year: 700,
 			decrementYearBy: 10,
-			chronology: getChronology(state.language),
-			deck: createNewDeck(state.language),
-			connections: getConnections(state.language),
-			quizzes: getQuizzes(state.language),
+			chronology: getChronology(language),
+			deck: createNewDeck(language),
+			dependencies: getDependencies(language),
+			connections: getConnections(language),
+			quizzes: getQuizzes(language),
 			quizzesLeft: maxNumberOfQuizzes,
 			handCount: 0,
 			penaltyPopupState: {
@@ -304,6 +276,7 @@ export const useGameState = create<GameState>((set) => ({
 			slotsRefs: new Map(),
 			blockDraw: false,
 			placedCards: [],
+			cardPopupState: { show: false, card: null, backgroundImage: "" },
 		}));
 	},
 	cardPopupState: {

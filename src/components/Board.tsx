@@ -5,6 +5,7 @@ import React from "react";
 import { animated, useSpring } from "react-spring";
 import type { Mesh } from "three";
 import * as THREE from "three";
+import { useSettings } from "../app/settings";
 import { getSlots } from "../data/getSlots";
 import { useGameState } from "../hooks/useGameState";
 import type { Language } from "../types/types";
@@ -137,7 +138,8 @@ const Board: React.FC = () => {
 
 	const KEYBOARD_SPEED = 0.5;
 	const pressedKeys = useRef<Set<string>>(new Set());
-	const { dragState, hoveredSlot, connections, language } = useGameState();
+	const { dragState, hoveredSlot, connections } = useGameState();
+	const language = useSettings((settings) => settings.language);
 
 	const memoizedSlots = useMemo(() => getSlots(language), [language]);
 

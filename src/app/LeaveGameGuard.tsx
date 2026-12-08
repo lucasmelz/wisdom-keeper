@@ -1,0 +1,91 @@
+import { useEffect, useId, useRef } from "react";
+import { type BlockerFunction, useBlocker } from "react-router";
+import { useSettings } from "./settings";
+import { shellStrings } from "./strings";
+import { focusRing } from "./styles";
+
+/**
+ * Navigation state for a game's own exit (its Exit or Main menu button),
+ * which leaves without asking.
+ */
+const leavingGame = { leavingGame: true } as const;
+
+const isLeavingOnPurpose = (state: unknown) =>
+	typeof state === "object" &&
+	state !== null &&
+	(state as { leavingGame?: unknown }).leavingGame === true;
+
+/**
+ * A game route renders this to ask "Leave this game?" before any navigation
+ * away from it, the browser's Back button included, while `when` is true.
+ */
+const LeaveGameGuard = ({ when }: { when: boolean }) => {
+	const shouldBlock: BlockerFunction = ({ currentLocation, nextLocation }) =>
+		when &&
+		currentLocation.pathname !== nextLocation.pathname &&
+		!isLeavingOnPurpose(nextLocation.state);
+	const blocker = useBlocker(shouldBlock);
+
+	if (blocker.state !== "blocked") return null;
+	return <LeavePrompt onLeave={blocker.proceed} onStay={blocker.reset} />;
+};
+
+const LeavePrompt = ({
+	onLeave,
+	onStay,
+}: {
+	onLeave: () => void;
+	onStay: () => void;
+}) => {
+	const strings = shellStrings[useSettings((settings) => settings.language)];
+	const titleId = useId();
+	const bodyId = useId();
+	const stayRef = useRef<HTMLButtonElement>(null);
+
+	useEffect(() => {
+		stayRef.current?.focus();
+	}, []);
+
+	return (
+		// Above every game overlay (they use z-50), so it is never hidden.
+		<div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[100]">
+			<div
+				role="alertdialog"
+				aria-modal="true"
+				aria-labelledby={titleId}
+				aria-describedby={bodyId}
+				onKeyDown={(event) => {
+					if (event.key === "Escape") onStay();
+				}}
+				className="p-6 rounded-lg max-w-md bg-cover text-black flex flex-col items-center gap-4"
+				style={{ backgroundImage: 'url("assets/popupbackground.jpeg")' }}
+			>
+				<h2 id={titleId} className="text-3xl font-semibold">
+					{strings.leaveTitle}
+				</h2>
+				<p id={bodyId} className="text-xl text-center">
+					{strings.leaveBody}
+				</p>
+				<div className="flex gap-4">
+					<button
+						type="button"
+						ref={stayRef}
+						onClick={onStay}
+						className={`px-4 py-2 rounded font-semibold bg-amber-700 hover:bg-amber-600 text-white cursor-pointer ${focusRing}`}
+					>
+						{strings.keepPlaying}
+					</button>
+					<button
+						type="button"
+						onClick={onLeave}
+						className={`px-4 py-2 rounded font-semibold bg-blue-700 hover:bg-blue-600 text-white cursor-pointer ${focusRing}`}
+					>
+						{strings.leave}
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+export { LeaveGameGuard, leavingGame };

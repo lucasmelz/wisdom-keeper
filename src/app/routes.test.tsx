@@ -1,0 +1,286 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { RouterProvider, createMemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { axe } from "../test/axe";
+import { appRoutes } from "./routes";
+import { defaultSettings, useSettings } from "./settings";
+
+// Historic mode draws a WebGL scene, so a stand-in takes its place here.
+const historic = async () => ({
+	Component: () => <h1>Historic stand-in</h1>,
+});
+
+const renderApp = (
+	path: string,
+	{ showUnfinishedModes = true }: { showUnfinishedModes?: boolean } = {},
+) => {
+	const router = createMemoryRouter(
+		appRoutes({ showUnfinishedModes, historic }),
+		{
+			initialEntries: [path],
+		},
+	);
+	const view = render(<RouterProvider router={router} />);
+	return { router, ...view };
+};
+
+const clickThroughSplash = async () => {
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Click to Start" }),
+	);
+};
+
+beforeEach(() => {
+	localStorage.clear();
+	useSettings.setState(defaultSettings);
+});
+
+describe("start menu", () => {
+	it("opens on a splash, then shows every mode", async () => {
+		renderApp("/");
+
+		await clickThroughSplash();
+
+		expect(
+			screen.getByRole("heading", { name: "Wisdom Keeper" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("link", { name: "Historic Mode" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("link", { name: "Versus the Computer" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Play Online" }),
+		).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Gallery" })).toBeInTheDocument();
+	});
+
+	it("leaves hidden modes off the menu while the visibility flag is off", async () => {
+		renderApp("/", { showUnfinishedModes: false });
+
+		await clickThroughSplash();
+
+		expect(screen.getByRole("link", { name: "Start Game" })).toHaveAttribute(
+			"href",
+			"/historic",
+		);
+		expect(screen.queryByText("Versus the Computer")).not.toBeInTheDocument();
+		expect(screen.queryByText("Play Online")).not.toBeInTheDocument();
+		expect(screen.queryByText("Gallery")).not.toBeInTheDocument();
+	});
+
+	it.each(["/versus", "/room/wisdomkeeper-abc123", "/gallery/plato"])(
+		"still opens hidden %s by URL",
+		async (path) => {
+			const { router } = renderApp(path, { showUnfinishedModes: false });
+
+			expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+			expect(router.state.location.pathname).toBe(path);
+		},
+	);
+
+	it("has no serious accessibility violations", async () => {
+		const { container } = renderApp("/");
+		expect(await axe(container)).toHaveNoViolations();
+
+		await clickThroughSplash();
+		expect(await axe(container)).toHaveNoViolations();
+	});
+});
+
+describe("routes", () => {
+	it("resolves /historic", async () => {
+		renderApp("/");
+		await clickThroughSplash();
+
+		fireEvent.click(screen.getByRole("link", { name: "Historic Mode" }));
+
+		expect(
+			await screen.findByRole("heading", { name: "Historic stand-in" }),
+		).toBeInTheDocument();
+	});
+
+	it.each([
+		["/versus", "Versus the Computer"],
+		["/room/wisdomkeeper-abc123", "Online Room"],
+		["/gallery", "Gallery"],
+		["/gallery/plato", "Gallery"],
+	])("resolves %s", async (path, heading) => {
+		renderApp(path);
+
+		expect(
+			await screen.findByRole("heading", { name: heading }),
+		).toBeInTheDocument();
+		expect(screen.getByText("Coming soon")).toBeInTheDocument();
+	});
+
+	it("leads from a placeholder back to the main menu", async () => {
+		const { router, container } = renderApp("/gallery");
+
+		fireEvent.click(await screen.findByRole("link", { name: "Main Menu" }));
+
+		expect(router.state.location.pathname).toBe("/");
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("moves between screens with Back and Forward", async () => {
+		const { router } = renderApp("/");
+		await clickThroughSplash();
+
+		fireEvent.click(screen.getByRole("link", { name: "Gallery" }));
+		expect(
+			await screen.findByRole("heading", { name: "Gallery" }),
+		).toBeInTheDocument();
+
+		await act(() => router.navigate(-1));
+		expect(
+			screen.getByRole("heading", { name: "Wisdom Keeper" }),
+		).toBeInTheDocument();
+
+		await act(() => router.navigate(1));
+		expect(
+			await screen.findByRole("heading", { name: "Gallery" }),
+		).toBeInTheDocument();
+	});
+
+	it("opens a new Room from Play Online", async () => {
+		const { router } = renderApp("/");
+		await clickThroughSplash();
+
+		fireEvent.click(screen.getByRole("button", { name: "Play Online" }));
+
+		expect(
+			await screen.findByRole("heading", { name: "Online Room" }),
+		).toBeInTheDocument();
+		expect(router.state.location.pathname).toMatch(
+			/^\/room\/wisdomkeeper-[0-9a-f]{16}$/,
+		);
+	});
+
+	it("sends an unknown URL back to the start menu", async () => {
+		const { router } = renderApp("/no-such-screen");
+
+		await clickThroughSplash();
+
+		expect(router.state.location.pathname).toBe("/");
+		expect(
+			screen.getByRole("heading", { name: "Wisdom Keeper" }),
+		).toBeInTheDocument();
+	});
+});
+
+describe("settings", () => {
+	const reloadApp = async (path = "/") => {
+		vi.resetModules();
+		const { appRoutes: reloadedRoutes } = await import("./routes");
+		const router = createMemoryRouter(
+			reloadedRoutes({ showUnfinishedModes: true, historic }),
+			{ initialEntries: [path] },
+		);
+		return render(<RouterProvider router={router} />);
+	};
+
+	it.each([
+		["Portuguese", "Portuguese", "Grécia Antiga", "Modo Histórico", "pt"],
+		["Spanish", "Spanish", "Grecia Antigua", "Modo Histórico", "es"],
+	])(
+		"switches the menu and <html lang> to %s",
+		async (_language, languageName, subtitle, historic, lang) => {
+			renderApp("/");
+			await clickThroughSplash();
+
+			fireEvent.click(screen.getByRole("button", { name: "Change Language" }));
+			fireEvent.click(screen.getByRole("button", { name: languageName }));
+
+			expect(screen.getByText(subtitle)).toBeInTheDocument();
+			expect(screen.getByRole("link", { name: historic })).toBeInTheDocument();
+			expect(document.documentElement.lang).toBe(lang);
+		},
+	);
+
+	it.each([
+		["Portuguese", "Galeria", "Em breve", "Menu Principal"],
+		["Spanish", "Galería", "Próximamente", "Menú Principal"],
+	] as const)(
+		"shows placeholders in %s",
+		async (language, heading, comingSoon, mainMenu) => {
+			useSettings.setState({ language });
+			renderApp("/gallery");
+
+			expect(
+				await screen.findByRole("heading", { name: heading }),
+			).toBeInTheDocument();
+			expect(screen.getByText(comingSoon)).toBeInTheDocument();
+			expect(screen.getByRole("link", { name: mainMenu })).toBeInTheDocument();
+		},
+	);
+
+	it("starts in English with music and sounds on", async () => {
+		renderApp("/");
+		await clickThroughSplash();
+
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+		expect(document.documentElement.lang).toBe("en");
+		expect(screen.getByRole("switch", { name: "Music" })).toBeChecked();
+		expect(screen.getByRole("switch", { name: "Sounds" })).toBeChecked();
+		expect(
+			screen.getByRole("switch", { name: "Reduce Motion" }),
+		).not.toBeChecked();
+	});
+
+	it("remembers language, music, sounds and Reduce Motion across a reload", async () => {
+		const first = renderApp("/");
+		await clickThroughSplash();
+		fireEvent.click(screen.getByRole("button", { name: "Change Language" }));
+		fireEvent.click(screen.getByRole("button", { name: "Portuguese" }));
+		fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
+		fireEvent.click(screen.getByRole("switch", { name: "Música" }));
+		fireEvent.click(screen.getByRole("switch", { name: "Sons" }));
+		fireEvent.click(screen.getByRole("switch", { name: "Reduzir Movimento" }));
+		first.unmount();
+
+		const { container } = await reloadApp();
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Clique para Começar" }),
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
+
+		expect(screen.getByRole("switch", { name: "Música" })).not.toBeChecked();
+		expect(screen.getByRole("switch", { name: "Sons" })).not.toBeChecked();
+		expect(
+			screen.getByRole("switch", { name: "Reduzir Movimento" }),
+		).toBeChecked();
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("falls back to the defaults when the saved settings are unreadable", async () => {
+		localStorage.setItem("wisdom-keeper-settings", "{not json");
+
+		await reloadApp();
+
+		expect(
+			await screen.findByRole("button", { name: "Click to Start" }),
+		).toBeInTheDocument();
+	});
+
+	it("keeps the valid saved settings and drops the rest", async () => {
+		localStorage.setItem(
+			"wisdom-keeper-settings",
+			JSON.stringify({
+				state: { language: "Klingon", music: false, soundEffects: "yes" },
+				version: 1,
+			}),
+		);
+
+		await reloadApp();
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Click to Start" }),
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+		expect(screen.getByRole("switch", { name: "Music" })).not.toBeChecked();
+		expect(screen.getByRole("switch", { name: "Sounds" })).toBeChecked();
+	});
+});

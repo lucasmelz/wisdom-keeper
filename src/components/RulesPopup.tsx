@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useSettings } from "../app/settings";
 import {
 	fifthRule as getFifthRule,
 	firstParagraph as getFirstParagraph,
@@ -10,14 +11,13 @@ import {
 	sixthRule as getSixthRule,
 	thirdRule as getThirdRule,
 } from "../data/getRules";
-import { useGameState } from "../hooks/useGameState";
 
 type RulesPopupProps = {
 	onClosePopup: () => void;
 };
 
 const RulesPopup = ({ onClosePopup }: RulesPopupProps) => {
-	const { language } = useGameState();
+	const language = useSettings((settings) => settings.language);
 
 	const header = useMemo(() => getHeader(language), [language]);
 	const firstParagraph = useMemo(() => getFirstParagraph(language), [language]);

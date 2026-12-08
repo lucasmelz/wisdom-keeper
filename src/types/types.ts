@@ -74,13 +74,6 @@ type PenaltyPopupState = {
 	philosophers: string[];
 };
 
-type Settings = {
-	playMusic: boolean;
-	playSoundEffects: boolean;
-};
-
-type Scene = "start" | "game" | "settings" | "languages";
-
 type GameState = {
 	gameOver: boolean;
 	victory: boolean;
@@ -88,16 +81,8 @@ type GameState = {
 	setGameOver: (gameOver: boolean) => void;
 	hasSeenRules: boolean;
 	setHasSeenRules: (hasSeenRules: boolean) => void;
-	language: Language;
-	setLanguage: (l: Language) => void;
-	isReady: boolean;
-	setIsReady: (ready: boolean) => void;
 	isGameLoading: boolean;
 	setIsGameLoading: (loading: boolean) => void;
-	scene: Scene;
-	setScene: (scene: Scene) => void;
-	settings: Settings;
-	setSettings: (settings: Settings) => void;
 	year: number;
 	decrementYearBy: number;
 	setDecrementYearBy: (number: number) => void;
@@ -129,7 +114,7 @@ type GameState = {
 	startDragging: (cardName: string) => void;
 	stopDragging: () => void;
 	placeCardOnBoard: (slotIndex: number, cardName: string) => void;
-	resetGameState: (restart?: boolean) => void;
+	resetGameState: (language: Language) => void;
 	cardPopupState: {
 		show: boolean;
 		card: CardState | null;

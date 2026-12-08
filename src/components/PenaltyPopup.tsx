@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import React from "react";
+import { useSettings } from "../app/settings";
 import {
 	getAcceptPenaltyCaption,
 	getCorrectAnswerCaption,
@@ -22,9 +23,9 @@ const PenaltyPopup = () => {
 		setQuizzes,
 		decrementQuizzesLeft,
 		quizzesLeft,
-		settings,
-		language,
 	} = useGameState();
+	const language = useSettings((settings) => settings.language);
+	const soundEffects = useSettings((settings) => settings.soundEffects);
 
 	const [activeQuiz, setActiveQuiz] = useState<{
 		question: string;
@@ -69,7 +70,7 @@ const PenaltyPopup = () => {
 
 		if (selectedAnswer === activeQuiz.correctAnswer) {
 			// Correct answer - prevent penalty
-			if (settings.playSoundEffects) {
+			if (soundEffects) {
 				rightAnswerSoundEffect.play();
 			}
 			setTimeout(() => {
