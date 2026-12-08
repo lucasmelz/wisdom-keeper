@@ -2,7 +2,7 @@ import { type CardId, cardTexts, themeOf } from "../../cards";
 import type { Language } from "../../types/types";
 
 // Historic mode still keys everything by a Card's name in the current
-// language. These turn shared Card ids into those names.
+// language. These look up a shared Card's name, text and theme by id.
 
 const textOf = (id: CardId, language: Language) => {
 	const text = cardTexts[language][id];

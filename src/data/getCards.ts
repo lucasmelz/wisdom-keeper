@@ -1,6 +1,6 @@
 import { type Card, cards, membersOf } from "../cards";
 import type { Idea, Language, Philosopher, School } from "../types/types";
-import { knownThemeOf, nameOf, namesOf, textOf } from "./historic/names";
+import { knownThemeOf, nameOf, namesOf, textOf } from "./historic/cardLookup";
 
 type HistoricCard = Philosopher | School | Idea;
 

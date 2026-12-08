@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import type { Connection, Language } from "../types/types";
+import { namesOf } from "./historic/cardLookup";
 import { connections } from "./historic/connections";
-import { namesOf } from "./historic/names";
 
 /** The Historic mode board lines between related Cards, keyed by Card name. */
 const getConnections = (language: Language): Connection[] =>

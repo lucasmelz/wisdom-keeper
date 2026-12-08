@@ -1,6 +1,6 @@
 import type { Language } from "../types/types";
+import { namesOf } from "./historic/cardLookup";
 import { chronology } from "./historic/chronology";
-import { namesOf } from "./historic/names";
 
 /** The Philosophers due on the board in each year (BC), by Card name. */
 const getChronology = (language: Language): Record<number, string[]> =>

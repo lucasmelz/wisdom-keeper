@@ -1,5 +1,5 @@
 import type { Language, Slot } from "../types/types";
-import { knownThemeOf, nameOf } from "./historic/names";
+import { knownThemeOf, nameOf } from "./historic/cardLookup";
 import { slots } from "./historic/slots";
 
 /** The Historic mode board slots, keyed by Card name. */
