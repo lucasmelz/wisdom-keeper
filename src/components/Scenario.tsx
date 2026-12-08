@@ -9,13 +9,13 @@ import Card from "./Card";
 const AnimatedGroup = animated("group");
 
 const Scenario = () => {
-	const model = useFBX("/assets/scenario.fbx");
+	const model = useFBX("assets/scenario.fbx");
 	const { normalizedToWorld, worldToNormalized } = useNormalizedCoordinates();
 
 	const { deck } = useGameState();
 
 	const envMap = useEnvironment({
-		files: "/assets/rogland_moonlit_night_8k.hdr",
+		files: "assets/rogland_moonlit_night_8k.hdr",
 	});
 
 	// Convert your existing position to the normalized coordinate system

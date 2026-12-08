@@ -45,7 +45,7 @@ export const StartScene: FC<{ onStart: () => void }> = ({ onStart }) => {
 					onStart();
 				}}
 				style={{
-					backgroundImage: 'url("/assets/initial-screen.jpg")',
+					backgroundImage: 'url("assets/initial-screen.jpg")',
 					backgroundSize: "cover",
 					backgroundPosition: "center",
 				}}
@@ -67,7 +67,7 @@ export const StartScene: FC<{ onStart: () => void }> = ({ onStart }) => {
 		<div
 			className="w-screen h-screen flex flex-col items-center"
 			style={{
-				backgroundImage: 'url("/assets/initial-screen.jpg")',
+				backgroundImage: 'url("assets/initial-screen.jpg")',
 				backgroundSize: "cover",
 				backgroundPosition: "center",
 			}}

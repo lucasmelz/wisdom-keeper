@@ -115,7 +115,7 @@ const SlotMesh: React.FC<{
 			<Text
 				scale={[1, 1, 1]}
 				color={fontColor}
-				font="/assets/AguDisplay-Regular.ttf"
+				font="assets/AguDisplay-Regular.ttf"
 				maxWidth={5}
 				fontSize={language === "Spanish" ? 0.9 : 1}
 				textAlign="center"
@@ -153,7 +153,7 @@ const Board: React.FC = () => {
 		bottom: BOARD_HEIGHT / 3,
 	};
 
-	const backgroundTexture = useTexture("/assets/papiro.jpg");
+	const backgroundTexture = useTexture("assets/papiro.jpg");
 
 	// Spring animation for smooth movement
 	const { position } = useSpring({

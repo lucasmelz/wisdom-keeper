@@ -36,7 +36,7 @@ const PenaltyPopup = () => {
 	const [showResult, setShowResult] = useState(false);
 
 	const rightAnswerSoundEffect = useMemo(
-		() => new Audio("/assets/sounds/rightanswer.mp3"),
+		() => new Audio("assets/sounds/rightanswer.mp3"),
 		[],
 	);
 
@@ -88,7 +88,10 @@ const PenaltyPopup = () => {
 
 	return (
 		<div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 text-black">
-			<div className="p-6 rounded-lg max-w-2xl bg-[url(/assets/popupbackground.jpeg)] bg-cover text-lg">
+			<div
+				className="p-6 rounded-lg max-w-2xl bg-cover text-lg"
+				style={{ backgroundImage: 'url("assets/popupbackground.jpeg")' }}
+			>
 				{!activeQuiz ? (
 					<div className="px-6">
 						<h2 className="text-2xl font-bold mb-6 text-center">

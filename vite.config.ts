@@ -4,16 +4,18 @@ import { defineConfig } from "vitest/config";
 
 // https://vite.dev/config/
 export default defineConfig({
+	base: "./",
 	plugins: [react(), tailwindcss()],
 	test: {
 		projects: [
 			{
-				// Pure TypeScript (engine, Cards, Rooms): `*.test.ts` in Node, no DOM.
+				// Pure TypeScript (engine, Cards, Rooms, build scripts): `*.test.ts` in
+				// Node, no DOM.
 				extends: true,
 				test: {
 					name: "engine",
 					environment: "node",
-					include: ["src/**/*.test.ts"],
+					include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
 				},
 			},
 			{
