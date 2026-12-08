@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Peer id reclaim spike</title>
+<script src="/peerjs.min.js"></script>
+<pre id="log"></pre>
+<script>
+// ?role=host&token=1|0  or  ?role=guest&id=<hostId>
+const q = new URLSearchParams(location.search);
+const role = q.get('role');
+const out = document.getElementById('log');
+const results = JSON.parse(localStorage.getItem('spike.results') || '[]');
+const log = (m) => { out.textContent += m + '\n'; console.log('[spike]', m); };
+const rec = (r) => { results.push(r); localStorage.setItem('spike.results', JSON.stringify(results)); log(JSON.stringify(r)); };
+window.spike = { results };
+
+if (role === 'host') {
+  const useToken = q.get('token') === '1';
+  let id = localStorage.getItem('spike.id');
+  if (!id) { id = 'wisdomkeeper-spike-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('spike.id', id); }
+  let token = localStorage.getItem('spike.token');
+  if (!token) { token = Math.random().toString(36).slice(2); localStorage.setItem('spike.token', token); }
+  const t0 = performance.now(); // ~ page start after reload
+  let attempts = 0;
+  const claim = () => {
+    attempts++;
+    const peer = new Peer(id, useToken ? { token } : {});
+    peer.on('open', () => {
+      window.spike.open = { ms: Math.round(performance.now() - t0), attempts };
+      rec({ role, useToken, event: 'open', id, ms: window.spike.open.ms, attempts });
+    });
+    peer.on('error', (e) => {
+      if (e.type === 'unavailable-id') { peer.destroy(); setTimeout(claim, 1000); }
+      else log('error ' + e.type);
+    });
+    peer.on('connection', (c) => {
+      c.on('open', () => { rec({ role, event: 'guest-connected', ms: Math.round(performance.now() - t0) }); c.send({ hello: 'host', at: Date.now() }); });
+    });
+    window.spike.peer = peer;
+  };
+  claim();
+} else if (role === 'guest') {
+  const hostId = q.get('id');
+  const peer = new Peer({});
+  let closedAt = null, tries = 0, pending = false;
+  const schedule = () => { if (pending) return; pending = true; setTimeout(() => { pending = false; dial(); }, 2000); };
+  const dial = () => {
+    tries++;
+    const c = peer.connect(hostId, { reliable: true, serialization: 'json' });
+    let opened = false;
+    c.on('open', () => { opened = true; rec({ role, event: 'connected', afterCloseMs: closedAt ? Math.round(performance.now() - closedAt) : null, tries }); closedAt = null; tries = 0; });
+    c.on('data', (d) => log('data ' + JSON.stringify(d)));
+    c.on('close', () => { if (opened) { closedAt = performance.now(); log('closed, redialling'); } schedule(); });
+  };
+  peer.on('open', dial);
+  peer.on('error', (e) => { log('error ' + e.type); if (e.type === 'peer-unavailable') schedule(); });
+}
+</script>
