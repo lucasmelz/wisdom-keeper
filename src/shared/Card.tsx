@@ -1,48 +1,33 @@
 import { RoundedBox, Text, useTexture } from "@react-three/drei";
-import type { ThreeEvent } from "@react-three/fiber";
-import React from "react";
+import type { ReactNode } from "react";
 import * as THREE from "three";
+import type { CardDisplay } from "./cardDisplay";
 
-interface CardProps {
-	title: string;
-	description: string;
-	imagePath: string;
-	position?: [number, number, number];
-	rotation?: [number, number, number];
-	scale?: number;
-	fontColor?: string;
-	backgroundImage?: string;
-	onClick?: ((event: ThreeEvent<MouseEvent>) => void) | undefined;
-	isHoveringSlot?: boolean;
-}
+// A Card in 3D, drawn the same way in every mode. It only draws: place,
+// scale and handle clicks on it from a group around it.
+
+type CardProps = CardDisplay & {
+	/** Draws a golden glow around the Card. */
+	highlight?: boolean;
+	/** Drawn with the Card, so it moves, turns and scales with it. */
+	children?: ReactNode;
+};
 
 function Card({
 	title,
 	description,
-	imagePath,
-	position = [0, 0, 0],
-	rotation = [0, 0, 0],
-	scale,
+	image,
+	background,
 	fontColor = "white",
-	backgroundImage,
-	onClick,
-	isHoveringSlot = false,
+	highlight = false,
+	children,
 }: CardProps) {
-	const texture = useTexture(imagePath);
-	const backgroundTexture = backgroundImage
-		? useTexture(backgroundImage)
-		: useTexture("assets/backgrounds/pythagoreanBackground.jpg");
+	const imageTexture = useTexture(image);
+	const backgroundTexture = useTexture(background);
 
 	return (
-		// biome-ignore lint/a11y/useKeyWithClickEvents: <explanation>
-		<group
-			position={position}
-			rotation={rotation}
-			scale={scale}
-			onClick={onClick}
-		>
-			{/* Glowing border - only shows when hovering over correct slot */}
-			{isHoveringSlot && (
+		<group>
+			{highlight && (
 				<group position={[0, 0, 0.124]}>
 					<RoundedBox args={[5.2, 7.7, 0.001]} radius={0}>
 						<meshStandardMaterial
@@ -84,7 +69,7 @@ function Card({
 					<mesh position={[0, 1.1, 0]}>
 						<planeGeometry args={[3.6, 2.7]} />
 						<meshBasicMaterial
-							map={texture}
+							map={imageTexture}
 							transparent={true}
 							side={THREE.FrontSide}
 						/>
@@ -127,8 +112,11 @@ function Card({
 					ϕ
 				</Text>
 			</group>
+
+			{children}
 		</group>
 	);
 }
 
-export default Card;
+export { Card };
+export type { CardProps };
