@@ -2609,7 +2609,7 @@ exports[`Historic getters in Portuguese > getCards 1`] = `
     "name": "Escola Platônica",
     "philosophers": [
       "Platão",
-      "Speusippus",
+      "Espeusipo",
       "Xenócrates",
     ],
   },

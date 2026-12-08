@@ -237,7 +237,7 @@ const schools: School[] = [
 		image: "assets/figures/schools/platonicSchool.png",
 		founder: "Platão",
 		backgroundImage: "assets/backgrounds/platonistsBackground.jpg",
-		philosophers: ["Platão", "Speusippus", "Xenócrates"],
+		philosophers: ["Platão", "Espeusipo", "Xenócrates"],
 	},
 	{
 		name: "Escola Peripatética",
