@@ -29,8 +29,11 @@ export function TweenCard({
 	onPointerDown,
 	instant,
 	from,
+	text,
 }: {
 	id: string;
+	/** Localised name and description (issue #15); defaults to English. */
+	text?: { name: string; description: string };
 	place: Place;
 	/** Where the card appears from when it first mounts (e.g. the Deck). */
 	from?: Place;
@@ -80,8 +83,8 @@ export function TweenCard({
 			onPointerDown={onPointerDown}
 		>
 			<Card
-				title={c.name}
-				description={c.description}
+				title={text?.name ?? c.name}
+				description={text?.description ?? c.description}
 				imagePath={c.image}
 				backgroundImage={c.backgroundImage}
 				fontColor={c.fontColor}

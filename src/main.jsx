@@ -11,12 +11,25 @@ const VersusBoardPrototype = lazy(() =>
 		default: m.VersusBoardPrototype,
 	})),
 );
+// PROTOTYPE: throwaway Versus turn interface prototype (issue #15), dev only.
+const TurnInterfacePrototype = lazy(() =>
+	import("./versus/prototype/turn/TurnInterfacePrototype").then((m) => ({
+		default: m.TurnInterfacePrototype,
+	})),
+);
+const proto = import.meta.env.DEV
+	? new URLSearchParams(location.search).get("prototype")
+	: null;
 const isPrototype =
 	import.meta.env.DEV &&
 	new URLSearchParams(location.search).get("prototype") === "versus-board";
 
 createRoot(document.getElementById("root")).render(
-	isPrototype ? (
+	proto === "versus-turn" ? (
+		<Suspense fallback={null}>
+			<TurnInterfacePrototype />
+		</Suspense>
+	) : isPrototype ? (
 		<Suspense fallback={null}>
 			<VersusBoardPrototype />
 		</Suspense>
