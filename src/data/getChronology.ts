@@ -1,20 +1,14 @@
-import { chronology as englishChronology } from "../data/english/chronology";
-import { chronology as portugueseChronology } from "../data/portuguese/chronology";
-import { chronology as spanishChronology } from "../data/spanish/chronology";
 import type { Language } from "../types/types";
+import { chronology } from "./historic/chronology";
+import { namesOf } from "./historic/names";
 
-const getChronology = (language: Language) => {
-	switch (language) {
-		case "English": {
-			return englishChronology;
-		}
-		case "Portuguese": {
-			return portugueseChronology;
-		}
-		case "Spanish": {
-			return spanishChronology;
-		}
-	}
-};
+/** The Philosophers due on the board in each year (BC), by Card name. */
+const getChronology = (language: Language): Record<number, string[]> =>
+	Object.fromEntries(
+		Object.entries(chronology).map(([year, philosophers]) => [
+			year,
+			namesOf(philosophers, language),
+		]),
+	);
 
 export { getChronology };

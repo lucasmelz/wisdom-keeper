@@ -1,36 +1,45 @@
+import { type Card, cards, membersOf } from "../cards";
 import type { Idea, Language, Philosopher, School } from "../types/types";
-import {
-	ideas as ideasEnglish,
-	philosophers as philosophersEnglish,
-	schools as schoolsEnglish,
-} from "./english/cards";
-import {
-	ideas as ideasPortuguese,
-	philosophers as philosophersPortuguese,
-	schools as schoolsPortuguese,
-} from "./portuguese/cards";
-import {
-	ideas as ideasSpanish,
-	philosophers as philosophersSpanish,
-	schools as schoolsSpanish,
-} from "./spanish/cards";
+import { knownThemeOf, nameOf, namesOf, textOf } from "./historic/names";
 
-const getCards = (language: Language): (Philosopher | School | Idea)[] => {
-	switch (language) {
-		case "English": {
-			return [...philosophersEnglish, ...schoolsEnglish, ...ideasEnglish];
-		}
-		case "Spanish": {
-			return [...philosophersSpanish, ...schoolsSpanish, ...ideasSpanish];
-		}
-		case "Portuguese": {
-			return [
-				...philosophersPortuguese,
-				...schoolsPortuguese,
-				...ideasPortuguese,
-			];
-		}
+type HistoricCard = Philosopher | School | Idea;
+
+const toHistoricCard = (card: Card, language: Language): HistoricCard => {
+	const { name, description } = textOf(card.id, language);
+	const { background, fontColor } = knownThemeOf(card.id);
+	const common = {
+		name,
+		description,
+		image: card.picture,
+		backgroundImage: background,
+		...(fontColor && { fontColor }),
+	};
+	switch (card.kind) {
+		case "philosopher":
+			return { ...common, school: nameOf(card.school, language) };
+		case "school":
+			return {
+				...common,
+				founder: nameOf(card.founder, language),
+				philosophers: namesOf(membersOf(card.id), language),
+			};
+		case "idea":
+			return {
+				...common,
+				philosophers: namesOf(card.philosophers, language),
+				school: nameOf(card.school, language),
+			};
 	}
 };
+
+const kindOrder = ["philosopher", "school", "idea"] as const;
+
+/** Every Card as Historic mode draws it: Philosophers, then Schools, then Ideas. */
+const getCards = (language: Language): HistoricCard[] =>
+	kindOrder.flatMap((kind) =>
+		cards
+			.filter((card) => card.kind === kind)
+			.map((card) => toHistoricCard(card, language)),
+	);
 
 export { getCards };
