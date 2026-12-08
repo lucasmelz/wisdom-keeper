@@ -16,7 +16,7 @@ import { AnimatedCard } from "../components/AnimatedCard";
 import { Board } from "../components/Board";
 import { CardPopupOverlay } from "../components/CardPopupOverlay";
 import { GameOver } from "../components/GameOver";
-import { Loader } from "../components/Loader";
+import { Loader, SceneSuspended } from "../components/Loader";
 import { PenaltyPopup } from "../components/PenaltyPopup";
 import RaycasterHandler from "../components/RaycasterHandler";
 import { RulesPopup } from "../components/RulesPopup";
@@ -66,6 +66,8 @@ export const GameScene = () => {
 	const ROTATION_SPEED = 0.05; // Adjust this value to control rotation speed
 
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	// True while the Canvas Suspense fallback is showing (3D assets loading).
+	const [isSceneSuspended, setIsSceneSuspended] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -253,12 +255,15 @@ export const GameScene = () => {
 			<CardPopupOverlay />
 
 			<Toaster />
+			{isSceneSuspended && (
+				<Loader onLoadComplete={() => setIsGameLoading(false)} />
+			)}
 			<Canvas onWheel={handleCanvasWheel} gl={{ antialias: true, alpha: true }}>
 				{/* <OrbitControls /> */}
 				<ambientLight intensity={3.8} />
 
 				<Suspense
-					fallback={<Loader onLoadComplete={() => setIsGameLoading(false)} />}
+					fallback={<SceneSuspended onSuspendedChange={setIsSceneSuspended} />}
 				>
 					<RaycasterHandler />
 

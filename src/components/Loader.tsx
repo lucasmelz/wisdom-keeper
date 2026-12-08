@@ -1,4 +1,4 @@
-import { Html, useProgress } from "@react-three/drei";
+import { useProgress } from "@react-three/drei";
 import React, { useEffect, useState } from "react";
 
 const Loader = ({ onLoadComplete }: { onLoadComplete?: () => void }) => {
@@ -40,7 +40,7 @@ const Loader = ({ onLoadComplete }: { onLoadComplete?: () => void }) => {
 	}, [allAssetsLoaded, onLoadComplete]);
 
 	return (
-		<Html fullscreen>
+		<div className="absolute top-0 left-0 z-10">
 			<div className="w-screen h-screen flex flex-col items-center justify-center gap-5">
 				<div className="w-[300px] h-[10px] bg-white/20 rounded-full overflow-hidden">
 					<div
@@ -53,8 +53,23 @@ const Loader = ({ onLoadComplete }: { onLoadComplete?: () => void }) => {
 					{progress === 100 && !staticAssetsLoaded && " (Finalizing...)"}
 				</p>
 			</div>
-		</Html>
+		</div>
 	);
 };
 
-export { Loader };
+// Rendered as the Canvas's Suspense fallback: tells the DOM side to show the
+// Loader while the scene is still loading. The Loader itself lives outside the
+// Canvas because drei's <Html> loses its content when mounted as a fallback
+// under @react-three/fiber 9.
+const SceneSuspended = ({
+	onSuspendedChange,
+}: { onSuspendedChange: (suspended: boolean) => void }) => {
+	useEffect(() => {
+		onSuspendedChange(true);
+		return () => onSuspendedChange(false);
+	}, [onSuspendedChange]);
+
+	return null;
+};
+
+export { Loader, SceneSuspended };

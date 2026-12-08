@@ -7,7 +7,7 @@ const YearsChangeIndicator = () => {
 	const [previousValue, setPreviousValue] = useState(decrementYearBy);
 	const [difference, setDifference] = useState<number | null>(null);
 	const [isVisible, setIsVisible] = useState(false);
-	const timeoutRef = useRef<NodeJS.Timeout>();
+	const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
 	const connectionSound = useMemo(
 		() => new Audio("/assets/sounds/connection.mp3"),

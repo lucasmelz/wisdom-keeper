@@ -1,0 +1,25 @@
+{
+	// Strict project: the engine, shared Card data and every v2 folder.
+	// New v2 code goes in one of these folders so it is checked strictly.
+	// Keep this list in sync with the "exclude" list in tsconfig.v1.json.
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.v2.tsbuildinfo",
+		"types": ["vite/client"],
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true
+	},
+	"include": [
+		"src/engine",
+		"src/cards",
+		"src/app",
+		"src/versus",
+		"src/online",
+		"src/gallery",
+		"src/shared",
+		"src/test"
+	]
+}
