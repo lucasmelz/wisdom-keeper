@@ -1,0 +1,23 @@
+{
+	// Loose project: v1 Historic mode, checked without strict mode.
+	// Its "exclude" list mirrors the strict folders in tsconfig.v2.json.
+	// strictNullChecks stays on because library types (e.g. useDrag) assume it.
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.v1.tsbuildinfo",
+		"types": ["vite/client"],
+		"strict": false,
+		"strictNullChecks": true
+	},
+	"include": ["src"],
+	"exclude": [
+		"src/engine",
+		"src/cards",
+		"src/app",
+		"src/versus",
+		"src/online",
+		"src/gallery",
+		"src/shared",
+		"src/test"
+	]
+}

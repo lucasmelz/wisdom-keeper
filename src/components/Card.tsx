@@ -9,7 +9,7 @@ interface CardProps {
 	imagePath: string;
 	position?: [number, number, number];
 	rotation?: [number, number, number];
-	scale: number;
+	scale?: number;
 	fontColor?: string;
 	backgroundImage?: string;
 	onClick?: ((event: ThreeEvent<MouseEvent>) => void) | undefined;

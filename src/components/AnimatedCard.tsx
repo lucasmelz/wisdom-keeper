@@ -1,4 +1,5 @@
 import type { ThreeEvent } from "@react-three/fiber";
+import { useDrag } from "@use-gesture/react";
 // biome-ignore lint/style/useImportType: <explanation>
 import React, {
 	useCallback,
@@ -14,7 +15,6 @@ import {
 	animated,
 	useSpring,
 } from "react-spring";
-import { useDrag } from "react-use-gesture";
 import { type Group, Vector3 } from "three";
 import {
 	centerPosition,
@@ -384,10 +384,14 @@ const AnimatedCard: React.FC<CardState> = ({
 	return (
 		<animated.group
 			ref={cardRef}
+			// One prop per axis: a full `rotation` array would override the
+			// flip's `rotation-y` when the card mounts (fiber 9).
+			rotation-x={rotation.get()[0]}
 			rotation-y={flipRotation}
+			rotation-z={rotation.get()[2]}
+			// @ts-expect-error: react-spring web types don't model R3F vector props
 			position={position}
 			scale={scale}
-			rotation={[rotation.get()[0], rotation.get()[1], rotation.get()[2]]}
 			{...(dragBindings() as AnimatedProps<AnimatedComponent<"group">>)}
 		>
 			<Card

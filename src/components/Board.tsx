@@ -274,6 +274,7 @@ const Board: React.FC = () => {
 
 	return (
 		<AnimatedGroup
+			// @ts-expect-error: react-spring web types don't model R3F vector props
 			position={position}
 			rotation={[Math.PI / 2, 0, 0]}
 			userData={{ isBoard: true }}

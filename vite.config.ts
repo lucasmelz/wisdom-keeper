@@ -1,0 +1,32 @@
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+// https://vite.dev/config/
+export default defineConfig({
+	plugins: [react(), tailwindcss()],
+	test: {
+		projects: [
+			{
+				// Pure TypeScript (engine, Cards, Rooms): `*.test.ts` in Node, no DOM.
+				extends: true,
+				test: {
+					name: "engine",
+					environment: "node",
+					include: ["src/**/*.test.ts"],
+				},
+			},
+			{
+				// HTML overlays: `*.test.tsx` in happy-dom with Testing Library and axe.
+				// Any test that needs a DOM must be a `.tsx` file.
+				extends: true,
+				test: {
+					name: "ui",
+					environment: "happy-dom",
+					include: ["src/**/*.test.tsx"],
+					setupFiles: ["./src/test/setup-ui.ts"],
+				},
+			},
+		],
+	},
+});

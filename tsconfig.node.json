@@ -1,0 +1,11 @@
+{
+	// Build and test tooling config files, which run in Node.
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+		"lib": ["ES2023"],
+		"types": ["node"],
+		"strict": true
+	},
+	"include": ["vite.config.ts"]
+}
