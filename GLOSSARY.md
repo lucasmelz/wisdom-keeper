@@ -27,6 +27,23 @@ _Avoid_: Concept, doctrine, theory
 A Philosopher played together with their School or with one of their Ideas. In Versus mode, a Combination scores points.
 _Avoid_: Combo, pair, link
 
+**Complete School**:
+A School played in a player's Area together with all of its Philosophers.
+
+**Deck**:
+The single shared, face-down stack holding the one copy of each Card that hasn't been drawn yet.
+
+**Agora**:
+The open row of face-up Cards that players may draw from instead of the Deck.
+_Avoid_: Market, river, open row
+
+**Hand**:
+The Cards a player holds and hasn't played yet, hidden from the opponent.
+
+**Area**:
+A player's own part of the table, where the Cards they play are laid out and their Combinations form.
+_Avoid_: Tableau, board, Stoa
+
 **Connection**:
 In Historic mode, the line drawn on the board between two related Cards once both are placed. It is a visual element, not a scoring rule.
 
