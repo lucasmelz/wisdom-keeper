@@ -56,6 +56,10 @@ The single-player v1 mode, in which the player places every Philosopher before t
 The v2 mode in which two sides, a player against the computer or against another player, build Combinations to score points.
 _Avoid_: PvP, battle mode
 
+**Computer**:
+The program-controlled side in a Versus mode game. It sees only what a human player in its seat would see.
+_Avoid_: AI, bot, CPU
+
 **Gallery**:
 The part of the app for viewing every Card in 3D, as study material, outside of play.
 _Avoid_: Collection, encyclopedia
