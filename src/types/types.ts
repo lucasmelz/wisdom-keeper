@@ -1,4 +1,5 @@
 import type { Mesh, Vector3 } from "three";
+import type { Language } from "../cards";
 
 type CardsCommonProps = {
 	name: string;
@@ -79,8 +80,6 @@ type Settings = {
 };
 
 type Scene = "start" | "game" | "settings" | "languages";
-
-type Language = "Portuguese" | "Spanish" | "English";
 
 type GameState = {
 	gameOver: boolean;

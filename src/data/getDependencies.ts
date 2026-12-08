@@ -1,20 +1,14 @@
 import type { Language } from "../types/types";
-import { dependencies as englishDependencies } from "./english/dependencies";
-import { dependencies as portugueseDependencies } from "./portuguese/dependencies";
-import { dependencies as spanishDependencies } from "./spanish/dependencies";
+import { nameOf, namesOf } from "./historic/cardLookup";
+import { dependencies } from "./historic/dependencies";
 
-const getDependencies = (language: Language) => {
-	switch (language) {
-		case "English": {
-			return englishDependencies;
-		}
-		case "Portuguese": {
-			return portugueseDependencies;
-		}
-		case "Spanish": {
-			return spanishDependencies;
-		}
-	}
-};
+/** The Cards each Card needs on the board first, keyed by Card name. */
+const getDependencies = (language: Language): Record<string, string[]> =>
+	Object.fromEntries(
+		Object.entries(dependencies).map(([card, needs]) => [
+			nameOf(card, language),
+			namesOf(needs, language),
+		]),
+	);
 
 export { getDependencies };

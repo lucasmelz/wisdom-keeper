@@ -1,20 +1,17 @@
-import { slots as englishSlots } from "../data/english/slots";
-import { slots as portugueseSlots } from "../data/portuguese/slots";
-import { slots as spanishSlots } from "../data/spanish/slots";
-import type { Language } from "../types/types";
+import type { Language, Slot } from "../types/types";
+import { knownThemeOf, nameOf } from "./historic/cardLookup";
+import { slots } from "./historic/slots";
 
-const getSlots = (language: Language) => {
-	switch (language) {
-		case "English": {
-			return englishSlots;
-		}
-		case "Portuguese": {
-			return portugueseSlots;
-		}
-		case "Spanish": {
-			return spanishSlots;
-		}
-	}
-};
+/** The Historic mode board slots, keyed by Card name. */
+const getSlots = (language: Language): Slot[] =>
+	slots.map(({ card, position, fontColor }) => {
+		const theme = knownThemeOf(card);
+		return {
+			name: nameOf(card, language),
+			position: [...position],
+			backgroundImage: theme.background,
+			fontColor: fontColor ?? theme.fontColor ?? "white",
+		};
+	});
 
 export { getSlots };
