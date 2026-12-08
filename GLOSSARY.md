@@ -47,6 +47,10 @@ _Avoid_: Tableau, board, Stoa
 **Connection**:
 In Historic mode, the line drawn on the board between two related Cards once both are placed. It is a visual element, not a scoring rule.
 
+**Quiz**:
+In Historic mode, a multiple-choice question about the philosophy, offered as a chance to avoid the time penalty when a Philosopher is placed late. Versus mode has no Quizzes.
+_Avoid_: Trivia, test
+
 ### Modes
 
 **Historic mode**:
