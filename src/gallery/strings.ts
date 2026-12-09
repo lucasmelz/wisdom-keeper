@@ -26,10 +26,9 @@ type GalleryStrings = {
 	close: string;
 	previous: string;
 	next: string;
-	flip: string;
 	inspectorHint: string;
-	/** Names the inspected Card's 3D view and how to turn it by keyboard. */
-	cardView: (name: string) => string;
+	/** Names the inspected Card's 3D view, the side it shows, and how to turn it. */
+	cardView: (name: string, back: boolean) => string;
 };
 
 const galleryStrings: Record<Language, GalleryStrings> = {
@@ -53,9 +52,9 @@ const galleryStrings: Record<Language, GalleryStrings> = {
 		close: "Close",
 		previous: "Previous",
 		next: "Next",
-		flip: "Flip",
-		inspectorHint: "Drag to rotate · F or Space to flip",
-		cardView: (name) => `${name}: drag or press the arrow keys to rotate`,
+		inspectorHint: "Drag to rotate · tap to flip",
+		cardView: (name, back) =>
+			`${name}: ${back ? "back" : "front"} of the Card. Drag or use the arrow keys to turn it.`,
 	},
 	Portuguese: {
 		kinds: { philosopher: "Filósofo", school: "Escola", idea: "Ideia" },
@@ -77,9 +76,9 @@ const galleryStrings: Record<Language, GalleryStrings> = {
 		close: "Fechar",
 		previous: "Anterior",
 		next: "Próxima",
-		flip: "Virar",
-		inspectorHint: "Arraste para girar · F ou Espaço para virar",
-		cardView: (name) => `${name}: arraste ou use as setas para girar`,
+		inspectorHint: "Arraste para girar · toque para virar",
+		cardView: (name, back) =>
+			`${name}: ${back ? "verso" : "frente"} da Carta. Arraste ou use as setas para girá-la.`,
 	},
 	Spanish: {
 		kinds: { philosopher: "Filósofo", school: "Escuela", idea: "Idea" },
@@ -101,9 +100,9 @@ const galleryStrings: Record<Language, GalleryStrings> = {
 		close: "Cerrar",
 		previous: "Anterior",
 		next: "Siguiente",
-		flip: "Voltear",
-		inspectorHint: "Arrastra para girar · F o Espacio para voltear",
-		cardView: (name) => `${name}: arrastra o usa las flechas para girar`,
+		inspectorHint: "Arrastra para girar · toca para voltear",
+		cardView: (name, back) =>
+			`${name}: ${back ? "reverso" : "anverso"} de la Carta. Arrastra o usa las flechas para girarla.`,
 	},
 };
 

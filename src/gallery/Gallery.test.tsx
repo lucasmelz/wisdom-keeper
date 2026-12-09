@@ -27,6 +27,17 @@ const grid = async () =>
 
 const inspector = (name: string) => screen.getByRole("dialog", { name });
 
+/** The inspected Card in 3D, named for the side it shows. */
+const cardView = () => screen.getByRole("img", { name: /of the Card/ });
+const showing = (side: "front" | "back") =>
+	new RegExp(
+		`: ${side} of the Card\\. Drag or use the arrow keys to turn it\\.$`,
+	);
+const tap = () => {
+	fireEvent.pointerDown(cardView(), { pointerId: 1, clientX: 100 });
+	fireEvent.pointerUp(cardView(), { pointerId: 1, clientX: 100 });
+};
+
 const back = (router: ReturnType<typeof renderGallery>["router"]) =>
 	act(() => router.navigate(-1));
 
@@ -153,46 +164,28 @@ describe("Gallery inspector", () => {
 		expect(inspector("Ionian School")).toBeInTheDocument();
 	});
 
-	it("flips the Card with the Flip button, F and Space", async () => {
+	it("has no Flip button, and F and Space leave the Card as it is", async () => {
 		renderGallery("/gallery/plato");
 		await screen.findByRole("dialog", { name: "Plato" });
-		const flip = screen.getByRole("button", { name: "Flip" });
-		expect(flip).toHaveAttribute("aria-pressed", "false");
-
-		fireEvent.click(flip);
-		expect(flip).toHaveAttribute("aria-pressed", "true");
 
 		fireEvent.keyDown(document.body, { key: "f" });
-		expect(flip).toHaveAttribute("aria-pressed", "false");
-
 		fireEvent.keyDown(inspector("Plato"), { key: " " });
-		expect(flip).toHaveAttribute("aria-pressed", "true");
-	});
 
-	it("leaves Space to a focused button instead of flipping", async () => {
-		renderGallery("/gallery/plato");
-		await screen.findByRole("dialog", { name: "Plato" });
-		const next = screen.getByRole("button", { name: "Next" });
-
-		fireEvent.keyDown(next, { key: " " });
-
-		expect(screen.getByRole("button", { name: "Flip" })).toHaveAttribute(
-			"aria-pressed",
-			"false",
-		);
+		expect(
+			screen.queryByRole("button", { name: "Flip" }),
+		).not.toBeInTheDocument();
+		expect(cardView()).toHaveAccessibleName(showing("front"));
 	});
 
 	it("shows each new Card face up", async () => {
 		renderGallery("/gallery/plato");
 		await screen.findByRole("dialog", { name: "Plato" });
-		fireEvent.click(screen.getByRole("button", { name: "Flip" }));
+		tap();
+		expect(cardView()).toHaveAccessibleName(showing("back"));
 
 		fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-		expect(screen.getByRole("button", { name: "Flip" })).toHaveAttribute(
-			"aria-pressed",
-			"false",
-		);
+		expect(cardView()).toHaveAccessibleName(showing("front"));
 	});
 
 	it("follows a Combination to the other Card, and Back still closes the inspector", async () => {
@@ -209,9 +202,6 @@ describe("Gallery inspector", () => {
 	});
 
 	describe("turning the Card", () => {
-		const cardView = () =>
-			screen.getByRole("img", { name: /drag or press the arrow keys/ });
-		const flip = () => screen.getByRole("button", { name: "Flip" });
 		const drag = (fromX: number, toX: number) => {
 			fireEvent.pointerDown(cardView(), { pointerId: 1, clientX: fromX });
 			fireEvent.pointerMove(cardView(), { pointerId: 1, clientX: toX });
@@ -222,10 +212,11 @@ describe("Gallery inspector", () => {
 			renderGallery("/gallery/plato");
 			await screen.findByRole("dialog", { name: "Plato" });
 
-			fireEvent.pointerDown(cardView(), { pointerId: 1, clientX: 100 });
-			fireEvent.pointerUp(cardView(), { pointerId: 1, clientX: 100 });
+			tap();
+			expect(cardView()).toHaveAccessibleName(showing("back"));
 
-			expect(flip()).toHaveAttribute("aria-pressed", "true");
+			tap();
+			expect(cardView()).toHaveAccessibleName(showing("front"));
 		});
 
 		it("settles a drag on the nearest face", async () => {
@@ -234,11 +225,11 @@ describe("Gallery inspector", () => {
 
 			// Under a quarter turn: back to the front.
 			drag(100, 200);
-			expect(flip()).toHaveAttribute("aria-pressed", "false");
+			expect(cardView()).toHaveAccessibleName(showing("front"));
 
 			// Past a quarter turn: over onto the back.
 			drag(100, 300);
-			expect(flip()).toHaveAttribute("aria-pressed", "true");
+			expect(cardView()).toHaveAccessibleName(showing("back"));
 		});
 
 		it("turns with the arrow keys while the Card has focus, without stepping", async () => {
@@ -249,12 +240,12 @@ describe("Gallery inspector", () => {
 			for (let turn = 0; turn < 4; turn++) {
 				fireEvent.keyDown(cardView(), { key: "ArrowRight" });
 			}
-			expect(flip()).toHaveAttribute("aria-pressed", "true");
+			expect(cardView()).toHaveAccessibleName(showing("back"));
 
 			fireEvent.keyDown(cardView(), { key: "ArrowLeft" });
 			fireEvent.keyDown(cardView(), { key: "ArrowLeft" });
 			fireEvent.keyDown(cardView(), { key: "ArrowLeft" });
-			expect(flip()).toHaveAttribute("aria-pressed", "false");
+			expect(cardView()).toHaveAccessibleName(showing("front"));
 			expect(router.state.location.pathname).toBe("/gallery/plato");
 		});
 	});
@@ -268,12 +259,18 @@ describe("Gallery inspector", () => {
 	});
 
 	it.each([
-		["English", "Gallery", "Plato", "Flip", "Next"],
-		["Portuguese", "Galeria", "Platão", "Virar", "Próxima"],
-		["Spanish", "Galería", "Platón", "Voltear", "Siguiente"],
+		["English", "Gallery", "Plato", "Plato: front of the Card", "Next"],
+		["Portuguese", "Galeria", "Platão", "Platão: frente da Carta", "Próxima"],
+		[
+			"Spanish",
+			"Galería",
+			"Platón",
+			"Platón: anverso de la Carta",
+			"Siguiente",
+		],
 	] as const)(
 		"is written in %s and has no serious accessibility violations",
-		async (language, gallery, plato, flip, next) => {
+		async (language, gallery, plato, cardFront, next) => {
 			useSettings.setState({ language });
 			const { container } = renderGallery("/gallery/plato");
 
@@ -282,7 +279,7 @@ describe("Gallery inspector", () => {
 				screen.getByRole("heading", { name: gallery, hidden: true }),
 			).toBeInTheDocument();
 			expect(
-				within(dialog).getByRole("button", { name: flip }),
+				within(dialog).getByRole("img", { name: new RegExp(`^${cardFront}`) }),
 			).toBeInTheDocument();
 			expect(
 				within(dialog).getByRole("button", { name: next }),

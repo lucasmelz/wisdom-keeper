@@ -7,7 +7,7 @@ import { StudySidebar } from "./StudySidebar";
 import { galleryStrings } from "./strings";
 import { studyEntry } from "./study";
 
-/** How long a reduced-motion flip fades out, and then in again. */
+/** How long a reduced-motion flip (a tap) fades out, and then in again. */
 const fadeMs = 150;
 /** One arrow-key turn of the Card. */
 const keyTurn = Math.PI / 8;
@@ -18,15 +18,10 @@ const clampTilt = (x: number) => Math.max(-maxTilt, Math.min(maxTilt, x));
 const halfTurns = (y: number) => Math.round(y / Math.PI);
 const showsBack = (y: number) => Math.abs(halfTurns(y)) % 2 === 1;
 
-/** True for a control that Space presses, so Space doesn't flip the Card. */
-const isControl = (target: EventTarget | null) =>
-	target instanceof Element &&
-	target.closest("button, a, input, select, textarea") !== null;
-
 const controlButton = `rounded-full bg-white/15 hover:bg-white/25 px-4 py-1.5 text-sm cursor-pointer ${focusRing}`;
 
 /**
- * The full Card on its own, to drag round and flip, beside its study
+ * The full Card on its own, to drag round or tap to flip, beside its study
  * sidebar. Prev and Next step through `order`; Escape closes.
  */
 export const Inspector = ({
@@ -126,15 +121,6 @@ export const Inspector = ({
 				event.preventDefault();
 				onClose();
 				break;
-			case "f":
-			case "F":
-				flip();
-				break;
-			case " ":
-				if (isControl(event.target)) return;
-				event.preventDefault();
-				flip();
-				break;
 			case "ArrowLeft":
 				step(-1);
 				break;
@@ -183,7 +169,7 @@ export const Inspector = ({
 				<div
 					ref={cardView}
 					role="img"
-					aria-label={strings.cardView(entry.name)}
+					aria-label={strings.cardView(entry.name, back)}
 					// biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys turn the Card while it has focus
 					tabIndex={0}
 					onPointerDown={(event) => {
@@ -236,14 +222,6 @@ export const Inspector = ({
 						className={`${controlButton} pointer-events-auto`}
 					>
 						<span aria-hidden>‹</span> {strings.previous}
-					</button>
-					<button
-						type="button"
-						aria-pressed={back}
-						onClick={flip}
-						className={`rounded-full bg-amber-300 hover:bg-amber-200 text-stone-900 px-4 py-1.5 text-sm font-semibold cursor-pointer pointer-events-auto ${focusRing}`}
-					>
-						{strings.flip}
 					</button>
 					<button
 						type="button"
