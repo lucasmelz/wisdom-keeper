@@ -70,7 +70,7 @@ describe("start menu", () => {
 		expect(screen.queryByText("Gallery")).not.toBeInTheDocument();
 	});
 
-	it.each(["/versus", "/room/wisdomkeeper-abc123", "/gallery/plato"])(
+	it.each(["/versus", "/room/wisdomkeeper-abc123"])(
 		"still opens hidden %s by URL",
 		async (path) => {
 			const { router } = renderApp(path, { showUnfinishedModes: false });
@@ -79,6 +79,17 @@ describe("start menu", () => {
 			expect(router.state.location.pathname).toBe(path);
 		},
 	);
+
+	it("still opens the hidden Gallery by URL", async () => {
+		const { router } = renderApp("/gallery/plato", {
+			showUnfinishedModes: false,
+		});
+
+		expect(
+			await screen.findByRole("dialog", { name: "Plato" }),
+		).toBeInTheDocument();
+		expect(router.state.location.pathname).toBe("/gallery/plato");
+	});
 
 	it("has no serious accessibility violations", async () => {
 		const { container } = renderApp("/");
@@ -104,8 +115,6 @@ describe("routes", () => {
 	it.each([
 		["/versus", "Versus the Computer"],
 		["/room/wisdomkeeper-abc123", "Online Room"],
-		["/gallery", "Gallery"],
-		["/gallery/plato", "Gallery"],
 	])("resolves %s", async (path, heading) => {
 		renderApp(path);
 
@@ -115,8 +124,19 @@ describe("routes", () => {
 		expect(screen.getByText("Coming soon")).toBeInTheDocument();
 	});
 
+	it.each([
+		["/gallery", "Gallery"],
+		["/gallery/plato", "Gallery"],
+	])("resolves %s", async (path, heading) => {
+		renderApp(path);
+
+		expect(
+			await screen.findByRole("heading", { name: heading, hidden: true }),
+		).toBeInTheDocument();
+	});
+
 	it("leads from a placeholder back to the main menu", async () => {
-		const { router, container } = renderApp("/gallery");
+		const { router, container } = renderApp("/versus");
 
 		fireEvent.click(await screen.findByRole("link", { name: "Main Menu" }));
 
@@ -200,13 +220,13 @@ describe("settings", () => {
 	);
 
 	it.each([
-		["Portuguese", "Galeria", "Em breve", "Menu Principal"],
-		["Spanish", "Galería", "Próximamente", "Menú Principal"],
+		["Portuguese", "Contra o Computador", "Em breve", "Menu Principal"],
+		["Spanish", "Contra la Computadora", "Próximamente", "Menú Principal"],
 	] as const)(
 		"shows placeholders in %s",
 		async (language, heading, comingSoon, mainMenu) => {
 			useSettings.setState({ language });
-			renderApp("/gallery");
+			renderApp("/versus");
 
 			expect(
 				await screen.findByRole("heading", { name: heading }),
