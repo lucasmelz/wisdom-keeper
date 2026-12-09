@@ -3,7 +3,7 @@ import {
 	Navigate,
 	type RouteObject,
 } from "react-router";
-import { AppLayout } from "./AppLayout";
+import { AppLayout, type ShellHandle } from "./AppLayout";
 import { StartMenu } from "./StartMenu";
 
 type AppOptions = {
@@ -46,6 +46,7 @@ const appRoutes = ({
 				path: "gallery/:cardId?",
 				lazy: async () => ({
 					Component: (await import("../gallery/GalleryRoute")).GalleryRoute,
+					handle: { background: null } satisfies ShellHandle,
 				}),
 			},
 			{ path: "*", element: <Navigate to="/" replace /> },
