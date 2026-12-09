@@ -46,7 +46,7 @@ describe("Gallery sidebar", () => {
 		const { router } = renderSidebar(studyEntry("plato", "English"));
 
 		expect(
-			screen.getByRole("heading", { name: "Combinations in Versus" }),
+			screen.getByRole("heading", { name: "Combinations" }),
 		).toBeInTheDocument();
 		const links = within(screen.getByRole("list")).getAllByRole("link");
 		expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
@@ -99,7 +99,7 @@ describe("Gallery sidebar", () => {
 			"Platão",
 			"Filósofo · Escola Platônica",
 			"Nascimento: c. 428 a.C.",
-			"Combinações no Versus",
+			"Combinações",
 			"Escola Platônica, Escola que fundou, +3 pontos",
 		],
 		[
@@ -107,7 +107,7 @@ describe("Gallery sidebar", () => {
 			"Platón",
 			"Filósofo · Escuela Platónica",
 			"Nacimiento: c. 428 a. C.",
-			"Combinaciones en Versus",
+			"Combinaciones",
 			"Escuela Platónica, Escuela que fundó, +3 puntos",
 		],
 	] as const)(
