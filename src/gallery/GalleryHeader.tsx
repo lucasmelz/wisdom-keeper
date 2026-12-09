@@ -50,14 +50,14 @@ export const GalleryHeader = ({
 
 	return (
 		<header className="shrink-0 border-b border-[#222]">
-			<div className="flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-8 px-4 md:px-10 pt-4 pb-3 md:py-4">
+			<div className="flex flex-wrap items-center gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-8 px-4 md:px-10 pt-4 pb-3 md:py-4">
 				<h1
 					className="text-xl md:text-[30px] tracking-wide text-[#f4f1ea] whitespace-nowrap"
 					style={{ fontFamily: titleFontFamily }}
 				>
 					Wisdom Keeper<span className="sr-only"> · {shell.gallery}</span>
 				</h1>
-				<fieldset className="order-last md:order-none w-full md:w-auto min-w-0 md:ml-auto grid grid-cols-4 md:flex gap-0.5 rounded-full border border-[#2c2c2c] bg-[#1a1a1a] p-[3px] md:p-1">
+				<fieldset className="order-last md:order-none w-full md:w-auto min-w-0 grid grid-cols-4 md:flex gap-0.5 rounded-full border border-[#2c2c2c] bg-[#1a1a1a] p-[3px] md:p-1">
 					<legend className="sr-only">{strings.typeFilter}</legend>
 					{kinds.map((kind) => (
 						<button
@@ -74,7 +74,7 @@ export const GalleryHeader = ({
 						</button>
 					))}
 				</fieldset>
-				<Link to="/" className={`${pill} ml-auto md:ml-0 shrink-0`}>
+				<Link to="/" className={`${pill} ml-auto md:ml-0 md:justify-self-end shrink-0`}>
 					<HouseIcon />
 					{shell.mainMenu}
 				</Link>
