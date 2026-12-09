@@ -107,68 +107,71 @@ export const CombinationList = ({
 			<h3 id={headingId} className={eyebrow}>
 				{strings.combinationsHeading}
 			</h3>
-			<ul className={`relative flex flex-col ${compact ? "gap-2" : ""}`}>
+			<div className="relative">
 				{!compact && (
-					// From the Card into the list's spine.
+					// From the Card into the list's spine. Kept outside the list, so
+					// the first and last rows trim the spine to their middles.
 					<span
 						aria-hidden
 						className="absolute right-[calc(100%-23px)] top-1/2 w-[84px] h-0.5 bg-[#f2cf4a]"
 					/>
 				)}
-				{entry.combinations.map((combination) => (
-					<li
-						key={combination.cardId}
-						className={
-							compact
-								? ""
-								: "relative py-2 pl-10 before:absolute before:left-[22px] before:top-0 before:bottom-0 before:w-0.5 before:bg-[#4a4220] first:before:top-1/2 last:before:bottom-1/2 after:absolute after:left-[22px] after:top-1/2 after:w-[18px] after:h-0.5 after:bg-[#4a4220]"
-						}
-					>
-						<Link
-							to={`/gallery/${combination.cardId}`}
-							replace
-							state={state}
-							aria-label={`${combination.name}, ${combination.relation}, ${strings.points(combination.points)}`}
-							className={`flex items-center rounded-lg ${focusRing} ${
+				<ul className={`flex flex-col ${compact ? "gap-2" : ""}`}>
+					{entry.combinations.map((combination) => (
+						<li
+							key={combination.cardId}
+							className={
 								compact
-									? "gap-2.5 min-h-11 bg-[#1f1f1f] hover:bg-[#2a2a2a] p-1.5 pr-3"
-									: "gap-3.5 hover:bg-white/5"
-							}`}
+									? ""
+									: "relative py-2 pl-10 before:absolute before:left-[22px] before:top-0 before:bottom-0 before:w-0.5 before:bg-[#4a4220] first:before:top-1/2 last:before:bottom-1/2 after:absolute after:left-[22px] after:top-1/2 after:w-[18px] after:h-0.5 after:bg-[#4a4220]"
+							}
 						>
-							<CardThumbnail
-								id={combination.cardId}
-								className={compact ? "w-[30px]" : "w-[74px]"}
-							/>
-							{compact ? (
-								<>
-									<span className="flex-1 text-sm font-medium text-[#f4f1ea]">
-										{combination.name}
-										<span className="font-normal text-[#a8a296]">
-											{" "}
-											· {combination.relation}
+							<Link
+								to={`/gallery/${combination.cardId}`}
+								replace
+								state={state}
+								aria-label={`${combination.name}, ${combination.relation}, ${strings.points(combination.points)}`}
+								className={`flex items-center rounded-lg ${focusRing} ${
+									compact
+										? "gap-2.5 min-h-11 bg-[#1f1f1f] hover:bg-[#2a2a2a] p-1.5 pr-3"
+										: "gap-3.5 hover:bg-white/5"
+								}`}
+							>
+								<CardThumbnail
+									id={combination.cardId}
+									className={compact ? "w-[30px]" : "w-[74px]"}
+								/>
+								{compact ? (
+									<>
+										<span className="flex-1 text-sm font-medium text-[#f4f1ea]">
+											{combination.name}
+											<span className="font-normal text-[#a8a296]">
+												{" "}
+												· {combination.relation}
+											</span>
+										</span>
+										<span className="font-bold text-[#f2cf4a]">
+											+{combination.points}
+										</span>
+									</>
+								) : (
+									<span className="flex flex-col gap-0.5">
+										<span className="text-base font-medium text-[#f4f1ea]">
+											{combination.name}
+										</span>
+										<span className="text-[13px] text-[#a8a296]">
+											{combination.relation}
+										</span>
+										<span className="text-sm font-bold text-[#f2cf4a]">
+											+{combination.points}
 										</span>
 									</span>
-									<span className="font-bold text-[#f2cf4a]">
-										+{combination.points}
-									</span>
-								</>
-							) : (
-								<span className="flex flex-col gap-0.5">
-									<span className="text-base font-medium text-[#f4f1ea]">
-										{combination.name}
-									</span>
-									<span className="text-[13px] text-[#a8a296]">
-										{combination.relation}
-									</span>
-									<span className="text-sm font-bold text-[#f2cf4a]">
-										+{combination.points}
-									</span>
-								</span>
-							)}
-						</Link>
-					</li>
-				))}
-			</ul>
+								)}
+							</Link>
+						</li>
+					))}
+				</ul>
+			</div>
 		</section>
 	);
 };
