@@ -74,7 +74,10 @@ export const GalleryHeader = ({
 						</button>
 					))}
 				</fieldset>
-				<Link to="/" className={`${pill} ml-auto md:ml-0 md:justify-self-end shrink-0`}>
+				<Link
+					to="/"
+					className={`${pill} ml-auto md:ml-0 md:justify-self-end shrink-0`}
+				>
 					<HouseIcon />
 					{shell.mainMenu}
 				</Link>
