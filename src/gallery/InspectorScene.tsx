@@ -14,9 +14,16 @@ type InspectedCardProps = {
 	/** The pose the inspector sets; the Card eases into it. */
 	pose: React.RefObject<Pose>;
 	reducedMotion: boolean;
+	/** How far the Card leans to one side at rest, in radians. */
+	lean?: number;
 };
 
-const SpinningCard = ({ id, pose, reducedMotion }: InspectedCardProps) => {
+const SpinningCard = ({
+	id,
+	pose,
+	reducedMotion,
+	lean = 0,
+}: InspectedCardProps) => {
 	const display = useCardDisplay(id);
 	const group = useRef<THREE.Group>(null);
 	// A new Card swings in from the side, unless motion is reduced.
@@ -29,7 +36,7 @@ const SpinningCard = ({ id, pose, reducedMotion }: InspectedCardProps) => {
 		const ease = reducedMotion ? 1 : 1 - 0.0008 ** delta;
 		turned.current.x += (target.x - turned.current.x) * ease;
 		turned.current.y += (target.y - turned.current.y) * ease;
-		card.rotation.set(turned.current.x, turned.current.y, 0);
+		card.rotation.set(turned.current.x, turned.current.y + lean, 0);
 		card.position.y = reducedMotion
 			? 0
 			: Math.sin(state.clock.elapsedTime * 1.2) * 0.08;
@@ -43,7 +50,12 @@ const SpinningCard = ({ id, pose, reducedMotion }: InspectedCardProps) => {
 };
 
 /** The inspected Card in 3D, turned to the pose the inspector sets. */
-const InspectorScene = ({ id, pose, reducedMotion }: InspectedCardProps) => (
+const InspectorScene = ({
+	id,
+	pose,
+	reducedMotion,
+	lean,
+}: InspectedCardProps) => (
 	// A near plane of 2 keeps the Card's back from showing through its front.
 	<Canvas
 		dpr={[1, 2]}
@@ -56,6 +68,7 @@ const InspectorScene = ({ id, pose, reducedMotion }: InspectedCardProps) => (
 				id={id}
 				pose={pose}
 				reducedMotion={reducedMotion}
+				lean={lean}
 			/>
 		</Suspense>
 	</Canvas>

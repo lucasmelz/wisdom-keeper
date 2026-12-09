@@ -3,7 +3,7 @@ import { RouterProvider, createMemoryRouter, useParams } from "react-router";
 import { describe, expect, it } from "vitest";
 import type { Language } from "../cards";
 import { axe } from "../test/axe";
-import { StudySidebar } from "./StudySidebar";
+import { CardInfo, CombinationList } from "./CardStudy";
 import { type StudyEntry, studyEntry } from "./study";
 
 const ShowCard = () => <p>Showing {useParams().cardId}</p>;
@@ -15,7 +15,8 @@ const renderSidebar = (entry: StudyEntry, language: Language = "English") => {
 				path: "/gallery/:cardId",
 				element: (
 					<>
-						<StudySidebar entry={entry} language={language} />
+						<CardInfo entry={entry} language={language} />
+						<CombinationList entry={entry} language={language} />
 						<ShowCard />
 					</>
 				),
@@ -27,11 +28,12 @@ const renderSidebar = (entry: StudyEntry, language: Language = "English") => {
 	return { router, ...view };
 };
 
-describe("Gallery sidebar", () => {
+describe("What the inspector says about a Card", () => {
 	it("shows the Card type, School, dates and description", () => {
 		renderSidebar(studyEntry("plato", "English"));
 
 		const sidebar = screen.getByRole("region", { name: "Plato" });
+		expect(sidebar).not.toHaveTextContent("Combinations");
 		expect(
 			within(sidebar).getByRole("heading", { name: "Plato" }),
 		).toBeInTheDocument();

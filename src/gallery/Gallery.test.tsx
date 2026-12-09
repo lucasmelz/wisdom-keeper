@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes } from "../app/routes";
 import { defaultSettings, useSettings } from "../app/settings";
 import { cardTexts } from "../cards";
@@ -23,7 +23,17 @@ const renderGallery = (path = "/gallery", entries: string[] = []) => {
 };
 
 const grid = async () =>
-	screen.findByRole("list", { name: "Every Card, in study order" });
+	screen.findByRole("main", { name: "Every Card, in study order" });
+
+/** The grid's Card buttons, in the order they're shown. */
+const cardButtons = async () => within(await grid()).getAllByRole("button");
+
+const typeFilter = () => screen.getByRole("group", { name: "Card type" });
+const schoolFilter = () => screen.getByRole("group", { name: "Schools" });
+const pick = (group: HTMLElement, name: RegExp | string) =>
+	fireEvent.click(within(group).getByRole("button", { name }));
+const next = () => screen.getByRole("button", { name: /^Next: / });
+const previous = () => screen.getByRole("button", { name: /^Previous: / });
 
 const inspector = (name: string) => screen.getByRole("dialog", { name });
 
@@ -38,6 +48,14 @@ const tap = () => {
 	fireEvent.pointerUp(cardView(), { pointerId: 1, clientX: 100 });
 };
 
+/** Resizes happy-dom's window, which also answers width media queries. */
+const setWindowWidth = (width: number) =>
+	(
+		window as unknown as {
+			happyDOM: { setInnerWidth: (width: number) => void };
+		}
+	).happyDOM.setInnerWidth(width);
+
 const back = (router: ReturnType<typeof renderGallery>["router"]) =>
 	act(() => router.navigate(-1));
 
@@ -47,15 +65,61 @@ beforeEach(() => {
 });
 
 describe("Gallery grid", () => {
-	it("shows every Card in study order as a button", async () => {
+	it("shows every Card in study order as a button, in School chapters", async () => {
 		renderGallery();
 
-		const buttons = within(await grid()).getAllByRole("button");
+		const buttons = await cardButtons();
 
-		expect(buttons.map((button) => button.textContent)).toEqual(
-			studyOrder.map((id) => cardTexts.English[id]?.name),
+		expect(buttons).toHaveLength(studyOrder.length);
+		buttons.forEach((button, index) => {
+			const id = studyOrder[index] ?? "";
+			expect(button).toHaveAccessibleName(cardTexts.English[id]?.name);
+		});
+		expect(buttons[1]).toHaveAccessibleDescription(
+			"Philosopher · born c. 624 BC",
 		);
-		expect(buttons[0]).toHaveTextContent("Ionian School");
+		expect(
+			within(await grid())
+				.getAllByRole("heading", { level: 2 })
+				.map((heading) => heading.textContent),
+		).toEqual([
+			"Ionian School",
+			"Pythagorean School",
+			"Heraclitean School",
+			"Eleatic School",
+			"Pluralist School",
+			"Socratic School",
+			"Platonic School",
+			"Peripatetic School",
+		]);
+	});
+
+	it("filters by Card type and School together, dropping empty chapters", async () => {
+		renderGallery();
+		await grid();
+
+		pick(typeFilter(), /^Philosophers/);
+		pick(schoolFilter(), "Eleatic School");
+
+		const buttons = await cardButtons();
+		expect(buttons.map((button) => button.textContent)).toEqual([
+			expect.stringMatching(/^Parmenides/),
+			expect.stringMatching(/^Zeno/),
+			expect.stringMatching(/^Melissus/),
+		]);
+		expect(
+			within(await grid()).getAllByRole("heading", { level: 2 }),
+		).toHaveLength(1);
+		expect(
+			within(typeFilter()).getByRole("button", { name: /^Philosophers/ }),
+		).toHaveAttribute("aria-pressed", "true");
+		expect(
+			within(schoolFilter()).getByRole("button", { name: "Eleatic School" }),
+		).toHaveAttribute("aria-pressed", "true");
+		expect(screen.getByText("3 Cards · study order")).toBeInTheDocument();
+
+		pick(schoolFilter(), "All Schools");
+		expect(await cardButtons()).toHaveLength(20);
 	});
 
 	it("opens a Card in the inspector, with its own link", async () => {
@@ -141,12 +205,12 @@ describe("Gallery inspector", () => {
 		const { router } = renderGallery("/gallery/plato");
 		await screen.findByRole("dialog", { name: "Plato" });
 
-		fireEvent.click(screen.getByRole("button", { name: "Next" }));
+		fireEvent.click(next());
 		expect(router.state.location.pathname).toBe("/gallery/speusippus");
 		expect(inspector("Speusippus")).toBeInTheDocument();
 
-		fireEvent.click(screen.getByRole("button", { name: "Previous" }));
-		fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+		fireEvent.click(previous());
+		fireEvent.click(previous());
 		expect(inspector("Platonic School")).toBeInTheDocument();
 
 		await back(router);
@@ -183,7 +247,7 @@ describe("Gallery inspector", () => {
 		tap();
 		expect(cardView()).toHaveAccessibleName(showing("back"));
 
-		fireEvent.click(screen.getByRole("button", { name: "Next" }));
+		fireEvent.click(next());
 
 		expect(cardView()).toHaveAccessibleName(showing("front"));
 	});
@@ -192,7 +256,7 @@ describe("Gallery inspector", () => {
 		const { router } = renderGallery("/gallery/plato");
 		await screen.findByRole("dialog", { name: "Plato" });
 
-		const link = screen.getByRole("link", { name: /^Theory of Forms/ });
+		const link = screen.getByRole("link", { name: /^Theory of Forms,/ });
 		link.focus();
 		fireEvent.click(link);
 		expect(inspector("Theory of Forms")).toHaveFocus();
@@ -250,6 +314,134 @@ describe("Gallery inspector", () => {
 		});
 	});
 
+	describe("with filters", () => {
+		const openFromGrid = async (name: string) =>
+			fireEvent.click(within(await grid()).getByRole("button", { name }));
+
+		it("steps through only the Cards the filters show, and says where it is", async () => {
+			const { router } = renderGallery();
+			await grid();
+			pick(typeFilter(), /^Philosophers/);
+			await openFromGrid("Plato");
+
+			const strip = screen.getByRole("navigation", {
+				name: "Browse: Philosophers",
+			});
+			expect(strip).toHaveTextContent("Philosophers · 15 of 20");
+			expect(next()).toHaveAccessibleName("Next: Speusippus");
+			expect(previous()).toHaveAccessibleName("Previous: Socrates");
+
+			fireEvent.click(previous());
+			expect(router.state.location.pathname).toBe("/gallery/socrates");
+			expect(strip).toHaveTextContent("Philosophers · 14 of 20");
+		});
+
+		it("shows every Card it steps through on the strip, and jumps to one", async () => {
+			const { router } = renderGallery();
+			await grid();
+			pick(typeFilter(), /^Philosophers/);
+			await openFromGrid("Plato");
+
+			const strip = screen.getByRole("navigation", {
+				name: "Browse: Philosophers",
+			});
+			const links = within(strip).getAllByRole("link");
+			expect(links).toHaveLength(20);
+			expect(
+				within(strip).getByRole("link", { name: "Plato" }),
+			).toHaveAttribute("aria-current", "true");
+
+			fireEvent.click(
+				within(strip).getByRole("link", { name: "Zeno of Elea" }),
+			);
+			expect(inspector("Zeno of Elea")).toBeInTheDocument();
+			await back(router);
+			expect(router.state.location.pathname).toBe("/gallery");
+		});
+
+		it("clears the filters to follow a Combination to a Card they hide", async () => {
+			renderGallery();
+			await grid();
+			pick(typeFilter(), /^Philosophers/);
+			await openFromGrid("Plato");
+
+			fireEvent.click(screen.getByRole("link", { name: /^Theory of Forms,/ }));
+
+			expect(inspector("Theory of Forms")).toBeInTheDocument();
+			expect(
+				screen.getByRole("navigation", { name: "Browse: All" }),
+			).toHaveTextContent(/All · \d+ of 49/);
+			expect(
+				within(typeFilter()).getByRole("button", {
+					name: /^All/,
+					hidden: true,
+				}),
+			).toHaveAttribute("aria-pressed", "true");
+		});
+	});
+
+	it("copies the Card's link", async () => {
+		const writeText = vi.fn(async () => {});
+		Object.defineProperty(navigator, "clipboard", {
+			value: { writeText },
+			configurable: true,
+		});
+		renderGallery("/gallery/plato");
+		await screen.findByRole("dialog", { name: "Plato" });
+
+		fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+		expect(writeText).toHaveBeenCalledWith(
+			expect.stringMatching(/\/gallery\/plato$/),
+		);
+		expect(await screen.findByRole("status")).toHaveTextContent("Link copied");
+	});
+
+	describe("on a phone", () => {
+		beforeEach(() => {
+			setWindowWidth(390);
+			return () => setWindowWidth(1024);
+		});
+
+		it("has a round Close button, Previous and Next, and the Card's story below", async () => {
+			const { router } = renderGallery("/gallery/plato");
+			const dialog = await screen.findByRole("dialog", { name: "Plato" });
+
+			expect(dialog).toHaveTextContent("All · 36 of 49");
+			expect(
+				within(dialog).getByRole("region", { name: "Plato" }),
+			).toHaveTextContent("born c. 428 BC");
+			expect(
+				within(dialog).getByRole("link", { name: /^Theory of Forms,/ }),
+			).toBeInTheDocument();
+			expect(within(dialog).queryByRole("navigation")).not.toBeInTheDocument();
+
+			fireEvent.click(next());
+			expect(router.state.location.pathname).toBe("/gallery/speusippus");
+
+			fireEvent.click(screen.getByRole("button", { name: "Close" }));
+			expect(router.state.location.pathname).toBe("/gallery");
+		});
+
+		it("shares the Card's link, or copies it where there's no share sheet", async () => {
+			const writeText = vi.fn(async () => {});
+			Object.defineProperty(navigator, "clipboard", {
+				value: { writeText },
+				configurable: true,
+			});
+			renderGallery("/gallery/plato");
+			await screen.findByRole("dialog", { name: "Plato" });
+
+			fireEvent.click(
+				screen.getByRole("button", { name: "Share a link to this Card" }),
+			);
+
+			expect(writeText).toHaveBeenCalledWith(
+				expect.stringMatching(/\/gallery\/plato$/),
+			);
+		});
+	});
+
 	it("shows the grid when the link names no Card", async () => {
 		const { router } = renderGallery("/gallery/no-such-card");
 
@@ -259,14 +451,14 @@ describe("Gallery inspector", () => {
 	});
 
 	it.each([
-		["English", "Gallery", "Plato", "Plato: front of the Card", "Next"],
-		["Portuguese", "Galeria", "Platão", "Platão: frente da Carta", "Próxima"],
+		["English", "Gallery", "Plato", "Plato: front of the Card", "Next: "],
+		["Portuguese", "Galeria", "Platão", "Platão: frente da Carta", "Próxima: "],
 		[
 			"Spanish",
 			"Galería",
 			"Platón",
 			"Platón: anverso de la Carta",
-			"Siguiente",
+			"Siguiente: ",
 		],
 	] as const)(
 		"is written in %s and has no serious accessibility violations",
@@ -276,13 +468,16 @@ describe("Gallery inspector", () => {
 
 			const dialog = await screen.findByRole("dialog", { name: plato });
 			expect(
-				screen.getByRole("heading", { name: gallery, hidden: true }),
+				screen.getByRole("heading", {
+					name: new RegExp(gallery),
+					hidden: true,
+				}),
 			).toBeInTheDocument();
 			expect(
 				within(dialog).getByRole("img", { name: new RegExp(`^${cardFront}`) }),
 			).toBeInTheDocument();
 			expect(
-				within(dialog).getByRole("button", { name: next }),
+				within(dialog).getByRole("button", { name: new RegExp(`^${next}`) }),
 			).toBeInTheDocument();
 			expect(await axe(container)).toHaveNoViolations();
 		},

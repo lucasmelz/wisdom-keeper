@@ -125,8 +125,8 @@ describe("routes", () => {
 	});
 
 	it.each([
-		["/gallery", "Gallery"],
-		["/gallery/plato", "Gallery"],
+		["/gallery", /Gallery/],
+		["/gallery/plato", /Gallery/],
 	])("resolves %s", async (path, heading) => {
 		renderApp(path);
 
@@ -150,7 +150,7 @@ describe("routes", () => {
 
 		fireEvent.click(screen.getByRole("link", { name: "Gallery" }));
 		expect(
-			await screen.findByRole("heading", { name: "Gallery" }),
+			await screen.findByRole("heading", { name: /Gallery/ }),
 		).toBeInTheDocument();
 
 		await act(() => router.navigate(-1));
@@ -160,7 +160,7 @@ describe("routes", () => {
 
 		await act(() => router.navigate(1));
 		expect(
-			await screen.findByRole("heading", { name: "Gallery" }),
+			await screen.findByRole("heading", { name: /Gallery/ }),
 		).toBeInTheDocument();
 	});
 

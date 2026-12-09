@@ -1,11 +1,20 @@
-import { useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/source-serif-4";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { useSettings } from "../app/settings";
-import { shellStrings } from "../app/strings";
-import { menuButton, titleFontFamily } from "../app/styles";
 import type { CardId } from "../cards";
 import { GalleryGrid } from "./GalleryGrid";
+import { GalleryHeader } from "./GalleryHeader";
 import { Inspector } from "./Inspector";
+import {
+	type GalleryFilter,
+	allCards,
+	chaptersOf,
+	filterLabel,
+	shownCards,
+} from "./browse";
+import { uiFont } from "./look";
 import { studyOrder } from "./study";
 
 /**
@@ -21,20 +30,26 @@ const isOverGrid = (state: unknown) =>
 		overGrid.galleryInspector;
 
 /**
- * `#/gallery` and `#/gallery/:cardId`: every Card on a 3D grid in study
- * order, and the inspector for the Card the URL names. Local state only.
+ * `#/gallery` and `#/gallery/:cardId`: the Cards on a 3D grid in School
+ * chapters, filtered by type and School, and the inspector for the Card the
+ * URL names. Local state only.
  */
 export const GalleryRoute = () => {
 	const { cardId } = useParams();
 	const { state } = useLocation();
 	const navigate = useNavigate();
 	const language = useSettings((settings) => settings.language);
-	const strings = shellStrings[language];
+	const [filter, setFilter] = useState<GalleryFilter>(allCards);
 
 	const isCard = cardId !== undefined && studyOrder.includes(cardId);
 	const fromGrid = isOverGrid(state);
 	// The inspector opens once its entry sits over a grid entry.
 	const openId = isCard && fromGrid ? cardId : undefined;
+
+	// Following a link to a Card the filters hide clears the filters, so
+	// Previous and Next step through every Card again.
+	const shown = shownCards(filter);
+	if (openId && !shown.includes(openId)) setFilter(allCards);
 
 	// A link that names no Card shows the grid. A Card opened straight from
 	// its link gets a grid entry behind it, so Back closes the inspector.
@@ -70,21 +85,21 @@ export const GalleryRoute = () => {
 		navigate(`/gallery/${id}`, { replace: true, state });
 
 	return (
-		<div className="fixed inset-0 flex flex-col bg-stone-950 text-stone-100">
+		<div
+			className={`fixed inset-0 flex flex-col bg-[#0b0b0b] text-[#ece8e1] ${uiFont}`}
+		>
 			<div
 				inert={openId !== undefined}
 				className="flex flex-col flex-1 min-h-0"
 			>
-				<header className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/10">
-					<h1 className="text-3xl" style={{ fontFamily: titleFontFamily }}>
-						{strings.gallery}
-					</h1>
-					<Link to="/" className={`${menuButton} py-2! px-4!`}>
-						{strings.mainMenu}
-					</Link>
-				</header>
+				<GalleryHeader
+					filter={filter}
+					onFilter={setFilter}
+					shown={shown.length}
+					language={language}
+				/>
 				<GalleryGrid
-					order={studyOrder}
+					chapters={chaptersOf(filter)}
 					language={language}
 					onOpen={openOverGrid}
 					buttons={buttons.current}
@@ -93,7 +108,8 @@ export const GalleryRoute = () => {
 			{openId && (
 				<Inspector
 					cardId={openId}
-					order={studyOrder}
+					order={shown}
+					filterName={filterLabel(filter, language)}
 					language={language}
 					onClose={closeInspector}
 					onShow={showInstead}
