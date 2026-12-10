@@ -103,6 +103,7 @@ export const GalleryRoute = () => {
 					language={language}
 					onOpen={openOverGrid}
 					buttons={buttons.current}
+					covered={openId !== undefined}
 				/>
 			</div>
 			{openId && (
