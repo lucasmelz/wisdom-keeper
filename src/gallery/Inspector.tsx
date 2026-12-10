@@ -344,12 +344,12 @@ export const Inspector = ({
 							lean={-0.14}
 							className="w-full h-[clamp(240px,calc(100dvh-400px),400px)]"
 						/>
-						<div className="flex w-full gap-3 px-4 pt-3">
+						<div className="flex w-full justify-center gap-3 px-4 pt-3">
 							<button
 								type="button"
 								aria-label={strings.stepTo(strings.previous, nameOf(previous))}
 								onClick={() => onShow(previous)}
-								className={`${pill} flex-1 justify-start text-sm min-h-12`}
+								className={`${pill} w-36 shrink-0 justify-start text-sm min-h-12`}
 							>
 								<PreviousIcon />
 								{strings.previous}
@@ -358,7 +358,7 @@ export const Inspector = ({
 								type="button"
 								aria-label={strings.stepTo(strings.next, nameOf(next))}
 								onClick={() => onShow(next)}
-								className={`${pill} flex-1 justify-end text-sm min-h-12`}
+								className={`${pill} w-36 shrink-0 justify-end text-sm min-h-12`}
 							>
 								{strings.next}
 								<NextIcon />
