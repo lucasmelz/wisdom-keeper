@@ -1,0 +1,47 @@
+/* The look Versus mode and the Gallery share (spec #26, "Visual design"):
+   every colour and font they use is a token here, written once. Tailwind
+   turns each into classes (bg-ground, text-ink-100, border-coal-550,
+   font-ui…) and a CSS variable (var(--color-accent)) for inline styles.
+   The start menu and Historic mode keep their own amber look. */
+@theme {
+	/* The near-black ground behind everything. */
+	--color-ground: #0b0b0b;
+	/* The warm glow behind the Versus table, setup and ledger, from its
+	   centre outwards to the ground. */
+	--color-glow-centre: #1d1a15;
+	--color-glow-middle: #13120f;
+
+	/* Yellow means only "act here", "selected" or "you". */
+	--color-accent: #f2cf4a;
+	/* Text on a yellow or off-white fill. */
+	--color-on-accent: #141414;
+	/* A dim yellow, for lines that lead from a yellow mark. */
+	--color-accent-dim: #4a4220;
+	/* Light blue is the opponent, always beside their name. */
+	--color-opponent: #8fb4ff;
+
+	/* Warm off-white text, brightest first. */
+	--color-ink-50: #f4f1ea;
+	--color-ink-100: #ece8e1;
+	--color-ink-200: #ddd8cf;
+	--color-ink-300: #cfc9bf;
+	--color-ink-400: #b9b3a8;
+	--color-ink-500: #a8a296;
+	--color-ink-600: #9a948a;
+	--color-ink-700: #8d877d;
+
+	/* Near-black surfaces, lines and borders, darkest first. */
+	--color-coal-950: #0e0e0e;
+	--color-coal-900: #151515;
+	--color-coal-850: #1a1a1a;
+	--color-coal-800: #1f1f1f;
+	--color-coal-700: #262626;
+	--color-coal-650: #2c2c2c;
+	--color-coal-600: #333333;
+	--color-coal-550: #3a3a3a;
+
+	/* Interface text, and headings and scores. The "Wisdom Keeper" name
+	   uses the app's title font (titleFontFamily in src/app/styles.ts). */
+	--font-ui: "DM Sans Variable", system-ui, sans-serif;
+	--font-heading: "Source Serif 4 Variable", Georgia, serif;
+}

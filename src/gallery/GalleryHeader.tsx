@@ -2,8 +2,8 @@ import { Link } from "react-router";
 import { shellStrings } from "../app/strings";
 import { focusRing, titleFontFamily } from "../app/styles";
 import { type CardKind, type Language, cardTexts } from "../cards";
+import { HouseIcon, pill } from "../shared/look";
 import { type GalleryFilter, kindCounts, schools } from "./browse";
-import { HouseIcon, pill } from "./look";
 import { schoolColour } from "./schoolColours";
 import { galleryStrings } from "./strings";
 
@@ -16,16 +16,14 @@ const kinds: readonly (CardKind | "all")[] = [
 
 const segment = (selected: boolean) =>
 	`min-h-11 rounded-full px-2 md:px-4 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer ${focusRing} ${
-		selected
-			? "bg-[#f2cf4a] text-[#141414]"
-			: "text-[#d8d3ca] hover:bg-[#262626]"
+		selected ? "bg-accent text-on-accent" : "text-ink-200 hover:bg-coal-700"
 	}`;
 
 const chip = (selected: boolean) =>
 	`shrink-0 inline-flex items-center gap-2 min-h-11 rounded-full border px-3.5 text-[13px] md:text-sm font-medium whitespace-nowrap cursor-pointer ${focusRing} ${
 		selected
-			? "bg-[#f4f1ea] border-[#f4f1ea] text-[#141414]"
-			: "bg-[#161616] border-[#2e2e2e] text-[#d8d3ca] hover:bg-[#222]"
+			? "bg-ink-50 border-ink-50 text-on-accent"
+			: "bg-coal-900 border-coal-650 text-ink-200 hover:bg-coal-800"
 	}`;
 
 /**
@@ -49,15 +47,15 @@ export const GalleryHeader = ({
 	const texts = cardTexts[language];
 
 	return (
-		<header className="shrink-0 border-b border-[#222]">
+		<header className="shrink-0 border-b border-coal-800">
 			<div className="flex flex-wrap items-center gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-8 px-4 md:px-10 pt-4 pb-3 md:py-4">
 				<h1
-					className="text-xl md:text-[30px] tracking-wide text-[#f4f1ea] whitespace-nowrap"
+					className="text-xl md:text-[30px] tracking-wide text-ink-50 whitespace-nowrap"
 					style={{ fontFamily: titleFontFamily }}
 				>
 					Wisdom Keeper<span className="sr-only"> · {shell.gallery}</span>
 				</h1>
-				<fieldset className="order-last md:order-none w-full md:w-auto min-w-0 grid grid-cols-4 md:flex gap-0.5 rounded-full border border-[#2c2c2c] bg-[#1a1a1a] p-[3px] md:p-1">
+				<fieldset className="order-last md:order-none w-full md:w-auto min-w-0 grid grid-cols-4 md:flex gap-0.5 rounded-full border border-coal-650 bg-coal-850 p-[3px] md:p-1">
 					<legend className="sr-only">{strings.typeFilter}</legend>
 					{kinds.map((kind) => (
 						<button
@@ -82,10 +80,10 @@ export const GalleryHeader = ({
 					{shell.mainMenu}
 				</Link>
 			</div>
-			<div className="flex items-center gap-2.5 md:px-10 pb-3 md:py-3.5 md:border-t md:border-[#1c1c1c] md:bg-[#0e0e0e]">
+			<div className="flex items-center gap-2.5 md:px-10 pb-3 md:py-3.5 md:border-t md:border-coal-850 md:bg-coal-950">
 				<p
 					aria-hidden
-					className="hidden md:block mr-1.5 text-xs uppercase tracking-[0.13em] text-[#9a948a]"
+					className="hidden md:block mr-1.5 text-xs uppercase tracking-[0.13em] text-ink-600"
 				>
 					{strings.schoolsFilter}
 				</p>
@@ -112,7 +110,7 @@ export const GalleryHeader = ({
 				</fieldset>
 				<p
 					aria-live="polite"
-					className="sr-only md:not-sr-only md:ml-auto md:shrink-0 text-[13px] text-[#9a948a]"
+					className="sr-only md:not-sr-only md:ml-auto md:shrink-0 text-[13px] text-ink-600"
 				>
 					{strings.shownCount(shown)}
 				</p>

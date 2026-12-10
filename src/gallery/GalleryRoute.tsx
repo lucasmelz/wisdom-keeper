@@ -1,9 +1,8 @@
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/source-serif-4";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useSettings } from "../app/settings";
 import type { CardId } from "../cards";
+import { uiFont } from "../shared/look";
 import { GalleryGrid } from "./GalleryGrid";
 import { GalleryHeader } from "./GalleryHeader";
 import { Inspector } from "./Inspector";
@@ -14,7 +13,6 @@ import {
 	filterLabel,
 	shownCards,
 } from "./browse";
-import { uiFont } from "./look";
 import { studyOrder } from "./study";
 
 /**
@@ -86,7 +84,7 @@ export const GalleryRoute = () => {
 
 	return (
 		<div
-			className={`fixed inset-0 flex flex-col bg-[#0b0b0b] text-[#ece8e1] ${uiFont}`}
+			className={`fixed inset-0 flex flex-col bg-ground text-ink-100 ${uiFont}`}
 		>
 			<div
 				inert={openId !== undefined}

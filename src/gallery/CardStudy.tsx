@@ -2,8 +2,8 @@ import { useId } from "react";
 import { Link, useLocation } from "react-router";
 import { focusRing } from "../app/styles";
 import type { Language } from "../cards";
+import { eyebrow, serifFont } from "../shared/look";
 import { CardThumbnail } from "./CardThumbnail";
-import { eyebrow, serifFont } from "./look";
 import { galleryStrings } from "./strings";
 import type { StudyEntry } from "./study";
 
@@ -45,7 +45,7 @@ export const CardInfo = ({
 				>
 					<h2
 						id={titleId}
-						className={`font-semibold text-[#f4f1ea] ${serifFont} ${
+						className={`font-semibold text-ink-50 ${serifFont} ${
 							compact ? "text-2xl" : "text-[44px] leading-[1.05]"
 						}`}
 					>
@@ -53,7 +53,7 @@ export const CardInfo = ({
 					</h2>
 					{entry.dates && (
 						<p
-							className={`text-[#b9b3a8] ${compact ? "text-[13px]" : "text-[17px]"}`}
+							className={`text-ink-400 ${compact ? "text-[13px]" : "text-[17px]"}`}
 						>
 							{entry.dates}
 						</p>
@@ -61,14 +61,14 @@ export const CardInfo = ({
 				</div>
 			</div>
 			<p
-				className={`text-[#ddd8cf] ${compact ? "text-[15px] leading-normal" : "text-[17px] leading-relaxed"}`}
+				className={`text-ink-200 ${compact ? "text-[15px] leading-normal" : "text-[17px] leading-relaxed"}`}
 			>
 				{entry.description}
 			</p>
 			{entry.studyText && (
-				<div className="flex flex-col gap-1.5 border-t border-[#2a2a2a] pt-3.5">
+				<div className="flex flex-col gap-1.5 border-t border-coal-650 pt-3.5">
 					<h3 className={eyebrow}>{strings.studyNote}</h3>
-					<p className="text-[15px] leading-normal text-[#cfc9bf]">
+					<p className="text-[15px] leading-normal text-ink-300">
 						{entry.studyText}
 					</p>
 				</div>
@@ -113,7 +113,7 @@ export const CombinationList = ({
 					// the first and last rows trim the spine to their middles.
 					<span
 						aria-hidden
-						className="absolute right-[calc(100%-23px)] top-1/2 w-[84px] h-0.5 bg-[#f2cf4a]"
+						className="absolute right-[calc(100%-23px)] top-1/2 w-[84px] h-0.5 bg-accent"
 					/>
 				)}
 				<ul className={`flex flex-col ${compact ? "gap-2" : ""}`}>
@@ -123,7 +123,7 @@ export const CombinationList = ({
 							className={
 								compact
 									? ""
-									: "relative py-2 pl-10 before:absolute before:left-[22px] before:top-0 before:bottom-0 before:w-0.5 before:bg-[#4a4220] first:before:top-1/2 last:before:bottom-1/2 after:absolute after:left-[22px] after:top-1/2 after:w-[18px] after:h-0.5 after:bg-[#4a4220]"
+									: "relative py-2 pl-10 before:absolute before:left-[22px] before:top-0 before:bottom-0 before:w-0.5 before:bg-accent-dim first:before:top-1/2 last:before:bottom-1/2 after:absolute after:left-[22px] after:top-1/2 after:w-[18px] after:h-0.5 after:bg-accent-dim"
 							}
 						>
 							<Link
@@ -133,7 +133,7 @@ export const CombinationList = ({
 								aria-label={`${combination.name}, ${combination.relation}, ${strings.points(combination.points)}`}
 								className={`flex items-center rounded-lg ${focusRing} ${
 									compact
-										? "gap-2.5 min-h-11 bg-[#1f1f1f] hover:bg-[#2a2a2a] p-1.5 pr-3"
+										? "gap-2.5 min-h-11 bg-coal-800 hover:bg-coal-650 p-1.5 pr-3"
 										: "gap-3.5 hover:bg-white/5"
 								}`}
 							>
@@ -143,26 +143,26 @@ export const CombinationList = ({
 								/>
 								{compact ? (
 									<>
-										<span className="flex-1 text-sm font-medium text-[#f4f1ea]">
+										<span className="flex-1 text-sm font-medium text-ink-50">
 											{combination.name}
-											<span className="font-normal text-[#a8a296]">
+											<span className="font-normal text-ink-500">
 												{" "}
 												· {combination.relation}
 											</span>
 										</span>
-										<span className="font-bold text-[#f2cf4a]">
+										<span className="font-bold text-accent">
 											+{combination.points}
 										</span>
 									</>
 								) : (
 									<span className="flex flex-col gap-0.5">
-										<span className="text-base font-medium text-[#f4f1ea]">
+										<span className="text-base font-medium text-ink-50">
 											{combination.name}
 										</span>
-										<span className="text-[13px] text-[#a8a296]">
+										<span className="text-[13px] text-ink-500">
 											{combination.relation}
 										</span>
-										<span className="text-sm font-bold text-[#f2cf4a]">
+										<span className="text-sm font-bold text-accent">
 											+{combination.points}
 										</span>
 									</span>
