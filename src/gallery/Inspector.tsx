@@ -32,7 +32,7 @@ const ground = "#0b0b0b";
  * as if the Card lit the room. `shape` sizes it and centres it on the Card.
  */
 const glow = (shape: string) =>
-	`radial-gradient(${shape}, color-mix(in srgb, var(--card-glow) 22%, transparent), transparent), ${ground}`;
+	`radial-gradient(${shape}, color-mix(in srgb, var(--card-glow) 27%, transparent), transparent), ${ground}`;
 /** Desktops: round the middle column's Card. */
 const wideGlow = glow("ellipse 42% 62% at 50% 46%");
 /**
