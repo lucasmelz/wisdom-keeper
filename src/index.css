@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* The Gallery inspector's glow, in the inspected Card's colour. Registered as
+   a colour so it fades from one School's colour to the next. */
+@property --card-glow {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, useHref, useLocation } from "react-router";
 import { focusRing } from "../app/styles";
 import { useMediaQuery } from "../app/useMediaQuery";
@@ -18,11 +18,28 @@ import {
 	roundButton,
 	uiFont,
 } from "./look";
+import { schoolColour } from "./schoolColours";
 import { galleryStrings } from "./strings";
 import { studyEntry } from "./study";
 
 /** "Link copied" stays up this long. */
 const copiedMs = 2000;
+/** The inspector's ground, under the Card's glow. */
+const ground = "#0b0b0b";
+
+/**
+ * A soft wash of the inspected Card's colour behind it, fading to the ground,
+ * as if the Card lit the room. `shape` sizes it and centres it on the Card.
+ */
+const glow = (shape: string) =>
+	`radial-gradient(${shape}, color-mix(in srgb, var(--card-glow) 32%, transparent), transparent), ${ground}`;
+/** Desktops: round the middle column's Card. */
+const wideGlow = glow("ellipse 42% 62% at 50% 46%");
+/**
+ * Phones: round the Card below the top bar. Sized in pixels from the top,
+ * so the sticky top bar paints the same glow as the page behind it.
+ */
+const narrowGlow = glow("ellipse 420px 330px at 50% 230px");
 
 /** The Card's link, and a way to copy or share it. */
 const useCardLink = (cardId: CardId, name: string) => {
@@ -144,6 +161,7 @@ export const Inspector = ({
 	const wide = useMediaQuery("(min-width: 1024px)");
 	const dialog = useRef<HTMLDialogElement>(null);
 	const link = useCardLink(cardId, entry.name);
+	const reducedMotion = useReducedMotion();
 
 	// Focus moves into the inspector, and back into it when the control that
 	// had focus goes away (such as a followed Combination link).
@@ -197,7 +215,14 @@ export const Inspector = ({
 			aria-modal="true"
 			aria-label={entry.name}
 			tabIndex={-1}
-			className={`fixed inset-0 z-50 m-0 p-0 border-0 w-full h-full max-w-none max-h-none bg-[#0b0b0b] text-[#ece8e1] outline-none ${uiFont} ${
+			style={
+				{
+					"--card-glow": schoolColour(schoolOf(cardId)),
+					background: wide ? wideGlow : narrowGlow,
+					transition: reducedMotion ? undefined : "--card-glow 600ms ease",
+				} as CSSProperties
+			}
+			className={`fixed inset-0 z-50 m-0 p-0 border-0 w-full h-full max-w-none max-h-none text-[#ece8e1] outline-none ${uiFont} ${
 				wide ? "flex flex-col overflow-hidden" : "overflow-y-auto"
 			}`}
 		>
@@ -283,7 +308,10 @@ export const Inspector = ({
 				</>
 			) : (
 				<>
-					<div className="sticky top-0 z-20 flex items-center gap-2.5 px-4 pt-4 pb-2 bg-[#0b0b0b]">
+					<div
+						style={{ background: narrowGlow }}
+						className="sticky top-0 z-20 flex items-center gap-2.5 px-4 pt-4 pb-2"
+					>
 						<button
 							type="button"
 							aria-label={strings.close}
