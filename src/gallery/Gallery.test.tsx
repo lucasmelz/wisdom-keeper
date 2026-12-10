@@ -137,6 +137,18 @@ describe("Gallery grid", () => {
 		).toHaveTextContent("born c. 428 BC");
 	});
 
+	it("lights the inspector in the inspected Card's School colour", async () => {
+		const { router } = renderGallery("/gallery/plato");
+		const glow = (name: string) =>
+			inspector(name).style.getPropertyValue("--card-glow");
+
+		await screen.findByRole("dialog", { name: "Plato" });
+		expect(glow("Plato")).toBe("#a33a2c");
+
+		await act(() => router.navigate("/gallery/thales"));
+		expect(glow("Thales of Miletus")).toBe("#2f6a22");
+	});
+
 	it("leads back to the main menu", async () => {
 		const { router } = renderGallery("/gallery", ["/"]);
 		await grid();
