@@ -32,7 +32,7 @@ const ground = "#0b0b0b";
  * as if the Card lit the room. `shape` sizes it and centres it on the Card.
  */
 const glow = (shape: string) =>
-	`radial-gradient(${shape}, color-mix(in srgb, var(--card-glow) 32%, transparent), transparent), ${ground}`;
+	`radial-gradient(${shape}, color-mix(in srgb, var(--card-glow) 22%, transparent), transparent), ${ground}`;
 /** Desktops: round the middle column's Card. */
 const wideGlow = glow("ellipse 42% 62% at 50% 46%");
 /**
@@ -344,12 +344,13 @@ export const Inspector = ({
 							lean={-0.14}
 							className="w-full h-[clamp(240px,calc(100dvh-400px),400px)]"
 						/>
-						<div className="flex w-full justify-center gap-3 px-4 pt-3">
+						{/* Two equal columns, as wide as the longer label needs. */}
+						<div className="grid grid-flow-col auto-cols-fr gap-3 pt-3">
 							<button
 								type="button"
 								aria-label={strings.stepTo(strings.previous, nameOf(previous))}
 								onClick={() => onShow(previous)}
-								className={`${pill} w-36 shrink-0 justify-start text-sm min-h-12`}
+								className={`${pill} text-sm min-h-12`}
 							>
 								<PreviousIcon />
 								{strings.previous}
@@ -358,7 +359,7 @@ export const Inspector = ({
 								type="button"
 								aria-label={strings.stepTo(strings.next, nameOf(next))}
 								onClick={() => onShow(next)}
-								className={`${pill} w-36 shrink-0 justify-end text-sm min-h-12`}
+								className={`${pill} text-sm min-h-12`}
 							>
 								{strings.next}
 								<NextIcon />
