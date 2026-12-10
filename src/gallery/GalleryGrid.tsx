@@ -2,9 +2,9 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { focusRing } from "../app/styles";
 import { useReducedMotion } from "../app/useReducedMotion";
 import { type CardId, type Language, cardTexts } from "../cards";
+import { serifFont } from "../shared/look";
 import { GridScene, type Slot } from "./GridScene";
 import { type Chapter, cardMeta } from "./browse";
-import { serifFont } from "./look";
 import { schoolColour } from "./schoolColours";
 import { galleryStrings } from "./strings";
 
@@ -88,7 +88,7 @@ const ChapterView = ({
 	return (
 		<section
 			aria-labelledby={headingId}
-			className="flex flex-col lg:flex-row gap-3 lg:gap-9 py-4 lg:pt-7 lg:pb-5 border-b border-[#1c1c1c]"
+			className="flex flex-col lg:flex-row gap-3 lg:gap-9 py-4 lg:pt-7 lg:pb-5 border-b border-coal-850"
 		>
 			<div className="lg:w-[210px] lg:shrink-0 lg:sticky lg:top-4 lg:self-start">
 				<div className="flex items-center gap-2 lg:block">
@@ -99,24 +99,24 @@ const ChapterView = ({
 					/>
 					<p
 						aria-hidden
-						className={`hidden lg:block text-[15px] tracking-wider text-[#9a948a] ${serifFont}`}
+						className={`hidden lg:block text-[15px] tracking-wider text-ink-600 ${serifFont}`}
 					>
 						{chapter.numeral}
 					</p>
 					<h2
 						id={headingId}
-						className={`text-[19px] lg:text-[26px] lg:mt-1 lg:mb-1.5 leading-tight font-semibold text-[#f4f1ea] ${serifFont}`}
+						className={`text-[19px] lg:text-[26px] lg:mt-1 lg:mb-1.5 leading-tight font-semibold text-ink-50 ${serifFont}`}
 					>
 						{texts[chapter.school]?.name}
 					</h2>
-					<span className="ml-auto text-xs text-[#9a948a] lg:hidden">
+					<span className="ml-auto text-xs text-ink-600 lg:hidden">
 						{strings.cardCount(chapter.cards.length)}
 					</span>
 				</div>
-				<p className="hidden lg:block mb-3.5 text-sm leading-normal text-[#b9b3a8] line-clamp-4">
+				<p className="hidden lg:block mb-3.5 text-sm leading-normal text-ink-400 line-clamp-4">
 					{texts[chapter.school]?.description}
 				</p>
-				<p className="hidden lg:flex flex-col gap-1 text-[13px] text-[#9a948a]">
+				<p className="hidden lg:flex flex-col gap-1 text-[13px] text-ink-600">
 					<span>{strings.philosopherCount(chapter.philosophers)}</span>
 					<span>{strings.ideaCount(chapter.ideas)}</span>
 				</p>
@@ -150,13 +150,13 @@ const ChapterView = ({
 							<span className="flex flex-col gap-0.5">
 								<span
 									id={`${headingId}-${id}`}
-									className="text-[13px] lg:text-[15px] font-medium leading-tight text-[#f4f1ea] group-hover:text-white"
+									className="text-[13px] lg:text-[15px] font-medium leading-tight text-ink-50 group-hover:text-white"
 								>
 									{texts[id]?.name}
 								</span>
 								<span
 									id={`${headingId}-${id}-meta`}
-									className="hidden sm:block text-xs text-[#9a948a]"
+									className="hidden sm:block text-xs text-ink-600"
 								>
 									{cardMeta(id, language)}
 								</span>

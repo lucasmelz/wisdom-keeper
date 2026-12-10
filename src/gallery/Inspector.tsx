@@ -4,10 +4,6 @@ import { focusRing } from "../app/styles";
 import { useMediaQuery } from "../app/useMediaQuery";
 import { useReducedMotion } from "../app/useReducedMotion";
 import { type CardId, type Language, cardTexts } from "../cards";
-import { CardInfo, CombinationList } from "./CardStudy";
-import { CardThumbnail } from "./CardThumbnail";
-import { CardView } from "./CardView";
-import { schoolOf } from "./browse";
 import {
 	CloseIcon,
 	LinkIcon,
@@ -17,7 +13,11 @@ import {
 	pill,
 	roundButton,
 	uiFont,
-} from "./look";
+} from "../shared/look";
+import { CardInfo, CombinationList } from "./CardStudy";
+import { CardThumbnail } from "./CardThumbnail";
+import { CardView } from "./CardView";
+import { schoolOf } from "./browse";
 import { schoolColour } from "./schoolColours";
 import { galleryStrings } from "./strings";
 import { studyEntry } from "./study";
@@ -25,7 +25,7 @@ import { studyEntry } from "./study";
 /** "Link copied" stays up this long. */
 const copiedMs = 2000;
 /** The inspector's ground, under the Card's glow. */
-const ground = "#0b0b0b";
+const ground = "var(--color-ground)";
 
 /**
  * A soft wash of the inspected Card's colour behind it, fading to the ground,
@@ -109,7 +109,7 @@ const Filmstrip = ({
 				return (
 					<li key={id} className="flex items-end gap-2.5 shrink-0">
 						{newSchool && (
-							<span aria-hidden className="w-px h-14 mx-1 mb-2 bg-[#333]" />
+							<span aria-hidden className="w-px h-14 mx-1 mb-2 bg-coal-600" />
 						)}
 						<Link
 							ref={isCurrent ? current : undefined}
@@ -120,7 +120,7 @@ const Filmstrip = ({
 							aria-current={isCurrent ? "true" : undefined}
 							className={`block rounded-[3px] ${focusRing} ${
 								isCurrent
-									? "w-14 ring-[3px] ring-[#f2cf4a]"
+									? "w-14 ring-[3px] ring-accent"
 									: "w-12 opacity-70 hover:opacity-100"
 							}`}
 						>
@@ -222,7 +222,7 @@ export const Inspector = ({
 					transition: reducedMotion ? undefined : "--card-glow 600ms ease",
 				} as CSSProperties
 			}
-			className={`fixed inset-0 z-50 m-0 p-0 border-0 w-full h-full max-w-none max-h-none text-[#ece8e1] outline-none ${uiFont} ${
+			className={`fixed inset-0 z-50 m-0 p-0 border-0 w-full h-full max-w-none max-h-none text-ink-100 outline-none ${uiFont} ${
 				wide ? "flex flex-col overflow-hidden" : "overflow-y-auto"
 			}`}
 		>
@@ -233,7 +233,7 @@ export const Inspector = ({
 							<CloseIcon />
 							{strings.close}
 						</button>
-						<p className="ml-auto text-[13px] text-[#8d877d]">
+						<p className="ml-auto text-[13px] text-ink-700">
 							{strings.inspectorHint}
 						</p>
 						<button
@@ -267,7 +267,7 @@ export const Inspector = ({
 					</div>
 					<nav
 						aria-label={strings.browse(filterName)}
-						className="flex items-center gap-3.5 px-8 pt-4 pb-5 border-t border-[#1f1f1f] bg-[#0e0e0e]"
+						className="flex items-center gap-3.5 px-8 pt-4 pb-5 border-t border-coal-800 bg-coal-950"
 					>
 						<button
 							type="button"
@@ -279,11 +279,11 @@ export const Inspector = ({
 						</button>
 						<p
 							aria-live="polite"
-							className="w-[120px] shrink-0 text-[13px] text-[#a8a296]"
+							className="w-[120px] shrink-0 text-[13px] text-ink-500"
 						>
 							{filterName}
 							<span className="sr-only"> · </span>
-							<span className="block text-[#ece8e1]">{place}</span>
+							<span className="block text-ink-100">{place}</span>
 						</p>
 						<Filmstrip cardId={cardId} order={order} language={language} />
 						<button
@@ -292,14 +292,14 @@ export const Inspector = ({
 							onClick={() => onShow(next)}
 							className={`group flex items-center gap-3.5 text-right rounded-full cursor-pointer ${focusRing}`}
 						>
-							<span className="w-[120px] text-[13px] text-[#a8a296]">
+							<span className="w-[120px] text-[13px] text-ink-500">
 								{strings.next}
-								<span className="block truncate text-[#ece8e1]">
+								<span className="block truncate text-ink-100">
 									{nameOf(next)}
 								</span>
 							</span>
 							<span
-								className={`${roundButton} group-hover:bg-[#262626] focus-visible:outline-none`}
+								className={`${roundButton} group-hover:bg-coal-700 focus-visible:outline-none`}
 							>
 								<NextIcon />
 							</span>
@@ -322,9 +322,9 @@ export const Inspector = ({
 						</button>
 						<p
 							aria-live="polite"
-							className="flex-1 text-center text-[13px] text-[#a8a296]"
+							className="flex-1 text-center text-[13px] text-ink-500"
 						>
-							{filterName} · <span className="text-[#ece8e1]">{place}</span>
+							{filterName} · <span className="text-ink-100">{place}</span>
 						</p>
 						<button
 							type="button"
@@ -365,14 +365,12 @@ export const Inspector = ({
 								<NextIcon />
 							</button>
 						</div>
-						<p className="pt-2 text-xs text-[#8d877d]">
-							{strings.inspectorHint}
-						</p>
+						<p className="pt-2 text-xs text-ink-700">{strings.inspectorHint}</p>
 					</div>
-					<div className="relative z-10 mt-4 min-h-[60dvh] flex flex-col gap-3 rounded-t-[20px] bg-[#151515] px-[18px] pt-2.5 pb-10">
+					<div className="relative z-10 mt-4 min-h-[60dvh] flex flex-col gap-3 rounded-t-[20px] bg-coal-900 px-[18px] pt-2.5 pb-10">
 						<span
 							aria-hidden
-							className="self-center w-10 h-[5px] rounded-full bg-[#3a3a3a]"
+							className="self-center w-10 h-[5px] rounded-full bg-coal-550"
 						/>
 						<CardInfo entry={entry} language={language} compact />
 						<CombinationList entry={entry} language={language} compact />
