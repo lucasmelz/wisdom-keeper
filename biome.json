@@ -26,5 +26,41 @@
 		"formatter": {
 			"quoteStyle": "double"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"include": ["src/engine/**"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"react": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react-dom": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react-dom/client": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react/jsx-runtime": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react-router": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react-spring": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"@react-spring/three": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"@react-spring/web": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"@use-gesture/react": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"react-hot-toast": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"leva": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"zustand": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"zustand/react": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"three": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"three/webgpu": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"three/tsl": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"@react-three/fiber": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine.",
+									"@react-three/drei": "The Versus engine is pure TypeScript: keep React and Three.js out of src/engine."
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
