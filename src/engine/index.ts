@@ -1,0 +1,8 @@
+// The Versus rules engine: pure TypeScript, lint-banned from importing React
+// or Three.js. Its interface is the main test seam.
+export { IllegalMoveError, applyMove, createGame, legalMoves } from "./game";
+export type { IllegalMoveReason } from "./game";
+export { defaultRules } from "./rules";
+export type * from "./rules";
+export type * from "./types";
+export { playerView } from "./view";
