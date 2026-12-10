@@ -9,6 +9,11 @@ import type { CardDisplay } from "./cardDisplay";
 type CardProps = CardDisplay & {
 	/** Draws a golden glow around the Card. */
 	highlight?: boolean;
+	/**
+	 * Draws a lighter Card, for many at once: the front's background, title
+	 * and picture, without the description or the back.
+	 */
+	lowDetail?: boolean;
 	/** Drawn with the Card, so it moves, turns and scales with it. */
 	children?: ReactNode;
 };
@@ -20,6 +25,7 @@ function Card({
 	background,
 	fontColor = "white",
 	highlight = false,
+	lowDetail = false,
 	children,
 }: CardProps) {
 	const imageTexture = useTexture(image);
@@ -75,43 +81,47 @@ function Card({
 						/>
 					</mesh>
 
-					<Text
-						position={[0, -1.8, 0]}
-						fontSize={0.35}
-						maxWidth={4.2}
-						textAlign="center"
-						color={fontColor}
-						fontWeight={500}
-						font="assets/DMSans_36pt-Regular.ttf"
-					>
-						{description}
-					</Text>
+					{!lowDetail && (
+						<Text
+							position={[0, -1.8, 0]}
+							fontSize={0.35}
+							maxWidth={4.2}
+							textAlign="center"
+							color={fontColor}
+							fontWeight={500}
+							font="assets/DMSans_36pt-Regular.ttf"
+						>
+							{description}
+						</Text>
+					)}
 				</group>
 			</group>
 
 			{/* Back of card */}
-			<group position={[0, 0, 0.12]} rotation={[0, Math.PI, 0]}>
-				<RoundedBox args={[5, 7.5, 0.0001]} radius={0.00001}>
-					<meshStandardMaterial
-						color="#000000"
-						side={THREE.FrontSide}
-						transparent={false}
-						opacity={1}
-						metalness={0.1}
-						roughness={0.8}
-					/>
-				</RoundedBox>
+			{!lowDetail && (
+				<group position={[0, 0, 0.12]} rotation={[0, Math.PI, 0]}>
+					<RoundedBox args={[5, 7.5, 0.0001]} radius={0.00001}>
+						<meshStandardMaterial
+							color="#000000"
+							side={THREE.FrontSide}
+							transparent={false}
+							opacity={1}
+							metalness={0.1}
+							roughness={0.8}
+						/>
+					</RoundedBox>
 
-				<Text
-					position={[0, 0.3125, 0.001]}
-					fontSize={2}
-					color="white"
-					fontWeight={700}
-					textAlign="center"
-				>
-					ϕ
-				</Text>
-			</group>
+					<Text
+						position={[0, 0.3125, 0.001]}
+						fontSize={2}
+						color="white"
+						fontWeight={700}
+						textAlign="center"
+					>
+						ϕ
+					</Text>
+				</group>
+			)}
 
 			{children}
 		</group>

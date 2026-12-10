@@ -179,12 +179,15 @@ export const GalleryGrid = ({
 	language,
 	onOpen,
 	buttons,
+	covered,
 }: {
 	chapters: readonly Chapter[];
 	language: Language;
 	onOpen: (id: CardId) => void;
 	/** Filled with each Card's grid button, so focus can return to it. */
 	buttons: Map<CardId, HTMLButtonElement>;
+	/** True while the inspector covers the grid, which stops drawing. */
+	covered: boolean;
 }) => {
 	const scroller = useRef<HTMLElement>(null);
 	const content = useRef<HTMLDivElement>(null);
@@ -213,6 +216,7 @@ export const GalleryGrid = ({
 							scroller={scroller}
 							activeId={activeId}
 							reducedMotion={reducedMotion}
+							paused={covered}
 						/>
 					)}
 				</div>
