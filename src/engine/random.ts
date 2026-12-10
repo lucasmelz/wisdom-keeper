@@ -4,8 +4,18 @@
 /** The generator's state: an unsigned 32-bit integer. */
 type RngState = number;
 
-/** A generator state from any seed. */
-const seedRng = (seed: number): RngState => seed >>> 0;
+/**
+ * A generator state from a seed: a whole number from 0 to 2^32 − 1, such as
+ * one from `crypto.getRandomValues`. Any other number throws a RangeError,
+ * since cutting it down would let different seeds deal the same game.
+ */
+const seedRng = (seed: number): RngState => {
+	if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+		throw new RangeError(
+			`A seed must be a whole number from 0 to 2^32 - 1, not ${seed}`,
+		);
+	return seed;
+};
 
 /** The next number in [0, 1) and the state after it. */
 const nextRandom = (rng: RngState): [number, RngState] => {

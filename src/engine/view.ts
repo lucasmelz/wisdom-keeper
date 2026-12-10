@@ -9,24 +9,25 @@ import type { GameState, PlayerView, Seat } from "./types";
  */
 const playerView = (state: GameState, seat: Seat): PlayerView => {
 	const [first, second] = state.sides;
-	return {
+	// A copy, so changing the view never changes the game.
+	return structuredClone({
 		seat,
 		rules: state.rules,
-		hand: [...state.sides[seat].hand],
+		hand: state.sides[seat].hand,
 		opponentHandSize: state.sides[otherSeat(seat)].hand.length,
-		areas: [[...first.area], [...second.area]],
-		combinations: [[...first.combinations], [...second.combinations]],
+		areas: [first.area, second.area],
+		combinations: [first.combinations, second.combinations],
 		scores: [sumPoints(first.combinations), sumPoints(second.combinations)],
-		agora: [...state.agora],
+		agora: state.agora,
 		deckSize: state.deck.length,
-		discards: [...state.discards],
+		discards: state.discards,
 		firstSeat: state.firstSeat,
 		toAct: state.toAct,
 		step: state.step,
 		turn: state.turn,
 		compensationDraw: state.compensationDraw,
 		result: state.result,
-	};
+	});
 };
 
 export { playerView };

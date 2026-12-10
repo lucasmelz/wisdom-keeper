@@ -8,7 +8,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 // The Versus engine must stay pure TypeScript. A Biome rule (biome.json,
@@ -55,36 +55,67 @@ describe("the engine's import boundary", () => {
 			"src/versus/fixture.ts",
 			'import { useState } from "react";\n\nexport { useState };\n',
 		);
+		expect(result.error).toBeUndefined();
 		expect(result.stdout + result.stderr).not.toContain("noRestrictedImports");
+		expect(result.status).toBe(0);
 	});
 
 	it("passes for the engine as it is", () => {
 		const result = lint(root, ["src/engine"]);
+		expect(result.error).toBeUndefined();
 		expect(result.stdout + result.stderr).not.toContain("noRestrictedImports");
 		expect(result.status).toBe(0);
 	});
 });
 
+/**
+ * Every module a source file names: imports (type-only and side-effect),
+ * re-exports and dynamic `import()`, in either kind of quotes.
+ */
+const importsOf = (text: string): string[] =>
+	[...text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*(["'])([^"']+)\1/g)].map(
+		(match) => match[2] as string,
+	);
+
+const engine = join(root, "src", "engine");
+const allowed = [engine, join(root, "src", "cards")];
+
+/** The imports of an engine file that reach outside the engine and Cards. */
+const outsideImports = (file: string, text: string): string[] =>
+	importsOf(text).filter((specifier) => {
+		if (!specifier.startsWith(".")) return true;
+		const target = resolve(dirname(file), specifier);
+		return !allowed.some((dir) => !relative(dir, target).startsWith(".."));
+	});
+
 describe("the engine's dependencies", () => {
 	// Biome's rule matches exact package names only, so subpaths such as
 	// "three/examples/jsm/..." and relative imports of UI code would slip
 	// through. The engine may import only itself and the shared Card data.
-	const engine = join(root, "src", "engine");
-	const allowed = [engine, join(root, "src", "cards")];
-	const sources = readdirSync(engine).filter(
-		(name) => name.endsWith(".ts") && !name.endsWith(".test.ts"),
-	);
+	const sources = (readdirSync(engine, { recursive: true }) as string[])
+		.filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+		.map((path) => join(engine, path));
 
-	it.each(sources)("%s imports only the engine and the Card data", (name) => {
-		const text = readFileSync(join(engine, name), "utf8");
-		const specifiers = [...text.matchAll(/from\s+"([^"]+)"/g)].map(
-			(match) => match[1] as string,
-		);
-		const outside = specifiers.filter((specifier) => {
-			if (!specifier.startsWith(".")) return true;
-			const target = resolve(engine, specifier);
-			return !allowed.some((dir) => !relative(dir, target).startsWith(".."));
-		});
-		expect(outside).toEqual([]);
+	it.each(sources)("%s imports only the engine and the Card data", (file) => {
+		expect(outsideImports(file, readFileSync(file, "utf8"))).toEqual([]);
+	});
+
+	it("catches every way of importing, from any engine folder", () => {
+		const file = join(engine, "computer", "choose.ts");
+		const text = [
+			'import { a } from "../game";',
+			'import type { B } from "../../cards";',
+			'export * from "./weights";',
+			'import "three/examples/jsm/controls/OrbitControls.js";',
+			"import { useStore } from '../../versus/store';",
+			'const lazy = () => import("../../gallery/Inspector");',
+			'export { x } from "react";',
+		].join("\n");
+		expect(outsideImports(file, text)).toEqual([
+			"three/examples/jsm/controls/OrbitControls.js",
+			"../../versus/store",
+			"../../gallery/Inspector",
+			"react",
+		]);
 	});
 });

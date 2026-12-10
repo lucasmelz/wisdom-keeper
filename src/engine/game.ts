@@ -69,10 +69,13 @@ const createGame = (
 		sides[seat].hand = deck.splice(0, rules.startingHand + extra);
 	}
 	const agora = deck.splice(0, rules.agoraSize);
-	const compensationDraw = compensationKind === "agoraFirstDraw";
+	// The compensation draw needs a Card in the Agora; with none, it's skipped.
+	const compensationDraw =
+		compensationKind === "agoraFirstDraw" && agora.length > 0;
 
-	return {
-		rules,
+	const state: GameState = {
+		// A copy, so changing the config passed in never changes this game.
+		rules: structuredClone(rules),
 		rng,
 		deck,
 		agora,
@@ -85,6 +88,8 @@ const createGame = (
 		compensationDraw,
 		result: null,
 	};
+	state.step = firstStep(state);
+	return state;
 };
 
 /** The moves the side to act may make; none once the game is over. */
@@ -175,7 +180,7 @@ const applyMove = (
 				refill: null,
 			});
 			next.step = "play";
-			return { state: next, events };
+			return done(next, events);
 		}
 		case "drawAgora": {
 			const card = next.agora[move.slot];
@@ -196,16 +201,17 @@ const applyMove = (
 				// side now starts the first turn.
 				next.compensationDraw = false;
 				next.toAct = next.firstSeat;
+				next.step = firstStep(next);
 				events.push({
 					kind: "turnChange",
 					seat: next.toAct,
 					turn: next.turn,
 					step: next.step,
 				});
-				return { state: next, events };
+				return done(next, events);
 			}
 			next.step = "play";
-			return { state: next, events };
+			return done(next, events);
 		}
 		case "play": {
 			const index = side.hand.indexOf(move.card);
@@ -236,8 +242,17 @@ const applyMove = (
 	} else {
 		endTurn(next, events);
 	}
-	return { state: next, events };
+	return done(next, events);
 };
+
+/**
+ * The result of a move. The events are copied so that changing them never
+ * changes the state they describe.
+ */
+const done = (state: GameState, events: GameEvent[]) => ({
+	state,
+	events: structuredClone(events),
+});
 
 /**
  * The Combinations a Card forms with the Cards already in its Area. Every
@@ -271,6 +286,10 @@ const newCombinations = (
 const canDraw = (state: GameState) =>
 	state.deck.length > 0 || state.agora.some((card) => card !== null);
 
+/** A turn starts on Draw, or on Play when there is nothing left to draw. */
+const firstStep = (state: GameState): Step =>
+	canDraw(state) ? "draw" : "play";
+
 /**
  * Finishes the side to act's turn. The game ends once nothing can be drawn
  * and both sides have taken the same number of turns; otherwise the other
@@ -287,7 +306,7 @@ const endTurn = (state: GameState, events: GameEvent[]) => {
 	}
 	state.toAct = otherSeat(state.toAct);
 	state.turn += 1;
-	state.step = canDraw(state) ? "draw" : "play";
+	state.step = firstStep(state);
 	events.push({
 		kind: "turnChange",
 		seat: state.toAct,

@@ -867,3 +867,105 @@ describe("stacked setup", () => {
 		).toThrow(/nobody/);
 	});
 });
+
+describe("when nothing can be drawn from the start", () => {
+	const noDraws = stacked({ hands: quietHands, agora: [] });
+
+	it("starts the first turn on the Play step", () => {
+		const state = createGame(1, { ...defaultRules, agoraSize: 0 }, noDraws);
+		expect(playerView(state, 0)).toMatchObject({ toAct: 0, step: "play" });
+		expect(legalMoves(state)).toContainEqual({ seat: 0, kind: "playNothing" });
+	});
+
+	it("skips the Agora compensation draw when the Agora is empty", () => {
+		const rules = {
+			...defaultRules,
+			agoraSize: 0,
+			secondPlayerCompensation: { kind: "agoraFirstDraw" },
+		} as const;
+		const state = createGame(3, rules);
+		expect(playerView(state, 0)).toMatchObject({
+			toAct: state.firstSeat,
+			step: "draw",
+			compensationDraw: false,
+		});
+		expect(legalMoves(state)).toEqual([
+			{ seat: state.firstSeat, kind: "drawDeck" },
+		]);
+	});
+
+	it("always offers a legal move until the game is over", () => {
+		const configs = [
+			{ ...defaultRules, agoraSize: 0 },
+			{
+				...defaultRules,
+				agoraSize: 0,
+				secondPlayerCompensation: { kind: "agoraFirstDraw" },
+			},
+			{ ...defaultRules, startingHand: 24, agoraSize: 1 },
+		] as const;
+		for (const rules of configs) {
+			let state = createGame(11, rules);
+			while (state.step !== "over") {
+				const moves = legalMoves(state);
+				expect(moves.length).toBeGreaterThan(0);
+				state = applyMove(state, moves[0] as Move).state;
+			}
+		}
+	});
+});
+
+describe("the state is never shared", () => {
+	it("keeps the game unchanged when a view or the rules passed in are changed", () => {
+		const rules = structuredClone(defaultRules);
+		const state = createGame(4, rules);
+		rules.handLimit = 1;
+		const view = playerView(state, 0);
+		view.rules.handLimit = 2;
+		expect(playerView(state, 0).rules.handLimit).toBe(7);
+		expect(defaultRules.handLimit).toBe(7);
+	});
+
+	it("keeps the game unchanged when its events are changed", () => {
+		const { state, events } = playInSharedTest();
+		const scored = events.find((event) => event.kind === "combination");
+		if (scored?.kind === "combination") scored.scored.points = 100;
+		expect(playerView(state, 0).scores).toEqual([3, 0]);
+	});
+});
+
+/** Seat 0 plays the Platonic School, then Plato: one Combination worth 3. */
+const playInSharedTest = () =>
+	run(
+		createGame(
+			1,
+			defaultRules,
+			stacked({
+				hands: [
+					["platonic-school", "plato", "thales", "melissus", "pythagoras"],
+					quietHands[1],
+				],
+				agora: ["socrates", "aristotle", "air"],
+				deck: ["apeiron", "numbers", "homoeomeria", "know-thyself"],
+			}),
+		),
+		[
+			{ seat: 0, kind: "drawDeck" },
+			{ seat: 0, kind: "play", card: "platonic-school" },
+			{ seat: 1, kind: "drawDeck" },
+			{ seat: 1, kind: "playNothing" },
+			{ seat: 0, kind: "drawDeck" },
+			{ seat: 0, kind: "play", card: "plato" },
+		],
+	);
+
+describe("seeds", () => {
+	it.each([1.5, -1, 2 ** 32, Number.NaN])("rejects the seed %s", (seed) => {
+		expect(() => createGame(seed, defaultRules)).toThrow(RangeError);
+	});
+
+	it("accepts every 32-bit whole number", () => {
+		expect(() => createGame(0, defaultRules)).not.toThrow();
+		expect(() => createGame(2 ** 32 - 1, defaultRules)).not.toThrow();
+	});
+});
