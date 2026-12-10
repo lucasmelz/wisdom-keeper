@@ -6,6 +6,7 @@ import type {
 	GameEvent,
 	GameState,
 	Move,
+	PlayerView,
 	ScoredCombination,
 	Seat,
 	Setup,
@@ -93,27 +94,46 @@ const createGame = (
 };
 
 /** The moves the side to act may make; none once the game is over. */
-const legalMoves = (state: GameState): Move[] => {
-	const seat = state.toAct;
-	switch (state.step) {
+const legalMoves = (state: GameState): Move[] =>
+	movesFrom({
+		seat: state.toAct,
+		step: state.step,
+		hand: state.sides[state.toAct].hand,
+		agora: state.agora,
+		deckSize: state.deck.length,
+		compensationDraw: state.compensationDraw,
+	});
+
+/**
+ * The moves a side may make, from what that side can see: enough for the
+ * full state and for a player view alike.
+ */
+const movesFrom = ({
+	seat,
+	step,
+	hand,
+	agora,
+	deckSize,
+	compensationDraw,
+}: { seat: Seat } & Pick<
+	PlayerView,
+	"step" | "hand" | "agora" | "deckSize" | "compensationDraw"
+>): Move[] => {
+	switch (step) {
 		case "draw": {
-			const agora: Move[] = state.agora.flatMap((card, slot) =>
+			const fromAgora: Move[] = agora.flatMap((card, slot) =>
 				card === null ? [] : [{ seat, kind: "drawAgora", slot } as const],
 			);
-			if (state.compensationDraw || state.deck.length === 0) return agora;
-			return [{ seat, kind: "drawDeck" }, ...agora];
+			if (compensationDraw || deckSize === 0) return fromAgora;
+			return [{ seat, kind: "drawDeck" }, ...fromAgora];
 		}
 		case "play":
 			return [
-				...state.sides[seat].hand.map(
-					(card): Move => ({ seat, kind: "play", card }),
-				),
+				...hand.map((card): Move => ({ seat, kind: "play", card })),
 				{ seat, kind: "playNothing" },
 			];
 		case "discard":
-			return state.sides[seat].hand.map(
-				(card): Move => ({ seat, kind: "discard", card }),
-			);
+			return hand.map((card): Move => ({ seat, kind: "discard", card }));
 		case "over":
 			return [];
 	}
@@ -315,5 +335,12 @@ const endTurn = (state: GameState, events: GameEvent[]) => {
 	});
 };
 
-export { IllegalMoveError, applyMove, createGame, legalMoves, otherSeat };
+export {
+	IllegalMoveError,
+	applyMove,
+	createGame,
+	legalMoves,
+	movesFrom,
+	otherSeat,
+};
 export type { IllegalMoveReason };
