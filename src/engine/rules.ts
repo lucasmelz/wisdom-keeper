@@ -22,13 +22,20 @@ type SecondPlayerCompensation =
 	/** Points added to the final score. */
 	| { kind: "extraPoints"; points: number };
 
-/** Placeholder settings for one Computer difficulty. */
+/** How one Computer difficulty plays. */
 type ComputerSettings = {
-	/** How much randomness is added to each option's value. */
+	/**
+	 * How much each option's value is scaled at random, from 0 (none) to 1
+	 * (anywhere from nothing to double). Kept at most 1 so that an option worth
+	 * nothing never beats a useful one.
+	 */
 	noise: number;
-	/** Weight of denying the opponent Cards they need from the Agora. */
+	/**
+	 * Weight of taking an Agora Card for what it would score the opponent with
+	 * their Area. 0 never takes a Card just to deny it.
+	 */
 	denial: number;
-	/** Weight of progress towards Complete Schools. */
+	/** Weight of the expected bonus of Schools started but not yet complete. */
 	completeSchool: number;
 };
 
@@ -65,7 +72,7 @@ const defaultRules: RulesConfig = {
 	computer: {
 		easy: { noise: 1, denial: 0, completeSchool: 0 },
 		normal: { noise: 0.2, denial: 0, completeSchool: 0.5 },
-		hard: { noise: 0, denial: 1, completeSchool: 1 },
+		hard: { noise: 0, denial: 0.5, completeSchool: 1 },
 	},
 };
 

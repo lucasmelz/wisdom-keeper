@@ -13,6 +13,7 @@ import {
 	legalMoves,
 	playerView,
 } from "./index";
+import { run, stacked } from "./scripted";
 
 describe("setup", () => {
 	it("deals a Hand of 5 to each side and 3 Cards to the Agora, leaving 36 in the Deck", () => {
@@ -42,31 +43,6 @@ describe("setup", () => {
 		expect(view.step).toBe("draw");
 	});
 });
-
-// Scripted games deal from a stacked Deck: Hands in Seat order, then the
-// Agora, then the Deck, with Seat 0 going first.
-const stacked = ({
-	hands,
-	agora,
-	deck = [],
-}: {
-	hands: [string[], string[]];
-	agora: string[];
-	deck?: string[];
-}) => ({
-	deck: [...hands[0], ...hands[1], ...agora, ...deck],
-	firstSeat: 0 as const,
-});
-
-/** Applies the moves in order, returning the final state and every event. */
-const run = (state: GameState, moves: Move[]) =>
-	moves.reduce(
-		(acc, move) => {
-			const { state, events } = applyMove(acc.state, move);
-			return { state, events: [...acc.events, ...events] };
-		},
-		{ state, events: [] as GameEvent[] },
-	);
 
 // Hands with no Combinations between them, to keep scripted games quiet.
 const quietHands: [string[], string[]] = [
