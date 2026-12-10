@@ -55,7 +55,7 @@ const stackedGame = ({
 	createGame(1, rules, stacked(cards));
 
 /** The state after these moves. */
-const after = (state: GameState, moves: Move[]) => run(state, moves).state;
+const afterMoves = (state: GameState, moves: Move[]) => run(state, moves).state;
 
 /** The Computer's move for the side to act. */
 const computerMove = (
@@ -67,7 +67,7 @@ const computerMove = (
 describe("playing", () => {
 	// Seat 0 has Plato in its Area and holds Speusippus (Plato's School, 2
 	// points) and the Theory of Forms (Plato's Idea, 3 points).
-	const state = after(
+	const state = afterMoves(
 		stackedGame({
 			hands: [
 				["pythagoras", "heraclitus", "parmenides", "leucippus", "plato"],
@@ -103,12 +103,43 @@ describe("playing", () => {
 	);
 });
 
+describe("near the end of the game", () => {
+	// The Deck is empty and Seat 0 has one draw left. Plato is in its Area, so
+	// the Theory of Forms scores 3 now. Socrates would pair with each of the
+	// three Ideas in the Agora, but it can draw only one of them.
+	const state = afterMoves(
+		stackedGame({
+			hands: [
+				["plato", "theory-of-forms", "socrates", "pythagoras", "heraclitus"],
+				["anaximander", "philolaus", "cratylus", "melissus", "democritus"],
+			],
+			agora: ["know-thyself", "socratic-method", "virtue-is-knowledge"],
+			deck: ["parmenides", "zeno", "leucippus"],
+		}),
+		[
+			{ seat: 0, kind: "drawDeck" },
+			{ seat: 0, kind: "play", card: "plato" },
+			{ seat: 1, kind: "drawDeck" },
+			{ seat: 1, kind: "playNothing" },
+			{ seat: 0, kind: "drawDeck" },
+		],
+	);
+
+	it("scores now rather than count on Agora Cards it can't all draw", () => {
+		expect(computerMove(state, "hard")).toEqual({
+			seat: 0,
+			kind: "play",
+			card: "theory-of-forms",
+		});
+	});
+});
+
 describe("denying the opponent", () => {
 	// The opponent (Seat 1) has Thales in its Area. Thales's Theorem in Agora
 	// slot 1 would score it 3 points, and is worth nothing to Seat 0: its only
 	// partner is out of reach.
 	const denial = (rules = defaultRules) =>
-		after(
+		afterMoves(
 			stackedGame({
 				rules,
 				hands: [
@@ -167,6 +198,65 @@ describe("denying the opponent", () => {
 		};
 		expect(computerMove(denial(rules), "easy")).toEqual(takesTheorem);
 	});
+
+	it("Hard denies the Card that completes the opponent's School over one worth more Combination points", () => {
+		// The opponent has the Heraclitean School, Heraclitus and Thales in its
+		// Area. Thales's Theorem in Agora slot 0 would score it 3 points;
+		// Cratylus in slot 1 only 2, but it would complete the School for 5 more.
+		const state = afterMoves(
+			stackedGame({
+				hands: [
+					["pythagoras", "parmenides", "leucippus", "anaximander", "plato"],
+					["heraclitean-school", "heraclitus", "thales", "philolaus", "zeno"],
+				],
+				agora: ["thales-theorem", "cratylus", "strato"],
+				deck: [
+					"xenocrates",
+					"speusippus",
+					"aristotle",
+					"theophrastus",
+					"socrates",
+					"democritus",
+					"anaxagoras",
+					"anaximenes",
+					"melissus",
+				],
+			}),
+			[
+				{ seat: 0, kind: "drawDeck" },
+				{ seat: 0, kind: "playNothing" },
+				{ seat: 1, kind: "drawDeck" },
+				{ seat: 1, kind: "play", card: "heraclitean-school" },
+				{ seat: 0, kind: "drawDeck" },
+				{ seat: 0, kind: "playNothing" },
+				{ seat: 1, kind: "drawDeck" },
+				{ seat: 1, kind: "play", card: "heraclitus" },
+				{ seat: 0, kind: "drawDeck" },
+				{ seat: 0, kind: "play", card: "pythagoras" },
+				{ seat: 1, kind: "drawDeck" },
+				{ seat: 1, kind: "play", card: "thales" },
+			],
+		);
+		expect(computerMove(state, "hard")).toEqual({
+			seat: 0,
+			kind: "drawAgora",
+			slot: 1,
+		});
+	});
+
+	it.each([-0.1, 1.5])(
+		"refuses a noise of %s from the rules config",
+		(noise) => {
+			const rules: RulesConfig = {
+				...defaultRules,
+				computer: {
+					...defaultRules.computer,
+					easy: { ...defaultRules.computer.easy, noise },
+				},
+			};
+			expect(() => computerMove(denial(rules), "easy")).toThrow(RangeError);
+		},
+	);
 });
 
 describe("planning towards Complete Schools", () => {
@@ -174,7 +264,7 @@ describe("planning towards Complete Schools", () => {
 	// two of Plato's Ideas. The Agora offers Cratylus, the last Card of the
 	// School, and Plato, who would pair with both Ideas.
 	const school = (rules = defaultRules) =>
-		after(
+		afterMoves(
 			stackedGame({
 				rules,
 				hands: [

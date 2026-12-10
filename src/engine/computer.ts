@@ -38,7 +38,10 @@ type Place =
 
 /** The best chance a held Card is ever played: a full Hand may force discards. */
 const HELD_ODDS = 0.8;
-/** The chance an Agora Card is still there when the Computer next draws. */
+/**
+ * The chance an Agora Card is still there when the Computer next draws, while
+ * it has a draw left for each Agora Card.
+ */
 const AGORA_ODDS = 0.5;
 /** The chance an unseen Card, once drawn, gets played. */
 const UNSEEN_ODDS = 0.5;
@@ -51,6 +54,8 @@ type Position = {
 	plays: number;
 	/** Draws it has left after this turn's. */
 	draws: number;
+	/** Cards face up in the Agora. */
+	agoraCards: number;
 	deckSize: number;
 	unseen: number;
 };
@@ -111,7 +116,10 @@ const chance = (place: Place, position: Position): number => {
 						Math.min(1, position.plays / Math.max(1, position.handSize))
 				: 0;
 		case "agora":
-			return position.draws > 0 ? AGORA_ODDS * HELD_ODDS : 0;
+			// It can take at most one Agora Card per draw it has left.
+			return position.agoraCards > 0
+				? HELD_ODDS * Math.min(AGORA_ODDS, position.draws / position.agoraCards)
+				: 0;
 		case "unseen":
 			return position.unseen > 0
 				? (Math.min(position.draws, position.deckSize) / position.unseen) *
@@ -173,6 +181,7 @@ type Decision = {
 	/** Cards still to be drawn from the Deck and the Agora. */
 	drawsLeft: number;
 	unseen: number;
+	agoraCards: number;
 };
 
 /** The position after an option: one Card moved, and the turn moved on. */
@@ -186,6 +195,7 @@ const positionAfter = (
 		playsThisTurn: number;
 		deckSize: number;
 		unseen: number;
+		agoraCards: number;
 	},
 ): Position => {
 	const next = new Map(places);
@@ -201,6 +211,7 @@ const positionAfter = (
 		handSize: after.handSize,
 		plays: turns + after.playsThisTurn,
 		draws: Math.floor(after.drawsLeft / 2),
+		agoraCards: after.agoraCards,
 		deckSize: after.deckSize,
 		unseen: after.unseen,
 	};
@@ -208,17 +219,26 @@ const positionAfter = (
 
 /**
  * The points this Card would score the opponent with the Cards in their
- * Area.
+ * Area, a School it would complete included.
  */
 const pointsFor = ({ view, scoring }: Decision, card: CardId): number => {
 	const theirs = view.areas[otherSeat(view.seat)];
-	return scoring.pairs.reduce(
+	const pairs = scoring.pairs.reduce(
 		(sum, { cards: [a, b], points }) =>
 			(a === card && theirs.includes(b)) || (b === card && theirs.includes(a))
 				? sum + points
 				: sum,
 		0,
 	);
+	const schools = scoring.schools.reduce(
+		(sum, school) =>
+			school.cards.includes(card) &&
+			school.cards.every((id) => id === card || theirs.includes(id))
+				? sum + school.points
+				: sum,
+		0,
+	);
+	return pairs + schools;
 };
 
 /**
@@ -238,6 +258,9 @@ const drawOptions = (decision: Decision, denialWeight: number): Option[] => {
 		playsThisTurn: view.compensationDraw ? 0 : 1,
 		deckSize: Math.max(0, view.deckSize - 1),
 		unseen: view.deckSize > 0 ? decision.unseen - 1 : decision.unseen,
+		// The Deck refills an Agora slot while it has a Card.
+		agoraCards:
+			view.deckSize > 0 ? decision.agoraCards : decision.agoraCards - 1,
 	};
 	const worthWith = (card: CardId) =>
 		worth(
@@ -284,6 +307,7 @@ const playOrDiscardOptions = (decision: Decision): Option[] => {
 		playsThisTurn: 0,
 		deckSize: view.deckSize,
 		unseen: decision.unseen,
+		agoraCards: decision.agoraCards,
 	};
 	const base = worth(
 		positionAfter(decision, { ...after, handSize: hand }),
@@ -305,14 +329,15 @@ const playOrDiscardOptions = (decision: Decision): Option[] => {
 /** Every legal option with what it's worth over a neutral option. */
 const evaluate = (view: PlayerView, difficulty: Difficulty): Option[] => {
 	const places = placesIn(view);
+	const agoraCards = view.agora.filter((card) => card !== null).length;
 	const decision: Decision = {
 		view,
 		scoring: scoringFor(view.rules, difficulty),
 		places,
 		moves: movesFrom({ ...view, seat: view.toAct }),
-		drawsLeft:
-			view.deckSize + view.agora.filter((card) => card !== null).length,
+		drawsLeft: view.deckSize + agoraCards,
 		unseen: [...places.values()].filter((place) => place === "unseen").length,
+		agoraCards,
 	};
 	return view.step === "draw"
 		? drawOptions(decision, view.rules.computer[difficulty].denial)
@@ -341,6 +366,10 @@ const chooseComputerMove = (
 	if (view.step === "over" || view.toAct !== view.seat)
 		throw new Error("The Computer can only move on its own turn");
 	const { noise } = view.rules.computer[difficulty];
+	if (!(noise >= 0 && noise <= 1))
+		throw new RangeError(
+			`The ${difficulty} Computer's noise must be from 0 to 1, not ${noise}`,
+		);
 	let state = rng;
 	let best: { move: Move; value: number } | null = null;
 	for (const { move, gain } of evaluate(view, difficulty)) {
