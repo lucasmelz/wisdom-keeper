@@ -86,8 +86,10 @@ type VersusStrings = {
 		combinations: string;
 		completeSchools: string;
 		noneThisGame: string;
-		/** The second player's compensation points, when there are any. */
+		/** Heads the second player's compensation, when the rules give any. */
 		goingSecond: string;
+		/** The compensation's row. */
+		compensation: string;
 		total: string;
 		/** Why a Combination scored: a Philosopher founded their School. */
 		founded: (philosopher: string, school: string) => string;
@@ -206,7 +208,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 			combinations: "Combinations",
 			completeSchools: "Complete Schools",
 			noneThisGame: "None this game",
-			goingSecond: "For going second",
+			goingSecond: "Going second",
+			compensation: "Bonus points",
 			total: "Total",
 			founded: (philosopher, school) => `${philosopher} founded the ${school}`,
 			belongs: (philosopher, school) =>
@@ -321,7 +324,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 			combinations: "Combinações",
 			completeSchools: "Escolas Completas",
 			noneThisGame: "Nenhuma nesta partida",
-			goingSecond: "Por jogar em segundo",
+			goingSecond: "Jogando em segundo",
+			compensation: "Pontos de bônus",
 			total: "Total",
 			founded: (philosopher, school) => `${philosopher} fundou a ${school}`,
 			belongs: (philosopher, school) => `${philosopher} pertence à ${school}`,
@@ -436,7 +440,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 			combinations: "Combinaciones",
 			completeSchools: "Escuelas Completas",
 			noneThisGame: "Ninguna en esta partida",
-			goingSecond: "Por jugar en segundo lugar",
+			goingSecond: "Jugando en segundo lugar",
+			compensation: "Puntos extra",
 			total: "Total",
 			founded: (philosopher, school) => `${philosopher} fundó la ${school}`,
 			belongs: (philosopher, school) =>

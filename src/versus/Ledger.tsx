@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import { leavingGame } from "../app/LeaveGameGuard";
 import { focusRing } from "../app/styles";
-import { type Language, cardTexts } from "../cards";
+import { type CardId, type Language, cardTexts } from "../cards";
 import {
 	type Difficulty,
 	type GameResult,
@@ -17,13 +17,26 @@ import { type VersusStrings, versusStrings } from "./strings";
 
 type Row = { what: string; points: string; muted?: boolean };
 
+/** Each side's colour, as Tailwind classes. */
+const sideColours = {
+	accent: { dot: "bg-accent", line: "border-accent", text: "text-accent" },
+	opponent: {
+		dot: "bg-opponent",
+		line: "border-opponent",
+		text: "text-opponent",
+	},
+} as const;
+
+const cardName = (id: CardId, language: Language) =>
+	cardTexts[language][id]?.name ?? id;
+
 /** Why a Combination scored, such as "Thales founded the Ionian School". */
 const reasonFor = (
 	{ combination, founder }: ScoredCombination,
 	language: Language,
 	strings: VersusStrings["ledger"],
 ) => {
-	const name = (id: string) => cardTexts[language][id]?.name ?? id;
+	const name = (id: CardId) => cardName(id, language);
 	const philosopher = name(combination.philosopher);
 	if (combination.kind === "idea")
 		return strings.held(philosopher, name(combination.idea));
@@ -83,7 +96,7 @@ const SideColumn = ({
 	language,
 }: {
 	name: string;
-	colour: "accent" | "opponent";
+	colour: keyof typeof sideColours;
 	side: SideResult;
 	/** Beside the Total in a game tied on points. */
 	tieNote: string | null;
@@ -92,18 +105,7 @@ const SideColumn = ({
 	const strings = versusStrings[language];
 	const words = strings.ledger;
 	const nameId = useId();
-	const dot = colour === "accent" ? "bg-accent" : "bg-opponent";
-	const line = colour === "accent" ? "border-accent" : "border-opponent";
-	const text = colour === "accent" ? "text-accent" : "text-opponent";
-	const schoolRows: Row[] = side.completeSchools.map(({ school, points }) => ({
-		what: cardTexts[language][school]?.name ?? school,
-		points: `+${points}`,
-	}));
-	if (side.compensationPoints > 0)
-		schoolRows.push({
-			what: words.goingSecond,
-			points: `+${side.compensationPoints}`,
-		});
+	const { dot, line, text } = sideColours[colour];
 
 	return (
 		<section
@@ -130,8 +132,23 @@ const SideColumn = ({
 			<RowList
 				heading={words.completeSchools}
 				none={words.noneThisGame}
-				rows={schoolRows}
+				rows={side.completeSchools.map(({ school, points }) => ({
+					what: cardName(school, language),
+					points: `+${points}`,
+				}))}
 			/>
+			{side.compensationPoints > 0 && (
+				<RowList
+					heading={words.goingSecond}
+					none={words.noneThisGame}
+					rows={[
+						{
+							what: words.compensation,
+							points: `+${side.compensationPoints}`,
+						},
+					]}
+				/>
+			)}
 			<p
 				data-testid="total"
 				className="flex items-baseline gap-3 m-0 pt-3.5 mt-auto"

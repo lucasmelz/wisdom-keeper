@@ -2,12 +2,19 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { Combination, Language } from "../cards";
-import type {
-	CompleteSchool,
-	GameResult,
-	ScoredCombination,
-	SideResult,
+import {
+	type CompleteSchool,
+	type GameResult,
+	type GameState,
+	type Move,
+	type ScoredCombination,
+	type SideResult,
+	applyMove,
+	createGame,
+	defaultRules,
+	legalMoves,
 } from "../engine";
+import { stacked } from "../engine/scripted";
 import { axe } from "../test/axe";
 import { Ledger } from "./Ledger";
 
@@ -192,7 +199,9 @@ describe("the ledger", () => {
 
 		expect(rows("Computer · Normal", "Complete Schools")).toEqual([
 			"Heraclitean School +5",
-			"For going second +2",
+		]);
+		expect(rows("Computer · Normal", "Going second")).toEqual([
+			"Bonus points +2",
 		]);
 		expect(total("Computer · Normal")).toBe("Total 12");
 	});
@@ -223,6 +232,108 @@ describe("the ledger", () => {
 		ledger(win);
 
 		expect(screen.queryByText(/Combinations made/)).toBeNull();
+		expect(screen.queryByText("Going second")).toBeNull();
+	});
+});
+
+/**
+ * Plays a stacked game to its end: you play these Cards in this order, one
+ * a turn, and otherwise play nothing; the Computer only ever plays nothing.
+ * Both draw from the Deck while it lasts, then from the Agora.
+ */
+const playScripted = (plays: string[], hands: [string[], string[]]) => {
+	let state: GameState = createGame(
+		1,
+		defaultRules,
+		stacked({
+			hands,
+			agora: ["zeno", "philolaus", "socrates"],
+			deck: [
+				"air",
+				"apeiron",
+				"numbers",
+				"homoeomeria",
+				"know-thyself",
+				"golden-mean",
+			],
+		}),
+	);
+	const toPlay = [...plays];
+	while (state.step !== "over") {
+		const moves = legalMoves(state);
+		const pick = (kind: Move["kind"]) =>
+			moves.find((move) => move.kind === kind);
+		const next = toPlay[0];
+		const move =
+			state.step === "draw"
+				? (pick("drawDeck") ?? pick("drawAgora"))
+				: state.step === "discard"
+					? pick("discard")
+					: state.toAct === 0 && next !== undefined
+						? moves.find((m) => m.kind === "play" && m.card === next)
+						: pick("playNothing");
+		if (move === undefined) throw new Error(`No move at step ${state.step}`);
+		if (move.kind === "play") toPlay.shift();
+		state = applyMove(state, move).state;
+	}
+	return state;
+};
+
+describe("the ledger of a scripted game", () => {
+	it("lists what each side scored, as the engine scored it", () => {
+		const state = playScripted(
+			[
+				"ionian-school",
+				"thales",
+				"water-as-primordial-principle",
+				"thales-theorem",
+				"anaximander",
+			],
+			[
+				[
+					"ionian-school",
+					"thales",
+					"water-as-primordial-principle",
+					"thales-theorem",
+					"anaximander",
+				],
+				["anaximenes", "cratylus", "melissus", "strato", "anaxagoras"],
+			],
+		);
+		if (state.result === null) throw new Error("The game didn't end");
+		render(
+			<MemoryRouter>
+				<Ledger
+					language="English"
+					result={state.result}
+					you={0}
+					difficulty="hard"
+					turnsEach={state.sides[0].turns}
+					onRematch={() => {}}
+					onChangeSettings={() => {}}
+					onSeeTable={() => {}}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(
+			screen.getByRole("heading", { name: "You win!" }),
+		).toBeInTheDocument();
+		expect(screen.getByText("The ledger · 5 turns each")).toBeInTheDocument();
+		expect(rows("You", "Combinations")).toEqual([
+			"Thales of Miletus founded the Ionian School +3",
+			"Thales of Miletus held “Water as the Primordial Principle” +3",
+			"Thales of Miletus held “Thales's Theorem” +3",
+			"Anaximander of Miletus belongs to the Ionian School +2",
+		]);
+		// Anaximenes, the Ionian School's third Philosopher, stayed in the
+		// Computer's Hand.
+		expect(rows("You", "Complete Schools")).toEqual(["None this game —"]);
+		expect(total("You")).toBe("Total 11");
+		expect(rows("Computer · Hard", "Combinations")).toEqual([
+			"None this game —",
+		]);
+		expect(total("Computer · Hard")).toBe("Total 0");
 	});
 });
 

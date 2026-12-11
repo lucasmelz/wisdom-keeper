@@ -90,6 +90,26 @@ const FriendIcon = () => (
 );
 
 /**
+ * How each opponent card is drawn. The Computer's icon is yellow only while
+ * it is chosen: yellow means "selected".
+ */
+const opponentLook: Record<
+	Opponent,
+	{ fill: string; icon: (checked: boolean) => string; Icon: () => ReactNode }
+> = {
+	computer: {
+		fill: "bg-computer-card",
+		icon: (checked) => (checked ? "text-accent" : "text-ink-250"),
+		Icon: ComputerIcon,
+	},
+	friend: {
+		fill: "bg-friend-card",
+		icon: () => "text-friend-icon",
+		Icon: FriendIcon,
+	},
+};
+
+/**
  * One choice of a radio group. Every choice keeps its place in the Tab
  * order ("Tab moves between choices"); the arrow keys also step through a
  * group, choosing as they go.
@@ -105,7 +125,7 @@ const Choice = ({
 	buttonRef,
 }: {
 	/** What the choice sets, read back when Enter starts from it. */
-	field: keyof VersusSettings;
+	field: "opponent" | "difficulty";
 	value: string;
 	checked: boolean;
 	onChoose: () => void;
@@ -154,19 +174,18 @@ const arrowStep = <T,>(
 	radios[options.indexOf(next)]?.focus();
 };
 
+type SetupProps = {
+	language: Language;
+	/** The choices it opens on: the last ones made, after Change settings. */
+	initial: VersusSettings;
+	onStart: (settings: VersusSettings) => void;
+};
+
 /**
  * `#/versus` before a game: who to play, the Computer's difficulty and pace,
  * and the Start seal. Enter starts from anywhere but the Main Menu link.
  */
-const Setup = ({
-	language,
-	initial,
-	onStart,
-}: {
-	language: Language;
-	initial: VersusSettings;
-	onStart: (settings: VersusSettings) => void;
-}) => {
+const Setup = ({ language, initial, onStart }: SetupProps) => {
 	const strings = versusStrings[language];
 	const words = strings.setup;
 	const [settings, setSettings] = useState(initial);
@@ -236,8 +255,8 @@ const Setup = ({
 					>
 						{opponents.map((opponent) => {
 							const checked = settings.opponent === opponent;
-							const card =
-								opponent === "computer" ? words.computer : words.friend;
+							const card = words[opponent];
+							const { fill, icon, Icon } = opponentLook[opponent];
 							return (
 								<Choice
 									key={opponent}
@@ -248,29 +267,15 @@ const Setup = ({
 									buttonRef={(button) => {
 										if (checked) chosenOpponent.current = button;
 									}}
-									className={`w-[min(210px,40vw)] aspect-[7/10] rotate-x-16 rounded-lg flex flex-col items-center justify-center gap-4 p-6 text-ink-50 transition-[box-shadow,opacity] ${
-										opponent === "computer"
-											? "bg-computer-card"
-											: "bg-friend-card"
-									} ${checked ? "" : "opacity-85"}`}
+									className={`w-[min(210px,40vw)] aspect-[7/10] rotate-x-16 rounded-lg flex flex-col items-center justify-center gap-4 p-6 text-ink-50 transition-[box-shadow,opacity] ${fill} ${checked ? "" : "opacity-85"}`}
 									style={{
 										boxShadow: checked
 											? `${cardGlow}, ${cardShadow}`
 											: cardShadow,
 									}}
 								>
-									<span
-										className={
-											opponent === "computer"
-												? "text-accent"
-												: "text-friend-icon"
-										}
-									>
-										{opponent === "computer" ? (
-											<ComputerIcon />
-										) : (
-											<FriendIcon />
-										)}
+									<span className={icon(checked)}>
+										<Icon />
 									</span>
 									<span
 										className={`${serifFont} text-[26px] leading-tight text-center font-semibold`}
@@ -391,4 +396,4 @@ const Setup = ({
 };
 
 export { Setup, defaultVersusSettings };
-export type { Opponent, VersusSettings };
+export type { Opponent, SetupProps, VersusSettings };
