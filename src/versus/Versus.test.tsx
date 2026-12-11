@@ -533,3 +533,58 @@ describe("leaving a game", () => {
 		expect(currentStep()).toBe("Draw");
 	});
 });
+
+describe("the history of Combinations", () => {
+	it("opens from the edge tab and closes from its button", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		fireEvent.click(screen.getByRole("button", { name: "Open history (H)" }));
+
+		const history = screen.getByRole("complementary", { name: "History" });
+		expect(history).toHaveTextContent("No Combinations yet");
+		expect(document.activeElement).toBe(
+			screen.getByRole("button", { name: "Close history" }),
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Close history" }));
+		expect(screen.queryByRole("complementary")).toBeNull();
+	});
+
+	it("opens and closes with H, and closes with Esc", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("h");
+		expect(
+			screen.getByRole("complementary", { name: "History" }),
+		).toBeVisible();
+		press("H");
+		expect(screen.queryByRole("complementary")).toBeNull();
+
+		press("h");
+		press("Escape");
+		expect(screen.queryByRole("complementary")).toBeNull();
+	});
+
+	it("lists every Combination of a finished game, newest first", async () => {
+		await renderVersus(seedWhereFirst(0));
+		playToTheEnd();
+		fireEvent.click(screen.getByRole("button", { name: "See the table" }));
+		const made = (side: string) =>
+			Number(
+				within(screen.getByRole("group", { name: side }))
+					.getByText(/Combinations?$/)
+					.textContent?.match(/(\d+) Combinations?$/)?.[1],
+			);
+
+		press("h");
+
+		const rows = within(
+			screen.getByRole("complementary", { name: "History" }),
+		).getAllByRole("listitem");
+		expect(made("You") + made("Computer")).toBeGreaterThan(0);
+		expect(rows).toHaveLength(made("You") + made("Computer"));
+		const turns = rows.map((row) =>
+			Number(row.textContent?.match(/^Turn (\d+)/)?.[1]),
+		);
+		expect(turns).toEqual([...turns].sort((a, b) => b - a));
+	});
+});

@@ -2,18 +2,18 @@ import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import { leavingGame } from "../app/LeaveGameGuard";
 import { focusRing } from "../app/styles";
-import { type CardId, type Language, cardTexts } from "../cards";
+import type { Language } from "../cards";
 import {
 	type Difficulty,
 	type GameResult,
-	type ScoredCombination,
 	type Seat,
 	type SideResult,
 	otherSeat,
 } from "../engine";
 import { pill, serifFont, uiFont } from "../shared/look";
 import { primaryButton, warmGlow } from "./look";
-import { type VersusStrings, versusStrings } from "./strings";
+import { cardName, reasonFor } from "./reasons";
+import { versusStrings } from "./strings";
 
 type Row = { what: string; points: string; muted?: boolean };
 
@@ -26,25 +26,6 @@ const sideColours = {
 		text: "text-opponent",
 	},
 } as const;
-
-const cardName = (id: CardId, language: Language) =>
-	cardTexts[language][id]?.name ?? id;
-
-/** Why a Combination scored, such as "Thales founded the Ionian School". */
-const reasonFor = (
-	{ combination, founder }: ScoredCombination,
-	language: Language,
-	strings: VersusStrings["ledger"],
-) => {
-	const name = (id: CardId) => cardName(id, language);
-	const philosopher = name(combination.philosopher);
-	if (combination.kind === "idea")
-		return strings.held(philosopher, name(combination.idea));
-	const school = name(combination.school);
-	return founder
-		? strings.founded(philosopher, school)
-		: strings.belongs(philosopher, school);
-};
 
 const RowList = ({
 	heading,
@@ -125,7 +106,7 @@ const SideColumn = ({
 				heading={words.combinations}
 				none={words.noneThisGame}
 				rows={side.combinations.map((combination) => ({
-					what: reasonFor(combination, language, words),
+					what: reasonFor(combination, language),
 					points: `+${combination.points}`,
 				}))}
 			/>

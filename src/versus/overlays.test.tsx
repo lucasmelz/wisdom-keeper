@@ -269,6 +269,7 @@ describe("shortcuts sheet", () => {
 			["Enter", "Play or confirm"],
 			["P", "Play nothing"],
 			["E", "Enlarge a Card"],
+			["H", "History"],
 			["← →", "The Card before or after, when enlarged"],
 			["?", "This sheet"],
 			["Esc", "Close or go back"],

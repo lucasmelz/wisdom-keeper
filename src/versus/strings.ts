@@ -4,6 +4,11 @@ import type { Difficulty } from "../engine";
 // Text of Versus mode. One dictionary per language, so a missing translation
 // is a type error. The English follows the design canvas; PT and ES are
 // translated from it.
+//
+// DRAFT, for review by a native speaker before release: the PT and ES
+// Combination reasons (`reasons`), the banner heading (`combinationFormed`),
+// the School column labels (`columnLabel`), the history drawer (`history`)
+// and the Combination instruction line (`instructions.combination`).
 
 type VersusStrings = {
 	you: string;
@@ -46,6 +51,8 @@ type VersusStrings = {
 		playLifted: string;
 		discard: string;
 		computer: string;
+		/** Once your Combination forms and the turn passes to the Computer. */
+		combination: string;
 	};
 	playNothing: string;
 	enlargeHint: string;
@@ -91,12 +98,6 @@ type VersusStrings = {
 		/** The compensation's row. */
 		compensation: string;
 		total: string;
-		/** Why a Combination scored: a Philosopher founded their School. */
-		founded: (philosopher: string, school: string) => string;
-		/** A Philosopher played with their School. */
-		belongs: (philosopher: string, school: string) => string;
-		/** A Philosopher played with an Idea they held. */
-		held: (philosopher: string, idea: string) => string;
 		/**
 		 * Beside the Total of the side that won a tie on points, such as
 		 * "decided by Combinations made, 5 to 4".
@@ -111,6 +112,41 @@ type VersusStrings = {
 		/** On the table once the ledger is put away: brings it back. */
 		backToLedger: string;
 	};
+	/** Why a Combination scored, on the banner, in the history and the ledger. */
+	reasons: {
+		/** A Philosopher played with the School they founded. */
+		founded: (philosopher: string, school: string) => string;
+		/** A Philosopher played with their School. */
+		belongs: (philosopher: string, school: string) => string;
+		/** A Philosopher played with an Idea they held. */
+		held: (philosopher: string, idea: string) => string;
+	};
+	/** Heads the banner when a Combination forms, such as "Combination · +3". */
+	combinationFormed: (points: number) => string;
+	/**
+	 * Under a School column of an Area, such as "Ionian ◆ 1/3": the School's
+	 * name without the word "School", ◆ when the School Card is in the Area
+	 * and ◇ when it isn't, then its Philosophers there out of all of them.
+	 */
+	columnLabel: (
+		school: string,
+		hasSchool: boolean,
+		philosophers: number,
+		of: number,
+	) => string;
+	history: {
+		title: string;
+		/** Under the title. */
+		subtitle: string;
+		/** Before any Combination has formed. */
+		empty: string;
+		/** Each row's line, such as "Turn 9 · You". */
+		turn: (turn: number, side: string) => string;
+		/** The edge tab's text and its name for screen readers. */
+		tab: string;
+		open: string;
+		close: string;
+	};
 	shortcuts: {
 		title: string;
 		close: string;
@@ -121,6 +157,13 @@ type VersusStrings = {
 		keys: (agora: number, hand: number) => [key: string, what: string][];
 	};
 };
+
+/**
+ * A School column's progress, such as "◆ 1/3": ◆ when the School Card is in
+ * the Area, ◇ when it isn't. Kept on one line with a no-break space.
+ */
+const columnProgress = (hasSchool: boolean, philosophers: number, of: number) =>
+	`${hasSchool ? "◆" : "◇"}\u00a0${philosophers}/${of}`;
 
 /** The digit keys for a row of Cards, such as "1–3". */
 const digitKeys = (count: number) => (count > 1 ? `1–${count}` : "1");
@@ -164,6 +207,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				"Play a Card into your Area: tap it again or tap your Area, or press Enter. Or play nothing (P).",
 			discard: "Discard step: pick 1 Card from your Hand.",
 			computer: "The Computer is taking its turn. The table is locked.",
+			combination: "Combination! Your turn passes to the Computer.",
 		},
 		playNothing: "Play nothing",
 		enlargeHint: "Hover, hold or press E to enlarge a Card",
@@ -211,10 +255,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			goingSecond: "Going second",
 			compensation: "Bonus points",
 			total: "Total",
-			founded: (philosopher, school) => `${philosopher} founded the ${school}`,
-			belongs: (philosopher, school) =>
-				`${philosopher} belongs to the ${school}`,
-			held: (philosopher, idea) => `${philosopher} held “${idea}”`,
 			decidedBy: (mine, theirs) =>
 				`decided by Combinations made, ${mine} to ${theirs}`,
 			made: (count) =>
@@ -224,6 +264,24 @@ const versusStrings: Record<Language, VersusStrings> = {
 			mainMenu: "Main menu",
 			seeTable: "See the table",
 			backToLedger: "Back to the ledger",
+		},
+		reasons: {
+			founded: (philosopher, school) => `${philosopher} founded the ${school}`,
+			belongs: (philosopher, school) =>
+				`${philosopher} belongs to the ${school}`,
+			held: (philosopher, idea) => `${philosopher} held “${idea}”`,
+		},
+		combinationFormed: (points) => `Combination · +${points}`,
+		columnLabel: (school, hasSchool, philosophers, of) =>
+			`${school.replace(/ School$/, "")} ${columnProgress(hasSchool, philosophers, of)}`,
+		history: {
+			title: "History",
+			subtitle: "Every Combination, newest first",
+			empty: "No Combinations yet",
+			turn: (turn, side) => `Turn ${turn} · ${side}`,
+			tab: "History · H",
+			open: "Open history (H)",
+			close: "Close history",
 		},
 		shortcuts: {
 			title: "Keyboard shortcuts",
@@ -235,6 +293,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["Enter", "Play or confirm"],
 				["P", "Play nothing"],
 				["E", "Enlarge a Card"],
+				["H", "History"],
 				["← →", "The Card before or after, when enlarged"],
 				["?", "This sheet"],
 				["Esc", "Close or go back"],
@@ -279,6 +338,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				"Jogue uma Carta na sua Área: toque nela de novo ou na sua Área, ou pressione Enter. Ou não jogue nada (P).",
 			discard: "Passo de descarte: escolha 1 Carta da sua Mão.",
 			computer: "O Computador está jogando. A mesa está bloqueada.",
+			combination: "Combinação! A vez passa para o Computador.",
 		},
 		playNothing: "Não jogar nada",
 		enlargeHint: "Passe o cursor, segure ou pressione E para ampliar uma Carta",
@@ -327,9 +387,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			goingSecond: "Jogando em segundo",
 			compensation: "Pontos de bônus",
 			total: "Total",
-			founded: (philosopher, school) => `${philosopher} fundou a ${school}`,
-			belongs: (philosopher, school) => `${philosopher} pertence à ${school}`,
-			held: (philosopher, idea) => `${philosopher} defendia “${idea}”`,
 			decidedBy: (mine, theirs) =>
 				`decidido pelas Combinações feitas, ${mine} a ${theirs}`,
 			made: (count) =>
@@ -339,6 +396,23 @@ const versusStrings: Record<Language, VersusStrings> = {
 			mainMenu: "Menu principal",
 			seeTable: "Ver a mesa",
 			backToLedger: "Voltar ao placar",
+		},
+		reasons: {
+			founded: (philosopher, school) => `${philosopher} fundou a ${school}`,
+			belongs: (philosopher, school) => `${philosopher} pertence à ${school}`,
+			held: (philosopher, idea) => `${philosopher} defendia “${idea}”`,
+		},
+		combinationFormed: (points) => `Combinação · +${points}`,
+		columnLabel: (school, hasSchool, philosophers, of) =>
+			`${school.replace(/^Escola /, "")} ${columnProgress(hasSchool, philosophers, of)}`,
+		history: {
+			title: "Histórico",
+			subtitle: "Todas as Combinações, da mais recente",
+			empty: "Nenhuma Combinação ainda",
+			turn: (turn, side) => `Turno ${turn} · ${side}`,
+			tab: "Histórico · H",
+			open: "Abrir o histórico (H)",
+			close: "Fechar o histórico",
 		},
 		shortcuts: {
 			title: "Atalhos de teclado",
@@ -350,6 +424,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["Enter", "Jogar ou confirmar"],
 				["P", "Não jogar nada"],
 				["E", "Ampliar uma Carta"],
+				["H", "Histórico"],
 				["← →", "A Carta anterior ou seguinte, quando ampliada"],
 				["?", "Esta folha"],
 				["Esc", "Fechar ou voltar"],
@@ -394,6 +469,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				"Juega una Carta en tu Área: tócala otra vez o toca tu Área, o pulsa Enter. O no juegues nada (P).",
 			discard: "Paso de descarte: elige 1 Carta de tu Mano.",
 			computer: "La Computadora está jugando. La mesa está bloqueada.",
+			combination: "¡Combinación! El turno pasa a la Computadora.",
 		},
 		playNothing: "No jugar nada",
 		enlargeHint:
@@ -443,10 +519,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			goingSecond: "Jugando en segundo lugar",
 			compensation: "Puntos extra",
 			total: "Total",
-			founded: (philosopher, school) => `${philosopher} fundó la ${school}`,
-			belongs: (philosopher, school) =>
-				`${philosopher} pertenece a la ${school}`,
-			held: (philosopher, idea) => `${philosopher} sostenía “${idea}”`,
 			decidedBy: (mine, theirs) =>
 				`lo decide el número de Combinaciones, ${mine} a ${theirs}`,
 			made: (count) =>
@@ -456,6 +528,24 @@ const versusStrings: Record<Language, VersusStrings> = {
 			mainMenu: "Menú principal",
 			seeTable: "Ver la mesa",
 			backToLedger: "Volver al marcador",
+		},
+		reasons: {
+			founded: (philosopher, school) => `${philosopher} fundó la ${school}`,
+			belongs: (philosopher, school) =>
+				`${philosopher} pertenece a la ${school}`,
+			held: (philosopher, idea) => `${philosopher} sostenía “${idea}”`,
+		},
+		combinationFormed: (points) => `Combinación · +${points}`,
+		columnLabel: (school, hasSchool, philosophers, of) =>
+			`${school.replace(/^Escuela /, "")} ${columnProgress(hasSchool, philosophers, of)}`,
+		history: {
+			title: "Historial",
+			subtitle: "Todas las Combinaciones, de la más reciente",
+			empty: "Ninguna Combinación todavía",
+			turn: (turn, side) => `Turno ${turn} · ${side}`,
+			tab: "Historial · H",
+			open: "Abrir el historial (H)",
+			close: "Cerrar el historial",
 		},
 		shortcuts: {
 			title: "Atajos de teclado",
@@ -467,6 +557,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["Enter", "Jugar o confirmar"],
 				["P", "No jugar nada"],
 				["E", "Ampliar una Carta"],
+				["H", "Historial"],
 				["← →", "La Carta anterior o siguiente, cuando está ampliada"],
 				["?", "Esta hoja"],
 				["Esc", "Cerrar o volver"],

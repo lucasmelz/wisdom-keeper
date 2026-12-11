@@ -24,3 +24,11 @@ export const keyLabel =
 export const warmGlow = (centreY = "55%"): CSSProperties => ({
 	background: `radial-gradient(ellipse 70% 60% at 50% ${centreY}, var(--color-glow-centre) 0%, var(--color-glow-middle) 55%, var(--color-ground) 85%)`,
 });
+
+/** The yellow "+n" badge on a Hand Card that would score if played. */
+export const pointsBadge =
+	"inline-flex items-center justify-center min-w-8.5 h-8.5 px-2 rounded-full bg-accent text-on-accent text-[15px] font-bold shadow-md shadow-black/50";
+
+/** The gold "+n" that floats up beside a Combination as it forms. */
+export const floatingPoints =
+	"block pr-2.5 font-heading text-4xl font-semibold text-accent [text-shadow:0_0_18px_color-mix(in_srgb,var(--color-accent)_60%,transparent)]";
