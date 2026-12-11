@@ -55,16 +55,59 @@ type VersusStrings = {
 	yourArea: string;
 	computerArea: string;
 	discards: string;
-	gameOver: {
+	setup: {
+		eyebrow: string;
+		title: string;
+		/** Names the opponent cards for screen readers. */
+		opponent: string;
+		computer: { name: string; line: string };
+		friend: { name: string; line: string };
+		/** Names the difficulties for screen readers. */
+		difficulty: string;
+		hints: Record<Difficulty, string>;
+		fast: string;
+		fastHint: string;
+		firstRandom: string;
+		/** On the seal, under the ϕ. */
+		start: string;
+		/** Names the seal for screen readers. */
+		startLabel: string;
+		keys: string;
+		mainMenu: string;
+	};
+	ledger: {
+		/** Above the result, such as "The ledger · 14 turns each". */
+		eyebrow: (turns: number) => string;
 		win: string;
 		lose: string;
 		draw: string;
-		/** The final score, such as "You 23 · Computer 19". */
-		score: (you: number, computer: number) => string;
-		/** How a tie on points was settled, such as "decided by Combinations made, 5 to 4". */
-		tiebreak: (you: number, computer: number) => string;
-		playAgain: string;
+		/** The Computer's column, such as "Computer · Normal". */
+		computerSide: (difficulty: string) => string;
+		combinations: string;
+		completeSchools: string;
+		noneThisGame: string;
+		/** The second player's compensation points, when there are any. */
+		goingSecond: string;
+		total: string;
+		/** Why a Combination scored: a Philosopher founded their School. */
+		founded: (philosopher: string, school: string) => string;
+		/** A Philosopher played with their School. */
+		belongs: (philosopher: string, school: string) => string;
+		/** A Philosopher played with an Idea they held. */
+		held: (philosopher: string, idea: string) => string;
+		/**
+		 * Beside the Total of the side that won a tie on points, such as
+		 * "decided by Combinations made, 5 to 4".
+		 */
+		decidedBy: (mine: number, theirs: number) => string;
+		/** Beside the other Totals of a tied game, such as "4 Combinations made". */
+		made: (count: number) => string;
+		rematch: string;
+		changeSettings: string;
 		mainMenu: string;
+		seeTable: string;
+		/** On the table once the ledger is put away: brings it back. */
+		backToLedger: string;
 	};
 	shortcuts: {
 		title: string;
@@ -127,15 +170,57 @@ const versusStrings: Record<Language, VersusStrings> = {
 		yourArea: "Your Area",
 		computerArea: "Computer’s Area",
 		discards: "Discards",
-		gameOver: {
+		setup: {
+			eyebrow: "Versus",
+			title: "Who will you play?",
+			opponent: "Opponent",
+			computer: {
+				name: "The Computer",
+				line: "Play right away, on this device",
+			},
+			friend: {
+				name: "A friend online",
+				line: "Send a link; they join by opening it",
+			},
+			difficulty: "Difficulty",
+			hints: {
+				easy: "Loose, friendly choices. Good for your first games.",
+				normal: "Plays for points, with a little chance. A fair match.",
+				hard: "Takes the Cards you need and builds whole Schools.",
+			},
+			fast: "Fast opponent",
+			fastHint: "skip the Computer’s thinking pauses",
+			firstRandom: "Who goes first is chosen at random.",
+			start: "Start",
+			startLabel: "Start the game",
+			keys: "Enter to start · Tab moves between choices",
+			mainMenu: "Main Menu",
+		},
+		ledger: {
+			eyebrow: (turns) =>
+				`The ledger · ${turns} ${turns === 1 ? "turn" : "turns"} each`,
 			win: "You win!",
 			lose: "You lose",
 			draw: "Draw",
-			score: (you, computer) => `You ${you} · Computer ${computer}`,
-			tiebreak: (you, computer) =>
-				`Tied on points: decided by Combinations made, ${you} to ${computer}.`,
-			playAgain: "Play again",
-			mainMenu: "Main Menu",
+			computerSide: (difficulty) => `Computer · ${difficulty}`,
+			combinations: "Combinations",
+			completeSchools: "Complete Schools",
+			noneThisGame: "None this game",
+			goingSecond: "For going second",
+			total: "Total",
+			founded: (philosopher, school) => `${philosopher} founded the ${school}`,
+			belongs: (philosopher, school) =>
+				`${philosopher} belongs to the ${school}`,
+			held: (philosopher, idea) => `${philosopher} held “${idea}”`,
+			decidedBy: (mine, theirs) =>
+				`decided by Combinations made, ${mine} to ${theirs}`,
+			made: (count) =>
+				`${count} ${count === 1 ? "Combination" : "Combinations"} made`,
+			rematch: "Rematch",
+			changeSettings: "Change settings",
+			mainMenu: "Main menu",
+			seeTable: "See the table",
+			backToLedger: "Back to the ledger",
 		},
 		shortcuts: {
 			title: "Keyboard shortcuts",
@@ -200,15 +285,56 @@ const versusStrings: Record<Language, VersusStrings> = {
 		yourArea: "Sua Área",
 		computerArea: "Área do Computador",
 		discards: "Descartes",
-		gameOver: {
+		setup: {
+			eyebrow: "Versus",
+			title: "Quem você vai enfrentar?",
+			opponent: "Adversário",
+			computer: {
+				name: "O Computador",
+				line: "Jogue agora, neste dispositivo",
+			},
+			friend: {
+				name: "Um amigo online",
+				line: "Envie um link; ele entra ao abri-lo",
+			},
+			difficulty: "Dificuldade",
+			hints: {
+				easy: "Escolhas soltas e amigáveis. Boas para as primeiras partidas.",
+				normal: "Joga pelos pontos, com um pouco de sorte. Uma partida justa.",
+				hard: "Pega as Cartas de que você precisa e monta Escolas inteiras.",
+			},
+			fast: "Adversário rápido",
+			fastHint: "pular as pausas do Computador para pensar",
+			firstRandom: "Quem começa é sorteado.",
+			start: "Começar",
+			startLabel: "Começar o jogo",
+			keys: "Enter para começar · Tab passa entre as escolhas",
+			mainMenu: "Menu Principal",
+		},
+		ledger: {
+			eyebrow: (turns) =>
+				`O placar · ${turns} ${turns === 1 ? "turno" : "turnos"} cada`,
 			win: "Você venceu!",
 			lose: "Você perdeu",
 			draw: "Empate",
-			score: (you, computer) => `Você ${you} · Computador ${computer}`,
-			tiebreak: (you, computer) =>
-				`Empate nos pontos: decidido pelas Combinações feitas, ${you} a ${computer}.`,
-			playAgain: "Jogar de novo",
-			mainMenu: "Menu Principal",
+			computerSide: (difficulty) => `Computador · ${difficulty}`,
+			combinations: "Combinações",
+			completeSchools: "Escolas Completas",
+			noneThisGame: "Nenhuma nesta partida",
+			goingSecond: "Por jogar em segundo",
+			total: "Total",
+			founded: (philosopher, school) => `${philosopher} fundou a ${school}`,
+			belongs: (philosopher, school) => `${philosopher} pertence à ${school}`,
+			held: (philosopher, idea) => `${philosopher} defendia “${idea}”`,
+			decidedBy: (mine, theirs) =>
+				`decidido pelas Combinações feitas, ${mine} a ${theirs}`,
+			made: (count) =>
+				count === 1 ? "1 Combinação feita" : `${count} Combinações feitas`,
+			rematch: "Revanche",
+			changeSettings: "Mudar opções",
+			mainMenu: "Menu principal",
+			seeTable: "Ver a mesa",
+			backToLedger: "Voltar ao placar",
 		},
 		shortcuts: {
 			title: "Atalhos de teclado",
@@ -274,15 +400,57 @@ const versusStrings: Record<Language, VersusStrings> = {
 		yourArea: "Tu Área",
 		computerArea: "Área de la Computadora",
 		discards: "Descartes",
-		gameOver: {
+		setup: {
+			eyebrow: "Versus",
+			title: "¿Contra quién vas a jugar?",
+			opponent: "Rival",
+			computer: {
+				name: "La Computadora",
+				line: "Juega ya, en este dispositivo",
+			},
+			friend: {
+				name: "Un amigo en línea",
+				line: "Envía un enlace; entra al abrirlo",
+			},
+			difficulty: "Dificultad",
+			hints: {
+				easy: "Elecciones sueltas y amistosas. Buenas para tus primeras partidas.",
+				normal: "Juega por los puntos, con algo de azar. Una partida justa.",
+				hard: "Toma las Cartas que necesitas y construye Escuelas enteras.",
+			},
+			fast: "Rival rápido",
+			fastHint: "saltar las pausas de la Computadora para pensar",
+			firstRandom: "Quién empieza se sortea.",
+			start: "Empezar",
+			startLabel: "Empezar la partida",
+			keys: "Enter para empezar · Tab pasa entre las opciones",
+			mainMenu: "Menú Principal",
+		},
+		ledger: {
+			eyebrow: (turns) =>
+				`El marcador · ${turns} ${turns === 1 ? "turno" : "turnos"} cada uno`,
 			win: "¡Ganaste!",
 			lose: "Perdiste",
 			draw: "Empate",
-			score: (you, computer) => `Tú ${you} · Computadora ${computer}`,
-			tiebreak: (you, computer) =>
-				`Empate en puntos: lo decide el número de Combinaciones, ${you} a ${computer}.`,
-			playAgain: "Jugar de nuevo",
-			mainMenu: "Menú Principal",
+			computerSide: (difficulty) => `Computadora · ${difficulty}`,
+			combinations: "Combinaciones",
+			completeSchools: "Escuelas Completas",
+			noneThisGame: "Ninguna en esta partida",
+			goingSecond: "Por jugar en segundo lugar",
+			total: "Total",
+			founded: (philosopher, school) => `${philosopher} fundó la ${school}`,
+			belongs: (philosopher, school) =>
+				`${philosopher} pertenece a la ${school}`,
+			held: (philosopher, idea) => `${philosopher} sostenía “${idea}”`,
+			decidedBy: (mine, theirs) =>
+				`lo decide el número de Combinaciones, ${mine} a ${theirs}`,
+			made: (count) =>
+				count === 1 ? "1 Combinación hecha" : `${count} Combinaciones hechas`,
+			rematch: "Revancha",
+			changeSettings: "Cambiar opciones",
+			mainMenu: "Menú principal",
+			seeTable: "Ver la mesa",
+			backToLedger: "Volver al marcador",
 		},
 		shortcuts: {
 			title: "Atajos de teclado",

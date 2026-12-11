@@ -76,8 +76,8 @@ describe("start menu", () => {
 		expect(
 			await screen.findByRole(
 				"heading",
-				{ name: "Versus the Computer" },
-				// The first visit loads the table's lazy chunk, three.js included.
+				{ name: "Who will you play?" },
+				// The first visit loads the lazy chunk, three.js included.
 				{ timeout: 10_000 },
 			),
 		).toBeInTheDocument();
@@ -124,18 +124,20 @@ describe("routes", () => {
 		).toBeInTheDocument();
 	});
 
-	it("resolves /versus to a game against the Computer", async () => {
+	it("resolves /versus to the Versus setup page", async () => {
 		renderApp("/versus");
 
 		expect(
 			await screen.findByRole(
 				"heading",
-				{ name: "Versus the Computer" },
-				// The first visit loads the table's lazy chunk, three.js included.
+				{ name: "Who will you play?" },
+				// The first visit loads the lazy chunk, three.js included.
 				{ timeout: 10_000 },
 			),
 		).toBeInTheDocument();
-		expect(screen.getByRole("group", { name: "Computer" })).toBeInTheDocument();
+		expect(
+			screen.getByRole("radio", { name: /The Computer/ }),
+		).toBeInTheDocument();
 	});
 
 	it("resolves /room/:id", async () => {

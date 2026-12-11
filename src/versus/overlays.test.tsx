@@ -1,12 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { useSettings } from "../app/settings";
-import type { Language } from "../cards";
-import type { GameResult, ScoredCombination, SideResult } from "../engine";
 import { axe } from "../test/axe";
 import { DiscardCard } from "./DiscardCard";
-import { GameOverCard } from "./GameOverCard";
 import { LeavePrompt } from "./LeavePrompt";
 import { ScoreBar, type ScoreBarProps } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
@@ -350,91 +346,6 @@ describe("shortcuts sheet", () => {
 		expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument();
 		expect(rows()[0]).toEqual(firstRow);
 		expect(screen.getByRole("button", { name: close })).toBeInTheDocument();
-	});
-});
-
-/** One side's result: its total and how many Combinations it made. */
-const side = (total: number, combinations: number): SideResult => ({
-	combinations: Array.from(
-		{ length: combinations },
-		(_, turn) => ({ points: 1, founder: false, turn }) as ScoredCombination,
-	),
-	combinationPoints: total,
-	completeSchools: [],
-	compensationPoints: 0,
-	total,
-});
-
-const gameOver = (result: GameResult, language: Language = "English") =>
-	render(
-		<MemoryRouter>
-			<GameOverCard
-				language={language}
-				result={result}
-				you={0}
-				onPlayAgain={noop}
-			/>
-		</MemoryRouter>,
-	);
-
-describe("game over card", () => {
-	it("says who won and the final score, focused on Play again", async () => {
-		const { container } = gameOver({
-			sides: [side(23, 5), side(19, 4)],
-			winner: 0,
-			decidedBy: "score",
-		});
-
-		const card = screen.getByRole("dialog", { name: "You win!" });
-		expect(card).toHaveTextContent("You 23 · Computer 19");
-		expect(card).not.toHaveTextContent("Tied on points");
-		expect(
-			within(card).getByRole("button", { name: "Play again" }),
-		).toHaveFocus();
-		expect(
-			within(card).getByRole("link", { name: "Main Menu" }),
-		).toBeInTheDocument();
-		expect(await axe(container)).toHaveNoViolations();
-	});
-
-	it("says how a tie on points was settled", () => {
-		gameOver({
-			sides: [side(20, 4), side(20, 5)],
-			winner: 1,
-			decidedBy: "combinations",
-		});
-
-		const card = screen.getByRole("dialog", { name: "You lose" });
-		expect(card).toHaveTextContent(
-			"Tied on points: decided by Combinations made, 4 to 5.",
-		);
-	});
-
-	it.each([
-		[
-			"Portuguese",
-			"Empate",
-			"Você 20 · Computador 20",
-			"Jogar de novo",
-			"Menu Principal",
-		],
-		[
-			"Spanish",
-			"Empate",
-			"Tú 20 · Computadora 20",
-			"Jugar de nuevo",
-			"Menú Principal",
-		],
-	] as const)("speaks %s", (language, title, score, again, menu) => {
-		gameOver(
-			{ sides: [side(20, 4), side(20, 4)], winner: null, decidedBy: "draw" },
-			language,
-		);
-
-		const card = screen.getByRole("dialog", { name: title });
-		expect(card).toHaveTextContent(score);
-		expect(within(card).getByRole("button", { name: again })).toHaveFocus();
-		expect(within(card).getByRole("link", { name: menu })).toBeInTheDocument();
 	});
 });
 

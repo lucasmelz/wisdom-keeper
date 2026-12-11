@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes } from "../app/routes";
@@ -20,22 +27,43 @@ const seedWhereFirst = (seat: Seat) => {
 	}
 };
 
-/** Opens `#/versus` with the game dealt from this seed. */
-const renderVersus = async (seed: number, entries: string[] = ["/"]) => {
+/** Opens `#/versus` on its setup page, every game dealt from this seed. */
+const renderSetup = async (seed: number) => {
 	vi.spyOn(crypto, "getRandomValues").mockImplementation((array) => {
 		if (array instanceof Uint32Array) array[0] = seed;
 		return array;
 	});
 	const router = createMemoryRouter(
 		appRoutes({ showUnfinishedModes: true, historic }),
-		{ initialEntries: [...entries, "/versus"], initialIndex: entries.length },
+		{ initialEntries: ["/", "/versus"], initialIndex: 1 },
 	);
 	const view = render(<RouterProvider router={router} />);
-	// The first visit loads the table's lazy chunk, three.js included.
-	await screen.findByRole("group", { name: "You" }, { timeout: 10_000 });
+	// The first visit loads the lazy chunk, three.js included.
+	await screen.findByRole(
+		"heading",
+		{ name: "Who will you play?" },
+		{ timeout: 10_000 },
+	);
+	return { router, ...view };
+};
+
+/** Presses the Start seal and waits for the table. */
+const start = async () => {
+	fireEvent.click(screen.getByRole("button", { name: "Start the game" }));
+	await screen.findByRole("group", { name: "You" });
 	// Lets React run the table's effects (its key listener) under fake timers.
 	await act(() => vi.advanceTimersByTimeAsync(1));
-	return { router, ...view };
+};
+
+/**
+ * Opens `#/versus` and starts a game dealt from this seed, after making
+ * any other choices on the setup page.
+ */
+const renderVersus = async (seed: number, choose: () => void = () => {}) => {
+	const view = await renderSetup(seed);
+	choose();
+	await start();
+	return view;
 };
 
 const press = (key: string) =>
@@ -60,7 +88,7 @@ const currentStep = () =>
 const instruction = () => screen.getByTestId("instruction").textContent;
 
 const result = () =>
-	screen.queryByRole("dialog", { name: /^(You win!|You lose|Draw)$/ });
+	screen.queryByRole("heading", { name: /^(You win!|You lose|Draw)$/ });
 
 /** Plays every turn by keyboard until the game is over. */
 const playToTheEnd = () => {
@@ -269,37 +297,195 @@ describe("a game against the Computer", () => {
 	});
 });
 
-describe("the end of the game", () => {
-	it("shows the result and the final score, then starts again", async () => {
+describe("the setup page", () => {
+	it("opens first, with the Computer on Normal chosen", async () => {
+		const { container } = await renderSetup(seedWhereFirst(0));
+
+		expect(screen.getByRole("radio", { name: /The Computer/ })).toHaveFocus();
+		expect(screen.getByRole("radio", { name: /Normal/ })).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("starts a game with Enter, on the difficulty chosen", async () => {
+		await renderSetup(seedWhereFirst(0));
+		fireEvent.click(screen.getByRole("radio", { name: /Hard/ }));
+
+		press("Enter");
+		await screen.findByRole("group", { name: "You" });
+
+		expect(screen.getByRole("group", { name: "Computer" })).toHaveTextContent(
+			"Hard",
+		);
+		expect(currentStep()).toBe("Draw");
+	});
+
+	it("opens a Room for a friend online", async () => {
+		const { router } = await renderSetup(seedWhereFirst(0));
+
+		fireEvent.click(screen.getByRole("radio", { name: /A friend online/ }));
+		fireEvent.click(screen.getByRole("button", { name: "Start the game" }));
+
+		await waitFor(() =>
+			expect(router.state.location.pathname).toMatch(/^\/room\/.+/),
+		);
+	});
+
+	it("leaves for the main menu", async () => {
+		const { router } = await renderSetup(seedWhereFirst(0));
+
+		fireEvent.click(screen.getByRole("link", { name: "Main Menu" }));
+
+		await screen.findByText("Click to Start");
+		expect(router.state.location.pathname).toBe("/");
+	});
+});
+
+/**
+ * Far less than the Computer's shortest pause to think, but enough for a
+ * chain of timers: fake timers set during a tick never fire at 0 ms.
+ */
+const briefly = 50;
+
+describe("a Fast opponent", () => {
+	const fast = () =>
+		fireEvent.click(screen.getByRole("switch", { name: /Fast opponent/ }));
+
+	it("takes its whole turn without pausing", async () => {
+		await renderVersus(seedWhereFirst(0), fast);
+
+		press("d");
+		press("p");
+		act(() => {
+			vi.advanceTimersByTime(briefly);
+		});
+
+		expect(computerThinking()).toBe(false);
+		expect(currentStep()).toBe("Draw");
+	});
+
+	it("is off by default: the Computer pauses to think", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("d");
+		press("p");
+		act(() => {
+			vi.advanceTimersByTime(briefly);
+		});
+
+		expect(computerThinking()).toBe(true);
+	});
+});
+
+describe("the ledger at the end of the game", () => {
+	it("shows the result, both columns and the totals, focused on Rematch", async () => {
 		const { container } = await renderVersus(seedWhereFirst(0));
 		playToTheEnd();
 
-		const end = result();
-		expect(end).toHaveTextContent(/You \d+ · Computer \d+/);
+		expect(result()).toBeInTheDocument();
+		const you = screen.getByRole("region", { name: "You" });
+		const computer = screen.getByRole("region", { name: "Computer · Normal" });
+		const score = screen.getByTestId("score").textContent ?? "";
+		const [mine, theirs] = score.match(/\d+/g) ?? [];
+		expect(within(you).getByTestId("total")).toHaveTextContent(
+			new RegExp(`${mine}$`),
+		);
+		expect(within(computer).getByTestId("total")).toHaveTextContent(
+			new RegExp(`${theirs}$`),
+		);
 		expect(
-			within(end as HTMLElement).getByRole("button", { name: "Play again" }),
-		).toHaveFocus();
-		expect(instruction()).toBe("");
+			screen.getByText(/^The ledger · \d+ turns each$/),
+		).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Rematch" })).toHaveFocus();
 		expect(await axe(container)).toHaveNoViolations();
+	});
 
-		fireEvent.click(screen.getByRole("button", { name: "Play again" }));
+	it("ignores game keys while it is shown", async () => {
+		await renderVersus(seedWhereFirst(0));
+		playToTheEnd();
+
+		press("?");
+		press("e");
+
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(screen.queryByRole("figure")).toBeNull();
+	});
+
+	it("starts a rematch with the same settings", async () => {
+		await renderVersus(seedWhereFirst(0), () => {
+			fireEvent.click(screen.getByRole("radio", { name: /Hard/ }));
+			fireEvent.click(screen.getByRole("switch", { name: /Fast opponent/ }));
+		});
+		playToTheEnd();
+
+		fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+		await act(() => vi.advanceTimersByTimeAsync(1));
 
 		expect(result()).toBeNull();
 		expect(currentStep()).toBe("Draw");
-		expect(screen.getByRole("group", { name: "You" })).toHaveTextContent(
-			"0 Combinations",
+		const computer = screen.getByRole("group", { name: "Computer" });
+		expect(computer).toHaveTextContent("Hard");
+		expect(computer).toHaveTextContent("0 Combinations");
+		// Still fast.
+		press("d");
+		press("p");
+		act(() => {
+			vi.advanceTimersByTime(briefly);
+		});
+		expect(computerThinking()).toBe(false);
+	});
+
+	it("goes back to the setup page, keeping the choices, with Change settings", async () => {
+		await renderVersus(seedWhereFirst(0), () => {
+			fireEvent.click(screen.getByRole("radio", { name: /Easy/ }));
+		});
+		playToTheEnd();
+
+		fireEvent.click(screen.getByRole("button", { name: "Change settings" }));
+
+		expect(
+			screen.getByRole("heading", { name: "Who will you play?" }),
+		).toBeInTheDocument();
+		expect(screen.getByRole("radio", { name: /Easy/ })).toHaveAttribute(
+			"aria-checked",
+			"true",
 		);
+		await start();
+		expect(currentStep()).toBe("Draw");
 	});
 
 	it("leaves for the main menu without asking", async () => {
 		const { router } = await renderVersus(seedWhereFirst(0));
 		playToTheEnd();
 
-		fireEvent.click(screen.getByRole("link", { name: "Main Menu" }));
+		fireEvent.click(screen.getByRole("link", { name: "Main menu" }));
 
 		await screen.findByText("Click to Start");
 		expect(router.state.location.pathname).toBe("/");
 		expect(screen.queryByRole("alertdialog")).toBeNull();
+	});
+
+	it("puts the ledger away to show the table, and brings it back", async () => {
+		await renderVersus(seedWhereFirst(0));
+		playToTheEnd();
+
+		fireEvent.click(screen.getByRole("button", { name: "See the table" }));
+
+		expect(result()).toBeNull();
+		expect(screen.getByRole("group", { name: "You" })).toBeInTheDocument();
+		const back = screen.getByRole("button", { name: "Back to the ledger" });
+		expect(back).toHaveFocus();
+		// The table's own keys work again, to look at the Cards.
+		press("e");
+		expect(screen.getByRole("figure")).toBeInTheDocument();
+		press("Escape");
+
+		fireEvent.click(back);
+
+		expect(result()).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Rematch" })).toHaveFocus();
 	});
 });
 

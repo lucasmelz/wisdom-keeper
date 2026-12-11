@@ -1,0 +1,303 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it, vi } from "vitest";
+import type { Combination, Language } from "../cards";
+import type {
+	CompleteSchool,
+	GameResult,
+	ScoredCombination,
+	SideResult,
+} from "../engine";
+import { axe } from "../test/axe";
+import { Ledger } from "./Ledger";
+
+// The end-of-game ledger, rendered from a game's result.
+
+const scored = (
+	combination: Combination,
+	points: number,
+	founder = false,
+): ScoredCombination => ({ combination, points, founder, turn: 1 });
+
+const side = (
+	combinations: ScoredCombination[],
+	completeSchools: CompleteSchool[] = [],
+	compensationPoints = 0,
+): SideResult => {
+	const combinationPoints = combinations.reduce((sum, c) => sum + c.points, 0);
+	const bonus = completeSchools.reduce((sum, s) => sum + s.points, 0);
+	return {
+		combinations,
+		combinationPoints,
+		completeSchools,
+		compensationPoints,
+		total: combinationPoints + bonus + compensationPoints,
+	};
+};
+
+/** Much as drawn on the ledger artboard: you 11, the Computer 10. */
+const yours = side([
+	scored(
+		{ kind: "school", philosopher: "thales", school: "ionian-school" },
+		3,
+		true,
+	),
+	scored(
+		{
+			kind: "idea",
+			philosopher: "thales",
+			idea: "water-as-primordial-principle",
+		},
+		3,
+	),
+	scored({ kind: "idea", philosopher: "thales", idea: "thales-theorem" }, 3),
+	scored(
+		{ kind: "school", philosopher: "anaximenes", school: "ionian-school" },
+		2,
+	),
+]);
+const theirs = side(
+	[
+		scored(
+			{
+				kind: "school",
+				philosopher: "heraclitus",
+				school: "heraclitean-school",
+			},
+			3,
+			true,
+		),
+		scored(
+			{ kind: "school", philosopher: "cratylus", school: "heraclitean-school" },
+			2,
+		),
+	],
+	[{ school: "heraclitean-school", points: 5 }],
+);
+
+const win: GameResult = {
+	sides: [yours, theirs],
+	winner: 0,
+	decidedBy: "score",
+};
+
+const ledger = (
+	result: GameResult,
+	props: {
+		language?: Language;
+		onRematch?: () => void;
+		onChangeSettings?: () => void;
+		onSeeTable?: () => void;
+	} = {},
+) =>
+	render(
+		<MemoryRouter>
+			<Ledger
+				language={props.language ?? "English"}
+				result={result}
+				you={0}
+				difficulty="normal"
+				turnsEach={14}
+				onRematch={props.onRematch ?? (() => {})}
+				onChangeSettings={props.onChangeSettings ?? (() => {})}
+				onSeeTable={props.onSeeTable ?? (() => {})}
+			/>
+		</MemoryRouter>,
+	);
+
+/** The rows listed under a heading in one side's column. */
+const rows = (column: string, heading: string) => {
+	const region = screen.getByRole("region", { name: column });
+	const list = within(region).getByRole("list", { name: heading });
+	return within(list)
+		.getAllByRole("listitem")
+		.map((row) => row.textContent);
+};
+
+/** The ledger's buttons and links, in the order Tab reaches them. */
+const buttonsInOrder = () =>
+	Array.from(
+		document.querySelectorAll("button, a"),
+		(control) => control.textContent,
+	);
+
+const total = (column: string) =>
+	within(screen.getByRole("region", { name: column })).getByTestId("total")
+		.textContent;
+
+describe("the ledger", () => {
+	it("says who won, after how many turns, and the score", async () => {
+		const { container } = ledger(win);
+
+		expect(
+			screen.getByRole("heading", { name: "You win!" }),
+		).toBeInTheDocument();
+		expect(screen.getByText("The ledger · 14 turns each")).toBeInTheDocument();
+		expect(screen.getByTestId("score")).toHaveTextContent(
+			"You 11 – Computer 10",
+		);
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("lists each side's Combinations with their reasons and points", () => {
+		ledger(win);
+
+		expect(
+			within(screen.getByRole("region", { name: "You" })).getByText(
+				"4 Combinations",
+			),
+		).toBeInTheDocument();
+		expect(rows("You", "Combinations")).toEqual([
+			"Thales of Miletus founded the Ionian School +3",
+			"Thales of Miletus held “Water as the Primordial Principle” +3",
+			"Thales of Miletus held “Thales's Theorem” +3",
+			"Anaximenes of Miletus belongs to the Ionian School +2",
+		]);
+		expect(rows("Computer · Normal", "Combinations")).toEqual([
+			"Heraclitus founded the Heraclitean School +3",
+			"Cratylus belongs to the Heraclitean School +2",
+		]);
+	});
+
+	it("lists each side's Complete Schools, or none, and its total", () => {
+		ledger(win);
+
+		expect(rows("You", "Complete Schools")).toEqual(["None this game —"]);
+		expect(total("You")).toBe("Total 11");
+		expect(rows("Computer · Normal", "Complete Schools")).toEqual([
+			"Heraclitean School +5",
+		]);
+		expect(total("Computer · Normal")).toBe("Total 10");
+	});
+
+	it("shows a side with no Combinations as none", () => {
+		ledger({
+			sides: [side([]), theirs],
+			winner: 1,
+			decidedBy: "score",
+		});
+
+		expect(
+			screen.getByRole("heading", { name: "You lose" }),
+		).toBeInTheDocument();
+		expect(rows("You", "Combinations")).toEqual(["None this game —"]);
+	});
+
+	it("adds the points for going second, when the rules give them", () => {
+		ledger({
+			sides: [yours, side(theirs.combinations, theirs.completeSchools, 2)],
+			winner: 0,
+			decidedBy: "score",
+		});
+
+		expect(rows("Computer · Normal", "Complete Schools")).toEqual([
+			"Heraclitean School +5",
+			"For going second +2",
+		]);
+		expect(total("Computer · Normal")).toBe("Total 12");
+	});
+
+	it("explains a tie on points beside each Total", () => {
+		const eleven = side(
+			[...theirs.combinations, ...theirs.combinations.slice(0, 1)],
+			[{ school: "heraclitean-school", points: 3 }],
+		);
+		ledger({ sides: [yours, eleven], winner: 0, decidedBy: "combinations" });
+
+		expect(
+			screen.getByRole("heading", { name: "You win!" }),
+		).toBeInTheDocument();
+		expect(total("You")).toBe("Total decided by Combinations made, 4 to 3 11");
+		expect(total("Computer · Normal")).toBe("Total 3 Combinations made 11");
+	});
+
+	it("shows a draw with each side's Combinations made", () => {
+		ledger({ sides: [yours, yours], winner: null, decidedBy: "draw" });
+
+		expect(screen.getByRole("heading", { name: "Draw" })).toBeInTheDocument();
+		expect(total("You")).toBe("Total 4 Combinations made 11");
+		expect(total("Computer · Normal")).toBe("Total 4 Combinations made 11");
+	});
+
+	it("says nothing of Combinations made beside a Total when the score decided it", () => {
+		ledger(win);
+
+		expect(screen.queryByText(/Combinations made/)).toBeNull();
+	});
+});
+
+describe("the ledger's buttons", () => {
+	it("focuses Rematch, and each button does what it says", () => {
+		const onRematch = vi.fn();
+		const onChangeSettings = vi.fn();
+		const onSeeTable = vi.fn();
+		ledger(win, { onRematch, onChangeSettings, onSeeTable });
+
+		const rematch = screen.getByRole("button", { name: "Rematch" });
+		expect(rematch).toHaveFocus();
+		fireEvent.click(rematch);
+		expect(onRematch).toHaveBeenCalledOnce();
+
+		fireEvent.click(screen.getByRole("button", { name: "Change settings" }));
+		expect(onChangeSettings).toHaveBeenCalledOnce();
+
+		fireEvent.click(screen.getByRole("button", { name: "See the table" }));
+		expect(onSeeTable).toHaveBeenCalledOnce();
+
+		expect(screen.getByRole("link", { name: "Main menu" })).toHaveAttribute(
+			"href",
+			"/",
+		);
+	});
+
+	it("keeps the buttons in the order drawn, for Tab", () => {
+		ledger(win);
+
+		expect(buttonsInOrder()).toEqual([
+			"Rematch",
+			"Change settings",
+			"Main menu",
+			"See the table",
+		]);
+	});
+});
+
+describe("the ledger in other languages", () => {
+	it.each([
+		[
+			"Portuguese",
+			"Você venceu!",
+			"O placar · 14 turnos cada",
+			"Computador · Normal",
+			"Tales de Mileto fundou a Escola Jônica +3",
+			"Escola Heraclítica +5",
+			["Revanche", "Mudar opções", "Menu principal", "Ver a mesa"],
+		],
+		[
+			"Spanish",
+			"¡Ganaste!",
+			"El marcador · 14 turnos cada uno",
+			"Computadora · Normal",
+			"Tales de Mileto fundó la Escuela Jónica +3",
+			"Escuela Heraclitiana +5",
+			["Revancha", "Cambiar opciones", "Menú principal", "Ver la mesa"],
+		],
+	] as const)(
+		"speaks %s",
+		async (language, title, eyebrow, computer, founded, school, buttons) => {
+			const { container } = ledger(win, { language });
+
+			expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+			expect(screen.getByText(eyebrow)).toBeInTheDocument();
+			const combinations =
+				language === "Portuguese" ? "Combinações" : "Combinaciones";
+			const complete =
+				language === "Portuguese" ? "Escolas Completas" : "Escuelas Completas";
+			const mine = language === "Portuguese" ? "Você" : "Tú";
+			expect(rows(mine, combinations)[0]).toBe(founded);
+			expect(rows(computer, complete)).toEqual([school]);
+			expect(buttonsInOrder()).toEqual(buttons);
+			expect(await axe(container)).toHaveNoViolations();
+		},
+	);
+});

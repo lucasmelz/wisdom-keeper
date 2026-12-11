@@ -38,6 +38,9 @@ type Timing = {
 
 const humanTiming: Timing = { think: [600, 1000], take: 450, move: 750 };
 
+/** A Fast opponent: no pauses at all, so the Computer plays at once. */
+const fastTiming: Timing = { think: [0, 0], take: 0, move: 0 };
+
 /** The Computer's turn, as the table shows it. */
 type ComputerTurn = {
 	/** True from the start of its turn to the end. */
@@ -362,7 +365,7 @@ const createComputerGame = ({
 	});
 };
 
-export { createComputerGame, humanTiming, yourMove };
+export { createComputerGame, fastTiming, humanTiming, yourMove };
 export type {
 	ComputerGame,
 	ComputerGameOptions,

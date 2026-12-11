@@ -17,18 +17,34 @@
 	--color-on-accent: #141414;
 	/* A dim yellow, for lines that lead from a yellow mark. */
 	--color-accent-dim: #4a4220;
+	/* The dark yellow fill of a selected choice, such as a difficulty. */
+	--color-accent-wash: #221f12;
+	/* The Start seal's gold, lit from the top left, and the ϕ on it. */
+	--color-seal-light: #f7df7c;
+	--color-seal: #e2b93a;
+	--color-seal-dark: #a9821c;
+	--color-on-seal: #2a1f05;
 	/* Light blue is the opponent, always beside their name. */
 	--color-opponent: #8fb4ff;
+
+	/* The setup's opponent cards: the Computer's green, the friend's blue
+	   and the light blue of the friend's icon. */
+	--color-computer-card: #1f4a16;
+	--color-friend-card: #14214f;
+	--color-friend-icon: #c9dbff;
 
 	/* Warm off-white text, brightest first. */
 	--color-ink-50: #f4f1ea;
 	--color-ink-100: #ece8e1;
 	--color-ink-200: #ddd8cf;
+	--color-ink-250: #d8d3ca;
 	--color-ink-300: #cfc9bf;
 	--color-ink-400: #b9b3a8;
 	--color-ink-500: #a8a296;
 	--color-ink-600: #9a948a;
 	--color-ink-700: #8d877d;
+	/* Too dim for text: a separator beside brighter text. */
+	--color-ink-800: #6b665e;
 
 	/* Near-black surfaces, lines and borders, darkest first. */
 	--color-coal-950: #0e0e0e;
@@ -39,6 +55,13 @@
 	--color-coal-650: #2c2c2c;
 	--color-coal-600: #333333;
 	--color-coal-550: #3a3a3a;
+	--color-coal-500: #444444;
+
+	/* The ledger's side columns: a warm near-black panel, its border and
+	   the rules between its rows. */
+	--color-ledger: #151412;
+	--color-ledger-border: #2a2824;
+	--color-ledger-rule: #24221e;
 
 	/* Interface text, and headings and scores. The "Wisdom Keeper" name
 	   uses the app's title font (titleFontFamily in src/app/styles.ts). */
