@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { focusRing } from "../app/styles";
 
 // Versus pieces built from the shared theme tokens (src/shared/theme.css).
@@ -15,3 +16,11 @@ export const primaryButton = `inline-flex items-center justify-center h-12 px-5 
 /** A keyboard key label, such as "P" or "Enter". */
 export const keyLabel =
 	"inline-flex items-center justify-center min-w-6 text-xs font-bold border border-coal-550 rounded-md px-1.5 py-0.5 text-ink-500";
+
+/**
+ * The warm glow behind the table, setup and ledger, from its centre (this
+ * far down the page) out to the ground.
+ */
+export const warmGlow = (centreY = "55%"): CSSProperties => ({
+	background: `radial-gradient(ellipse 70% 60% at 50% ${centreY}, var(--color-glow-centre) 0%, var(--color-glow-middle) 55%, var(--color-ground) 85%)`,
+});
