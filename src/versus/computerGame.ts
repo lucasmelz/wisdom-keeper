@@ -19,6 +19,7 @@ import {
 	otherSeat,
 	playerView,
 } from "../engine";
+import type { DropZone } from "./layout";
 
 // One game against the Computer: the engine state plus what only the table
 // needs (the lifted Card, the enlarged Card, the shortcuts sheet, the
@@ -44,6 +45,12 @@ type ComputerTurn = {
 	/** The Agora slot of the Card it is taking, while that Card glows. */
 	takes: number | null;
 };
+
+/** What is being dragged: the Deck, an Agora Card or one of your Hand. */
+type DragSource =
+	| { kind: "deck" }
+	| { kind: "agora"; slot: number }
+	| { kind: "hand"; card: CardId };
 
 type ComputerGameState = {
 	difficulty: Difficulty;
@@ -80,6 +87,13 @@ type ComputerGameActions = {
 	/** Enlarges a face-up Card, or puts it back with null. */
 	enlarge: (card: CardId | null) => void;
 	setHelp: (open: boolean) => void;
+	/**
+	 * Where a drag can land now: your Hand to draw, your Area to play, the
+	 * discard pile to discard. Null when it can't be dragged.
+	 */
+	dropTarget: (source: DragSource) => DropZone | null;
+	/** Drops a drag on a zone: makes its move, and says whether it did. */
+	drop: (source: DragSource, zone: DropZone | null) => boolean;
 	/** Handles a key from the table's shortcuts; false when it isn't one. */
 	pressKey: (key: string) => boolean;
 	/**
@@ -255,6 +269,32 @@ const createComputerGame = ({
 			enlarge: (card) => set({ enlarged: card }),
 			setHelp: (open) => set({ help: open }),
 
+			dropTarget: (source) => {
+				const state = get();
+				if (!yourMove(state)) return null;
+				const { step, hand, agora, deckSize } = state.view;
+				if (source.kind === "deck")
+					return step === "draw" && deckSize > 0 ? "hand" : null;
+				if (source.kind === "agora")
+					return step === "draw" && agora[source.slot] != null ? "hand" : null;
+				if (!hand.includes(source.card)) return null;
+				if (step === "play") return "area";
+				if (step === "discard") return "discards";
+				return null;
+			},
+			drop: (source, zone) => {
+				if (zone === null || get().dropTarget(source) !== zone) return false;
+				if (source.kind === "deck")
+					return yours({ seat: you, kind: "drawDeck" });
+				if (source.kind === "agora")
+					return yours({ seat: you, kind: "drawAgora", slot: source.slot });
+				return yours({
+					seat: you,
+					kind: zone === "area" ? "play" : "discard",
+					card: source.card,
+				});
+			},
+
 			pressKey: (key) => {
 				const state = get();
 				if (key === "?") {
@@ -325,5 +365,6 @@ export type {
 	ComputerGameOptions,
 	ComputerGameState,
 	ComputerTurn,
+	DragSource,
 	Timing,
 };

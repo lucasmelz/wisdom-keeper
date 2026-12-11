@@ -200,7 +200,7 @@ describe("Discard card", () => {
 
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		expect(screen.getByRole("dialog")).toHaveTextContent(
-			"Tap a Card in your Hand, or press 1–8.",
+			"Drag a Card to the discard pile, tap one, or press 1–8.",
 		);
 	});
 

@@ -25,7 +25,7 @@ type VersusStrings = {
 		stepOf: string;
 		title: string;
 		body: (handSize: number, handLimit: number) => string;
-		/** Before a Card is picked, such as "Tap a Card in your Hand, or press 1–8." */
+		/** Before a Card is picked, with the Hand size for the keys. */
 		pick: (handSize: number) => string;
 		/** The button, such as "Discard Zeno of Elea". */
 		button: (name: string) => string;
@@ -98,18 +98,19 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Discard 1 Card",
 			body: (size, limit) =>
 				`You hold ${size} Cards and the limit is ${limit}. Pick one from your Hand: it leaves the game for good, face up.`,
-			pick: (size) => `Tap a Card in your Hand, or press ${digitKeys(size)}.`,
+			pick: (size) =>
+				`Drag a Card to the discard pile, tap one, or press ${digitKeys(size)}.`,
 			button: (name) => `Discard ${name}`,
 			orEnter: "or press Enter",
 		},
 		title: "Versus the Computer",
 		instructions: {
 			draw: (agora) =>
-				`Draw a Card: tap the Deck (D) or an Agora Card (${digitKeys(agora)}).`,
+				`Draw a Card: drag or tap the Deck (D) or an Agora Card (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Draw a Card from the Agora (${digitKeys(agora)}): the Deck is empty.`,
 			play: (size) =>
-				`Play a Card: tap one in your Hand to lift it, or press ${digitKeys(size)}. Or play nothing (P).`,
+				`Play a Card: drag one from your Hand to your Area, or tap one to lift it (${digitKeys(size)}). Or play nothing (P).`,
 			playLifted:
 				"Play a Card into your Area: tap it again or tap your Area, or press Enter. Or play nothing (P).",
 			discard: "Discard step: pick 1 Card from your Hand.",
@@ -168,18 +169,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 			body: (size, limit) =>
 				`Você tem ${size} Cartas e o limite é ${limit}. Escolha uma da sua Mão: ela sai do jogo para sempre, virada para cima.`,
 			pick: (size) =>
-				`Toque numa Carta da sua Mão, ou pressione ${digitKeys(size)}.`,
+				`Arraste uma Carta até a pilha de descarte, toque numa, ou pressione ${digitKeys(size)}.`,
 			button: (name) => `Descartar ${name}`,
 			orEnter: "ou pressione Enter",
 		},
 		title: "Contra o Computador",
 		instructions: {
 			draw: (agora) =>
-				`Compre uma Carta: toque no Baralho (D) ou numa Carta da Ágora (${digitKeys(agora)}).`,
+				`Compre uma Carta: arraste ou toque no Baralho (D) ou numa Carta da Ágora (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Compre uma Carta da Ágora (${digitKeys(agora)}): o Baralho acabou.`,
 			play: (size) =>
-				`Jogue uma Carta: toque numa da sua Mão para levantá-la, ou pressione ${digitKeys(size)}. Ou não jogue nada (P).`,
+				`Jogue uma Carta: arraste uma da sua Mão até a sua Área, ou toque numa para levantá-la (${digitKeys(size)}). Ou não jogue nada (P).`,
 			playLifted:
 				"Jogue uma Carta na sua Área: toque nela de novo ou na sua Área, ou pressione Enter. Ou não jogue nada (P).",
 			discard: "Passo de descarte: escolha 1 Carta da sua Mão.",
@@ -238,18 +239,19 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Descartar 1 Carta",
 			body: (size, limit) =>
 				`Tienes ${size} Cartas y el límite es ${limit}. Elige una de tu Mano: sale del juego para siempre, boca arriba.`,
-			pick: (size) => `Toca una Carta de tu Mano, o pulsa ${digitKeys(size)}.`,
+			pick: (size) =>
+				`Arrastra una Carta a la pila de descartes, toca una, o pulsa ${digitKeys(size)}.`,
 			button: (name) => `Descartar ${name}`,
 			orEnter: "o pulsa Enter",
 		},
 		title: "Contra la Computadora",
 		instructions: {
 			draw: (agora) =>
-				`Roba una Carta: toca el Mazo (D) o una Carta del Ágora (${digitKeys(agora)}).`,
+				`Roba una Carta: arrastra o toca el Mazo (D) o una Carta del Ágora (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Roba una Carta del Ágora (${digitKeys(agora)}): el Mazo se acabó.`,
 			play: (size) =>
-				`Juega una Carta: toca una de tu Mano para levantarla, o pulsa ${digitKeys(size)}. O no juegues nada (P).`,
+				`Juega una Carta: arrastra una de tu Mano a tu Área, o toca una para levantarla (${digitKeys(size)}). O no juegues nada (P).`,
 			playLifted:
 				"Juega una Carta en tu Área: tócala otra vez o toca tu Área, o pulsa Enter. O no juegues nada (P).",
 			discard: "Paso de descarte: elige 1 Carta de tu Mano.",

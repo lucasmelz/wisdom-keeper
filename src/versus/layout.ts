@@ -10,8 +10,11 @@ type Vec3 = [number, number, number];
 /** A Card's place: where it is, how it is turned and how big it is. */
 type Place = { position: Vec3; rotation: Vec3; scale: number };
 
-/** A rectangle on the table, around an Area's columns. */
+/** A rectangle on the table, such as the one around an Area's columns. */
 type Outline = { centre: Vec3; width: number; depth: number };
+
+/** Where a dragged Card can be dropped. */
+type DropZone = "hand" | "area" | "discards";
 
 /** Lying on the table face up, its top towards the far side. */
 const faceUp: Vec3 = [-Math.PI / 2, 0, 0];
@@ -169,6 +172,61 @@ type TableLayout = {
 	opponentHand: Place[];
 	/** Each Area's outline: yours is where a lifted Card can be played. */
 	areas: Record<"you" | "opponent", Outline>;
+	/** Where a dragged Card can land, a little wider than what it lands on. */
+	zones: Record<DropZone, Outline>;
+};
+
+/** Widens an outline by a margin on every side. */
+const widen = (outline: Outline, margin: number): Outline => ({
+	centre: outline.centre,
+	width: outline.width + 2 * margin,
+	depth: outline.depth + 2 * margin,
+});
+
+/** An outline from its edges: left, right, far and near. */
+const outlineFrom = (
+	left: number,
+	right: number,
+	far: number,
+	near: number,
+): Outline => ({
+	centre: [(left + right) / 2, 0, (far + near) / 2],
+	width: right - left,
+	depth: near - far,
+});
+
+/**
+ * The drop zones: your Area, the discard pile, and your Hand, which takes
+ * everything nearer than your Area, out to the bottom of the view.
+ */
+const dropZones = (area: Outline): Record<DropZone, Outline> => {
+	const areaZone = widen(area, 0.5);
+	const areaNear = areaZone.centre[2] + areaZone.depth / 2;
+	const [x, , z] = discardPile.position;
+	const pileWidth = 5 * tableScale;
+	return {
+		area: areaZone,
+		hand: outlineFrom(-7, 7, Math.max(areaNear, 4.6), 14),
+		discards: widen(
+			{ centre: [x, 0, z], width: pileWidth, depth: cardDepth },
+			0.4,
+		),
+	};
+};
+
+const contains = (outline: Outline, [x, z]: [number, number]) =>
+	Math.abs(x - outline.centre[0]) <= outline.width / 2 &&
+	Math.abs(z - outline.centre[2]) <= outline.depth / 2;
+
+/** The drop zone under a point on the table (x, z), if any. */
+const dropZoneAt = (
+	point: [x: number, z: number],
+	zones: Record<DropZone, Outline>,
+): DropZone | null => {
+	for (const zone of ["discards", "area", "hand"] as const) {
+		if (contains(zones[zone], point)) return zone;
+	}
+	return null;
 };
 
 /** Where everything you can see sits, for one view of the game. */
@@ -203,6 +261,7 @@ const tableLayout = (
 			opponentHandPlace(index, view.opponentHandSize),
 		),
 		areas: { you: yours.outline, opponent: theirs.outline },
+		zones: dropZones(yours.outline),
 	};
 };
 
@@ -210,6 +269,7 @@ export {
 	agoraSlot,
 	deck,
 	discardPile,
+	dropZoneAt,
 	faceDown,
 	faceUp,
 	labelAnchors,
@@ -217,4 +277,4 @@ export {
 	tableLayout,
 	tableScale,
 };
-export type { Outline, Place, TableLayout, Vec3 };
+export type { DropZone, Outline, Place, TableLayout, Vec3 };

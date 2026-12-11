@@ -108,7 +108,7 @@ describe("a game against the Computer", () => {
 
 		expect(currentStep()).toBe("Draw");
 		expect(instruction()).toBe(
-			"Draw a Card: tap the Deck (D) or an Agora Card (1–3).",
+			"Draw a Card: drag or tap the Deck (D) or an Agora Card (1–3).",
 		);
 		expect(
 			within(screen.getByRole("group", { name: "Computer" })).getByText(
@@ -124,7 +124,7 @@ describe("a game against the Computer", () => {
 		press("d");
 		expect(currentStep()).toBe("Play");
 		expect(instruction()).toBe(
-			"Play a Card: tap one in your Hand to lift it, or press 1–6. Or play nothing (P).",
+			"Play a Card: drag one from your Hand to your Area, or tap one to lift it (1–6). Or play nothing (P).",
 		);
 
 		press("2");

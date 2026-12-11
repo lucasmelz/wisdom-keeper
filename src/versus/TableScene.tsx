@@ -5,7 +5,7 @@ import {
 	useFrame,
 	useThree,
 } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { type CardId, type Language, cards, themeOf } from "../cards";
 import { type GameEvent, type PlayerView, otherSeat } from "../engine";
@@ -13,13 +13,16 @@ import { Card } from "../shared/Card";
 import { uiFont } from "../shared/look";
 import { themeColor } from "../shared/themeColor";
 import { useCardDisplay } from "../shared/useCardDisplay";
+import type { DragSource } from "./computerGame";
 import {
+	type DropZone,
 	type Outline,
 	type Place,
 	type TableLayout,
 	type Vec3,
 	agoraSlot,
 	deck,
+	dropZoneAt,
 	faceDown,
 	labelAnchors,
 	opponentHandCentre,
@@ -32,8 +35,9 @@ import { versusStrings } from "./strings";
 // The Versus table in 3D: a fixed perspective camera over the table, the
 // Computer's Hand and Area at the far side, the Deck and the Agora in the
 // middle, your Area in front and your Hand fanned at the bottom. Cards fly
-// from place to place, or jump there when motion is reduced. Clicks and
-// hovers go to the game store; the keys are handled by the HTML around it.
+// from place to place, or jump there when motion is reduced. Clicks, drags
+// and hovers go to the game store; the keys are handled by the HTML around
+// it.
 
 /** The size of every Card before its scale. */
 const cardWidth = 5;
@@ -42,6 +46,17 @@ const cardHeight = 7.5;
 const enlargeDelay = 450;
 /** How long an enlarged Card waits to go back once the pointer leaves it. */
 const putBackDelay = 80;
+/** How far a press moves, in CSS pixels, before it becomes a drag. */
+const dragThreshold = 6;
+/**
+ * A dragged Card rides this high over the table, tipped towards you, and
+ * rises as it nears you so it passes in front of your standing Hand.
+ */
+const dragHeight = 0.6;
+const dragHeightAt = (z: number) =>
+	dragHeight + THREE.MathUtils.clamp((z - 3.5) * 0.7, 0, 1.8);
+const dragRotation: Vec3 = [-1.25, 0, 0];
+const dragScale = 0.27;
 
 type TableSceneProps = {
 	language: Language;
@@ -58,13 +73,31 @@ type TableSceneProps = {
 	onHand: (card: CardId) => void;
 	onArea: () => void;
 	onEnlarge: (card: CardId | null) => void;
+	/** Where a drag can land now; null when it can't be dragged. */
+	dropTarget: (source: DragSource) => DropZone | null;
+	/** Drops a drag on a zone, and says whether it made a move. */
+	onDrop: (source: DragSource, zone: DropZone | null) => boolean;
 };
 
 const toQuaternion = (rotation: Place["rotation"]) =>
 	new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation));
 
-/** Moves a group towards its place each frame: a flight, or a jump. */
-const useFlight = (place: Place, from: Place, reducedMotion: boolean) => {
+const dragQuaternion = toQuaternion(dragRotation);
+/** The same tip for a Card dragged face down: its back towards you. */
+const dragBackQuaternion = toQuaternion([Math.PI + dragRotation[0], 0, 0]);
+
+/**
+ * Moves a group towards its place each frame: a flight, or a jump. While it
+ * follows a point (a drag), it rides over that point instead, and flies on
+ * from wherever it was let go.
+ */
+const useFlight = (
+	place: Place,
+	from: Place,
+	reducedMotion: boolean,
+	follow: THREE.Vector3 | null = null,
+	followQuaternion: THREE.Quaternion = dragQuaternion,
+) => {
 	const group = useRef<THREE.Group>(null);
 	const started = useRef(false);
 	const target = useMemo(
@@ -85,18 +118,20 @@ const useFlight = (place: Place, from: Place, reducedMotion: boolean) => {
 			node.quaternion.copy(toQuaternion(start.rotation));
 			node.scale.setScalar(start.scale);
 		}
+		const to = follow
+			? { position: follow, quaternion: followQuaternion, scale: dragScale }
+			: target;
 		if (reducedMotion) {
-			node.position.copy(target.position);
-			node.quaternion.copy(target.quaternion);
-			node.scale.setScalar(target.scale);
+			node.position.copy(to.position);
+			node.quaternion.copy(to.quaternion);
+			node.scale.setScalar(to.scale);
 			return;
 		}
-		const ease = 1 - 0.0004 ** delta;
-		node.position.lerp(target.position, ease);
-		node.quaternion.slerp(target.quaternion, ease);
-		node.scale.setScalar(
-			THREE.MathUtils.lerp(node.scale.x, target.scale, ease),
-		);
+		// A dragged Card keeps up with the pointer; others glide.
+		const ease = 1 - (follow ? 1e-9 : 0.0004) ** delta;
+		node.position.lerp(to.position, ease);
+		node.quaternion.slerp(to.quaternion, ease);
+		node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, to.scale, ease));
 	});
 	return group;
 };
@@ -110,6 +145,7 @@ const useFlight = (place: Place, from: Place, reducedMotion: boolean) => {
 const useEnlargeGestures = (
 	id: CardId,
 	onEnlarge: (card: CardId | null) => void,
+	dragging: boolean,
 ) => {
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const shown = useRef(false);
@@ -135,7 +171,7 @@ const useEnlargeGestures = (
 		onPointerOver: (event: ThreeEvent<PointerEvent>) => {
 			event.stopPropagation();
 			if (shown.current) clearTimeout(timer.current);
-			else if (event.pointerType === "mouse") show(false);
+			else if (event.pointerType === "mouse" && !dragging) show(false);
 		},
 		onPointerOut: () => putBack(),
 		onPointerDown: (event: ThreeEvent<PointerEvent>) => {
@@ -152,6 +188,12 @@ const useEnlargeGestures = (
 			held.current = false;
 			return swallow;
 		},
+		/** Stops a hover or hold from enlarging, and puts the Card back. */
+		cancel: () => {
+			clearTimeout(timer.current);
+			if (shown.current) onEnlarge(null);
+			shown.current = false;
+		},
 	};
 };
 
@@ -161,7 +203,13 @@ type TableCardProps = {
 	from: Place;
 	glow: "accent" | "opponent" | null;
 	reducedMotion: boolean;
+	/** The point the Card follows while it is dragged. */
+	follow: THREE.Vector3 | null;
+	/** True while any Card is dragged: hovering enlarges nothing then. */
+	dragging: boolean;
 	onClick?: () => void;
+	/** A press that may become a drag, with what to stop when it does. */
+	onPress?: (event: ThreeEvent<PointerEvent>, onDrag: () => void) => void;
 	onEnlarge: (card: CardId | null) => void;
 };
 
@@ -171,16 +219,27 @@ const TableCard = ({
 	from,
 	glow,
 	reducedMotion,
+	follow,
+	dragging,
 	onClick,
+	onPress,
 	onEnlarge,
 }: TableCardProps) => {
 	const display = useCardDisplay(id);
-	const group = useFlight(place, from, reducedMotion);
-	const { swallowClick, ...gestures } = useEnlargeGestures(id, onEnlarge);
+	const group = useFlight(place, from, reducedMotion, follow);
+	const { swallowClick, cancel, ...gestures } = useEnlargeGestures(
+		id,
+		onEnlarge,
+		dragging,
+	);
 	return (
 		<group
 			ref={group}
 			{...gestures}
+			onPointerDown={(event) => {
+				gestures.onPointerDown(event);
+				onPress?.(event, cancel);
+			}}
 			onClick={(event) => {
 				event.stopPropagation();
 				if (swallowClick()) return;
@@ -225,12 +284,20 @@ const FlyingBack = ({
 	place,
 	from,
 	reducedMotion,
+	follow = null,
 }: {
 	place: Place;
 	from: Place;
 	reducedMotion: boolean;
+	follow?: THREE.Vector3 | null;
 }) => {
-	const group = useFlight(place, from, reducedMotion);
+	const group = useFlight(
+		place,
+		from,
+		reducedMotion,
+		follow,
+		dragBackQuaternion,
+	);
 	return (
 		<group ref={group}>
 			<CardBack />
@@ -242,9 +309,12 @@ const FlyingBack = ({
 const Deck = ({
 	count,
 	onClick,
+	onPress,
 }: {
 	count: number;
 	onClick: () => void;
+	/** A press that may become a drag of the top Card. */
+	onPress?: (event: ThreeEvent<PointerEvent>) => void;
 }) => {
 	if (count === 0) return null;
 	const thickness = 0.012 * count;
@@ -253,6 +323,10 @@ const Deck = ({
 		// A 3D object: D draws from the Deck.
 		// biome-ignore lint/a11y/useKeyWithClickEvents: see above
 		<group
+			onPointerDown={(event) => {
+				event.stopPropagation();
+				onPress?.(event);
+			}}
 			onClick={(event) => {
 				event.stopPropagation();
 				onClick();
@@ -275,15 +349,16 @@ const Deck = ({
 	);
 };
 
-/** Your Area's outline: dashed yellow while a lifted Card can go there. */
-const AreaTarget = ({
+/**
+ * A dashed yellow outline on the table, where a Card can go: brighter while
+ * a dragged Card is over it.
+ */
+const DropOutline = ({
 	outline,
-	active,
-	onClick,
+	bright = false,
 }: {
 	outline: Outline;
-	active: boolean;
-	onClick: () => void;
+	bright?: boolean;
 }) => {
 	const [x, , z] = outline.centre;
 	const halfW = outline.width / 2;
@@ -295,6 +370,42 @@ const AreaTarget = ({
 		[x - halfW, 0.01, z + halfD],
 		[x - halfW, 0.01, z - halfD],
 	];
+	return (
+		<group>
+			<mesh position={[x, 0.005, z]} rotation={[-Math.PI / 2, 0, 0]}>
+				<planeGeometry args={[outline.width, outline.depth]} />
+				<meshBasicMaterial
+					color={themeColor("accent")}
+					transparent
+					opacity={bright ? 0.1 : 0.04}
+					depthWrite={false}
+				/>
+			</mesh>
+			<Line
+				points={corners}
+				color={themeColor("accent")}
+				lineWidth={bright ? 3 : 2}
+				dashed
+				dashSize={0.25}
+				gapSize={0.15}
+				transparent
+				opacity={bright ? 1 : 0.6}
+			/>
+		</group>
+	);
+};
+
+/** Your Area: a lifted Card is played by tapping it. */
+const AreaTarget = ({
+	outline,
+	active,
+	onClick,
+}: {
+	outline: Outline;
+	active: boolean;
+	onClick: () => void;
+}) => {
+	const [x, , z] = outline.centre;
 	return (
 		<group>
 			{/* A 3D object: Enter plays the lifted Card. */}
@@ -309,27 +420,126 @@ const AreaTarget = ({
 				}}
 			>
 				<planeGeometry args={[outline.width, outline.depth]} />
-				<meshBasicMaterial
-					color={themeColor("accent")}
-					transparent
-					opacity={active ? 0.04 : 0}
-					depthWrite={false}
-				/>
+				<meshBasicMaterial transparent opacity={0} depthWrite={false} />
 			</mesh>
-			{active && (
-				<Line
-					points={corners}
-					color={themeColor("accent")}
-					lineWidth={2}
-					dashed
-					dashSize={0.25}
-					gapSize={0.15}
-					transparent
-					opacity={0.6}
-				/>
-			)}
+			{active && <DropOutline outline={outline} />}
 		</group>
 	);
+};
+
+/**
+ * Drags on the table: a press that moves a few pixels becomes a drag, the
+ * dragged Card follows the pointer over the table, and letting go drops it
+ * on the zone under the pointer. The pointer is followed on the window, so
+ * a drag goes on when it leaves the Card.
+ */
+const useTableDrag = ({
+	zones,
+	dropTarget,
+	onDrop,
+}: {
+	zones: TableLayout["zones"];
+	dropTarget: TableSceneProps["dropTarget"];
+	onDrop: (source: DragSource, zone: DropZone | null, at: Vec3) => void;
+}) => {
+	const { camera, gl } = useThree();
+	const point = useMemo(() => new THREE.Vector3(), []);
+	const onTable = useMemo(() => new THREE.Vector3(), []);
+	const plane = useMemo(
+		() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -dragHeight),
+		[],
+	);
+	const raycaster = useMemo(() => new THREE.Raycaster(), []);
+	const pointer = useMemo(() => new THREE.Vector2(), []);
+	const [drag, setDrag] = useState<{
+		source: DragSource;
+		target: DropZone;
+	} | null>(null);
+	const [over, setOver] = useState<DropZone | null>(null);
+	const dragged = useRef(false);
+	const latest = useRef({ zones, dropTarget, onDrop });
+	latest.current = { zones, dropTarget, onDrop };
+	const stop = useRef(() => {});
+	useEffect(() => () => stop.current(), []);
+
+	/** Moves the drag point under the pointer; the zone under it, if any. */
+	const track = (event: PointerEvent): DropZone | null => {
+		const rect = gl.domElement.getBoundingClientRect();
+		pointer.set(
+			((event.clientX - rect.left) / rect.width) * 2 - 1,
+			-((event.clientY - rect.top) / rect.height) * 2 + 1,
+		);
+		raycaster.setFromCamera(pointer, camera);
+		const { ray } = raycaster;
+		if (!ray.intersectPlane(plane, onTable)) return null;
+		// The Card rides up along the same ray, so it stays under the pointer.
+		const lift = (dragHeightAt(onTable.z) - ray.origin.y) / ray.direction.y;
+		ray.at(lift, point);
+		return dropZoneAt([onTable.x, onTable.z], latest.current.zones);
+	};
+
+	const press = (
+		source: DragSource,
+		event: ThreeEvent<PointerEvent>,
+		onDrag: () => void,
+	) => {
+		const target = latest.current.dropTarget(source);
+		if (target === null || event.button !== 0) return;
+		const { clientX, clientY, pointerId } = event.nativeEvent;
+		let moving = false;
+		let zone: DropZone | null = null;
+		const move = (next: PointerEvent) => {
+			if (next.pointerId !== pointerId) return;
+			if (!moving) {
+				const distance = Math.hypot(
+					next.clientX - clientX,
+					next.clientY - clientY,
+				);
+				if (distance < dragThreshold) return;
+				moving = true;
+				onDrag();
+				setDrag({ source, target });
+			}
+			const now = track(next);
+			if (now !== zone) {
+				zone = now;
+				setOver(now);
+			}
+		};
+		const end = (last: PointerEvent) => {
+			if (last.pointerId !== pointerId) return;
+			stop.current();
+			if (!moving) return;
+			// The click that ends a drag isn't a tap; forget it after that.
+			dragged.current = true;
+			setTimeout(() => {
+				dragged.current = false;
+			});
+			const landing = last.type === "pointerup" ? track(last) : null;
+			latest.current.onDrop(source, landing, [point.x, point.y, point.z]);
+			setDrag(null);
+			setOver(null);
+		};
+		stop.current();
+		window.addEventListener("pointermove", move);
+		window.addEventListener("pointerup", end);
+		window.addEventListener("pointercancel", end);
+		stop.current = () => {
+			window.removeEventListener("pointermove", move);
+			window.removeEventListener("pointerup", end);
+			window.removeEventListener("pointercancel", end);
+			stop.current = () => {};
+		};
+	};
+
+	return {
+		drag,
+		over,
+		point,
+		press,
+		/** True for the click that ends a drag, which isn't a tap. */
+		endedDrag: () => dragged.current,
+	};
 };
 
 /** Keeps the camera on the table, pulled back on narrower windows. */
@@ -409,6 +619,26 @@ const backArrivesFrom = (events: GameEvent[], view: PlayerView): Place => {
 		: deck;
 };
 
+/**
+ * The outline shown where a drag can land: your Area, the discard pile, or
+ * a band around your Hand (its zone goes on to the bottom of the view).
+ */
+const dropOutline = (
+	zone: DropZone,
+	layout: TableLayout,
+	view: PlayerView,
+): Outline => {
+	if (zone === "area") return layout.areas.you;
+	if (zone === "discards") return layout.zones.discards;
+	const half = (view.hand.length * 1.12) / 2 + 0.6;
+	const far = layout.zones.hand.centre[2] - layout.zones.hand.depth / 2;
+	return {
+		centre: [0, 0, (far + 7.6) / 2],
+		width: 2 * half,
+		depth: 7.6 - far,
+	};
+};
+
 const TableContents = ({
 	layout,
 	labels,
@@ -424,6 +654,8 @@ const TableContents = ({
 	onHand,
 	onArea,
 	onEnlarge,
+	dropTarget,
+	onDrop,
 }: Omit<TableSceneProps, "language"> & {
 	layout: TableLayout;
 	labels: TableLabel[];
@@ -432,6 +664,25 @@ const TableContents = ({
 	// Each Card's first place, kept so it never jumps when it re-renders.
 	const arrivals = useRef(new Map<CardId, Place>());
 	const backArrivals = useRef<Place[]>([]);
+	// Where the Deck's top Card was let go, for the Card it draws to fly from.
+	const droppedFromDeck = useRef<Place | null>(null);
+
+	const { drag, over, point, press, endedDrag } = useTableDrag({
+		zones: layout.zones,
+		dropTarget,
+		onDrop: (source, zone, at) => {
+			const drew = onDrop(source, zone);
+			if (drew && source.kind === "deck")
+				droppedFromDeck.current = {
+					position: at,
+					rotation: faceDown,
+					scale: dragScale,
+				};
+		},
+	});
+	const dragging = drag !== null;
+	const isDragged = (source: DragSource) =>
+		drag !== null && JSON.stringify(drag.source) === JSON.stringify(source);
 
 	const glowOf = (id: CardId): TableCardProps["glow"] => {
 		if (id === selected) return "accent";
@@ -439,18 +690,37 @@ const TableContents = ({
 			return "opponent";
 		return null;
 	};
+	/** What dragging this Card moves, if it is the Agora's or your Hand's. */
+	const sourceOf = (id: CardId): DragSource | null => {
+		const slot = view.agora.indexOf(id);
+		if (slot !== -1) return { kind: "agora", slot };
+		if (view.hand.includes(id)) return { kind: "hand", card: id };
+		return null;
+	};
 	const clickOf = (id: CardId): (() => void) | undefined => {
 		if (!yourMove) return undefined;
 		const slot = view.agora.indexOf(id);
-		if (slot !== -1) return () => onAgora(slot);
-		if (view.hand.includes(id)) return () => onHand(id);
+		if (slot !== -1)
+			return () => {
+				if (!endedDrag()) onAgora(slot);
+			};
+		if (view.hand.includes(id))
+			return () => {
+				if (!endedDrag()) onHand(id);
+			};
 		return undefined;
 	};
 
 	const ids = [...layout.cards.keys()];
 	for (const id of ids) {
-		if (!arrivals.current.has(id))
+		if (arrivals.current.has(id)) continue;
+		const fromDeck = droppedFromDeck.current;
+		if (fromDeck && view.hand.includes(id)) {
+			arrivals.current.set(id, fromDeck);
+			droppedFromDeck.current = null;
+		} else {
 			arrivals.current.set(id, arrivesFrom(id, view, events));
+		}
 	}
 	// A Card that went out of sight, into the Computer's Hand, flies in from
 	// wherever it comes back from.
@@ -471,16 +741,43 @@ const TableContents = ({
 			<LabelPins labels={labels} elements={labelElements} />
 			<AreaTarget
 				outline={layout.areas.you}
-				active={yourMove && view.step === "play" && selected !== null}
-				onClick={onArea}
+				active={
+					yourMove && view.step === "play" && selected !== null && !dragging
+				}
+				onClick={() => {
+					if (!endedDrag()) onArea();
+				}}
 			/>
+			{drag && (
+				<DropOutline
+					outline={dropOutline(drag.target, layout, view)}
+					bright={over === drag.target}
+				/>
+			)}
 			<Suspense fallback={null}>
-				<Deck count={view.deckSize} onClick={() => yourMove && onDeck()} />
+				<Deck
+					count={view.deckSize}
+					onClick={() => {
+						if (yourMove && !endedDrag()) onDeck();
+					}}
+					onPress={(event) =>
+						press({ kind: "deck" }, event, () => onEnlarge(null))
+					}
+				/>
+				{drag?.source.kind === "deck" && (
+					<FlyingBack
+						place={deck}
+						from={deck}
+						reducedMotion={reducedMotion}
+						follow={point}
+					/>
+				)}
 			</Suspense>
 			{ids.map((id) => {
 				const place = layout.cards.get(id);
 				if (!place) return null;
 				const onClick = clickOf(id);
+				const source = sourceOf(id);
 				return (
 					// One boundary per Card: a Card still loading its picture
 					// must not hide the others while it waits.
@@ -491,8 +788,19 @@ const TableContents = ({
 							from={arrivals.current.get(id) ?? deck}
 							glow={glowOf(id)}
 							reducedMotion={reducedMotion}
+							follow={source && isDragged(source) ? point : null}
+							dragging={dragging}
 							onEnlarge={onEnlarge}
 							{...(onClick ? { onClick } : {})}
+							{...(source
+								? {
+										onPress: (event, onDrag) =>
+											press(source, event, () => {
+												onDrag();
+												onEnlarge(null);
+											}),
+									}
+								: {})}
 						/>
 					</Suspense>
 				);
@@ -566,7 +874,8 @@ const tableLabels = (
 				content: slot + 1,
 			});
 	});
-	if (view.discards.length > 0)
+	// Shown on the Discard step too, before the pile has a Card to drop on.
+	if (view.discards.length > 0 || view.step === "discard")
 		labels.push({
 			id: "discards",
 			at: labelAnchors.discards,
@@ -612,6 +921,8 @@ const TableScene = ({ language, ...props }: TableSceneProps) => {
 				dpr={[1, 2]}
 				camera={{ fov: 42, near: 2, far: 80, position: [0, 14.5, 11.5] }}
 				onPointerMissed={() => props.onEnlarge(null)}
+				// A drag on a touch screen moves the Card, not the page.
+				style={{ touchAction: "none" }}
 			>
 				<CameraRig />
 				<TableContents

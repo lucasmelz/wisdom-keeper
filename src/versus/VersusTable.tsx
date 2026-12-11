@@ -118,6 +118,8 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 					onHand={state.tapHand}
 					onArea={state.tapArea}
 					onEnlarge={state.enlarge}
+					dropTarget={state.dropTarget}
+					onDrop={state.drop}
 				/>
 			</div>
 
