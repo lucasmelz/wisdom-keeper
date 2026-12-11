@@ -43,10 +43,8 @@ import { versusStrings } from "./strings";
 /** The size of every Card before its scale. */
 const cardWidth = 5;
 const cardHeight = 7.5;
-/** How long a hover rests on a Card to enlarge it. */
-const hoverDelay = 1500;
-/** How long a press holds a Card (touch) to enlarge it. */
-const holdDelay = 450;
+/** How long a hover rests on a Card, or a press holds it, to enlarge it. */
+const enlargeDelay = 1000;
 /** How long an enlarged Card waits to go back once the pointer leaves it. */
 const putBackDelay = 80;
 /** How far a press moves, in CSS pixels, before it becomes a drag. */
@@ -237,7 +235,7 @@ const useEnlargeGestures = (
 	};
 	/** Enlarges the Card after a moment; a hold also swallows its click. */
 	const show = (byHold: boolean) =>
-		after(byHold ? holdDelay : hoverDelay, () => {
+		after(enlargeDelay, () => {
 			held.current = byHold;
 			onEnlarge(id);
 		});
