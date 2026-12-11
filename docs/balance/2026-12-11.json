@@ -1,0 +1,1923 @@
+{
+	"date": "2026-12-11",
+	"games": 2000,
+	"seeds": {
+		"first": 1,
+		"last": 2000
+	},
+	"rules": {
+		"points": {
+			"school": 2,
+			"founderBonus": 1,
+			"idea": 3
+		},
+		"completeSchoolBonus": {
+			"kind": "flat",
+			"points": 5
+		},
+		"startingHand": 5,
+		"handLimit": 7,
+		"agoraSize": 3,
+		"secondPlayerCompensation": {
+			"kind": "none"
+		},
+		"computer": {
+			"easy": {
+				"noise": 1,
+				"denial": 0,
+				"completeSchool": 0
+			},
+			"normal": {
+				"noise": 0.2,
+				"denial": 0,
+				"completeSchool": 0.5
+			},
+			"hard": {
+				"noise": 0,
+				"denial": 0.5,
+				"completeSchool": 1
+			}
+		}
+	},
+	"matchups": [
+		{
+			"pairing": ["normal", "normal"],
+			"games": 2000,
+			"firstPlayerWinRate": 0.58575,
+			"winRates": [0.52275, 0.52275],
+			"decidedBy": {
+				"score": 0.954,
+				"combinations": 0.0325,
+				"draw": 0.0135
+			},
+			"margins": {
+				"median": 7,
+				"p90": 16,
+				"closeShare": 0.296,
+				"medianRelative": 0.14854215918045705
+			},
+			"cards": [
+				{
+					"card": "socrates",
+					"played": 1972,
+					"winnerShare": 0.6665821501014199,
+					"neverScored": 0.03296146044624747
+				},
+				{
+					"card": "aristotle",
+					"played": 1960,
+					"winnerShare": 0.6211734693877551,
+					"neverScored": 0.03214285714285714
+				},
+				{
+					"card": "socratic-school",
+					"played": 1522,
+					"winnerShare": 0.6015111695137977,
+					"neverScored": 0.23587385019710908
+				},
+				{
+					"card": "theophrastus",
+					"played": 1886,
+					"winnerShare": 0.5538176033934252,
+					"neverScored": 0.05726405090137858
+				},
+				{
+					"card": "thales",
+					"played": 1925,
+					"winnerShare": 0.5488311688311688,
+					"neverScored": 0.06753246753246753
+				},
+				{
+					"card": "ionian-school",
+					"played": 1875,
+					"winnerShare": 0.5437333333333333,
+					"neverScored": 0.055466666666666664
+				},
+				{
+					"card": "four-causes",
+					"played": 1735,
+					"winnerShare": 0.5435158501440922,
+					"neverScored": 0.09279538904899136
+				},
+				{
+					"card": "heraclitus",
+					"played": 1791,
+					"winnerShare": 0.5374092685650474,
+					"neverScored": 0.12004466778336124
+				},
+				{
+					"card": "plato",
+					"played": 1920,
+					"winnerShare": 0.53671875,
+					"neverScored": 0.07447916666666667
+				},
+				{
+					"card": "peripatetic-school",
+					"played": 1891,
+					"winnerShare": 0.5325224748810153,
+					"neverScored": 0.08566895822316235
+				},
+				{
+					"card": "virtue-is-knowledge",
+					"played": 1288,
+					"winnerShare": 0.53027950310559,
+					"neverScored": 0.21739130434782608
+				},
+				{
+					"card": "know-thyself",
+					"played": 1320,
+					"winnerShare": 0.5299242424242424,
+					"neverScored": 0.19393939393939394
+				},
+				{
+					"card": "being-is-one",
+					"played": 1901,
+					"winnerShare": 0.529458179905313,
+					"neverScored": 0.061546554445028934
+				},
+				{
+					"card": "philolaus",
+					"played": 1753,
+					"winnerShare": 0.5282373074729035,
+					"neverScored": 0.08841985168282944
+				},
+				{
+					"card": "socratic-method",
+					"played": 1301,
+					"winnerShare": 0.5242121445042275,
+					"neverScored": 0.18293620292083013
+				},
+				{
+					"card": "golden-mean",
+					"played": 1751,
+					"winnerShare": 0.5222729868646487,
+					"neverScored": 0.09880068532267276
+				},
+				{
+					"card": "pythagoras",
+					"played": 1804,
+					"winnerShare": 0.516629711751663,
+					"neverScored": 0.09866962305986696
+				},
+				{
+					"card": "anaximenes",
+					"played": 1919,
+					"winnerShare": 0.5148514851485149,
+					"neverScored": 0.08494007295466388
+				},
+				{
+					"card": "categories-of-being",
+					"played": 1262,
+					"winnerShare": 0.5146592709984152,
+					"neverScored": 0.17036450079239301
+				},
+				{
+					"card": "anaximander",
+					"played": 1929,
+					"winnerShare": 0.5124416796267496,
+					"neverScored": 0.08346293416277864
+				},
+				{
+					"card": "pluralist-school",
+					"played": 1853,
+					"winnerShare": 0.5121424716675661,
+					"neverScored": 0.05612520237452779
+				},
+				{
+					"card": "parmenides",
+					"played": 1772,
+					"winnerShare": 0.5095936794582393,
+					"neverScored": 0.11230248306997742
+				},
+				{
+					"card": "heraclitean-school",
+					"played": 1725,
+					"winnerShare": 0.5066666666666667,
+					"neverScored": 0.10028985507246377
+				},
+				{
+					"card": "pythagorean-school",
+					"played": 1740,
+					"winnerShare": 0.5060344827586207,
+					"neverScored": 0.08850574712643679
+				},
+				{
+					"card": "cratylus",
+					"played": 1750,
+					"winnerShare": 0.506,
+					"neverScored": 0.11428571428571428
+				},
+				{
+					"card": "zeno",
+					"played": 1701,
+					"winnerShare": 0.5029394473838918,
+					"neverScored": 0.09406231628453851
+				},
+				{
+					"card": "eleatic-school",
+					"played": 1859,
+					"winnerShare": 0.5026896180742335,
+					"neverScored": 0.055406132329209254
+				},
+				{
+					"card": "numbers",
+					"played": 1725,
+					"winnerShare": 0.492463768115942,
+					"neverScored": 0.09913043478260869
+				},
+				{
+					"card": "leucippus",
+					"played": 1780,
+					"winnerShare": 0.4859550561797753,
+					"neverScored": 0.10112359550561797
+				},
+				{
+					"card": "platonic-school",
+					"played": 1881,
+					"winnerShare": 0.48325358851674644,
+					"neverScored": 0.06060606060606061
+				},
+				{
+					"card": "fire-as-symbol-of-change",
+					"played": 1754,
+					"winnerShare": 0.4828962371721779,
+					"neverScored": 0.10490307867730901
+				},
+				{
+					"card": "melissus",
+					"played": 1728,
+					"winnerShare": 0.48119212962962965,
+					"neverScored": 0.08738425925925926
+				},
+				{
+					"card": "democritus",
+					"played": 1723,
+					"winnerShare": 0.4683691236215902,
+					"neverScored": 0.10562971561230412
+				},
+				{
+					"card": "anaxagoras",
+					"played": 1763,
+					"winnerShare": 0.4617129892229155,
+					"neverScored": 0.12195121951219512
+				},
+				{
+					"card": "allegory-of-the-cave",
+					"played": 1241,
+					"winnerShare": 0.45608380338436744,
+					"neverScored": 0.19339242546333602
+				},
+				{
+					"card": "theory-of-forms",
+					"played": 1291,
+					"winnerShare": 0.45584817970565455,
+					"neverScored": 0.17738187451587917
+				},
+				{
+					"card": "atom",
+					"played": 1740,
+					"winnerShare": 0.45488505747126434,
+					"neverScored": 0.1
+				},
+				{
+					"card": "speusippus",
+					"played": 1758,
+					"winnerShare": 0.4533560864618885,
+					"neverScored": 0.149032992036405
+				},
+				{
+					"card": "thales-theorem",
+					"played": 1295,
+					"winnerShare": 0.44594594594594594,
+					"neverScored": 0.18455598455598454
+				},
+				{
+					"card": "strato",
+					"played": 1173,
+					"winnerShare": 0.44288150042625746,
+					"neverScored": 0.19011082693947143
+				},
+				{
+					"card": "water-as-primordial-principle",
+					"played": 1272,
+					"winnerShare": 0.43985849056603776,
+					"neverScored": 0.18632075471698112
+				},
+				{
+					"card": "discovery-of-anaximenes",
+					"played": 1284,
+					"winnerShare": 0.42757009345794394,
+					"neverScored": 0.1923676012461059
+				},
+				{
+					"card": "xenocrates",
+					"played": 1758,
+					"winnerShare": 0.42207053469852107,
+					"neverScored": 0.13310580204778158
+				},
+				{
+					"card": "air",
+					"played": 1277,
+					"winnerShare": 0.4119028974158183,
+					"neverScored": 0.19498825371965545
+				},
+				{
+					"card": "first-western-cartographer",
+					"played": 1299,
+					"winnerShare": 0.4103156274056967,
+					"neverScored": 0.2086220169361047
+				},
+				{
+					"card": "apeiron",
+					"played": 1267,
+					"winnerShare": 0.409629044988161,
+					"neverScored": 0.186266771902131
+				},
+				{
+					"card": "homoeomeria",
+					"played": 1321,
+					"winnerShare": 0.408781226343679,
+					"neverScored": 0.1801665404996215
+				},
+				{
+					"card": "art-is-founded-on-reason",
+					"played": 1261,
+					"winnerShare": 0.4076130055511499,
+					"neverScored": 0.2006344171292625
+				},
+				{
+					"card": "unity-and-duality",
+					"played": 1304,
+					"winnerShare": 0.3773006134969325,
+					"neverScored": 0.2085889570552147
+				}
+			],
+			"schools": [
+				{
+					"school": "ionian-school",
+					"completedShare": 0.1515
+				},
+				{
+					"school": "pythagorean-school",
+					"completedShare": 0.352
+				},
+				{
+					"school": "heraclitean-school",
+					"completedShare": 0.335
+				},
+				{
+					"school": "eleatic-school",
+					"completedShare": 0.192
+				},
+				{
+					"school": "pluralist-school",
+					"completedShare": 0.188
+				},
+				{
+					"school": "socratic-school",
+					"completedShare": 0.5815
+				},
+				{
+					"school": "platonic-school",
+					"completedShare": 0.174
+				},
+				{
+					"school": "peripatetic-school",
+					"completedShare": 0.163
+				}
+			],
+			"points": {
+				"school": 0.15489863727871842,
+				"founder": 0.1645912754018712,
+				"idea": 0.5497451399129866,
+				"completeSchool": 0.13076494740642383,
+				"compensation": 0
+			},
+			"pacing": {
+				"playedNothingPerGame": 0,
+				"agoraDrawShare": 0.28810256410256413
+			},
+			"handLimit": {
+				"gamesWithDiscard": 0,
+				"discardsPerGame": 0
+			},
+			"combinationsPerGame": {
+				"school": 6.3285,
+				"founder": 4.483,
+				"idea": 14.9735
+			}
+		},
+		{
+			"pairing": ["hard", "hard"],
+			"games": 2000,
+			"firstPlayerWinRate": 0.5655,
+			"winRates": [0.524, 0.524],
+			"decidedBy": {
+				"score": 0.961,
+				"combinations": 0.028,
+				"draw": 0.011
+			},
+			"margins": {
+				"median": 7,
+				"p90": 16,
+				"closeShare": 0.276,
+				"medianRelative": 0.16666666666666666
+			},
+			"cards": [
+				{
+					"card": "socrates",
+					"played": 1964,
+					"winnerShare": 0.7087576374745418,
+					"neverScored": 0.06720977596741344
+				},
+				{
+					"card": "aristotle",
+					"played": 1956,
+					"winnerShare": 0.623721881390593,
+					"neverScored": 0.049079754601226995
+				},
+				{
+					"card": "socratic-school",
+					"played": 1573,
+					"winnerShare": 0.5673871582962492,
+					"neverScored": 0.37253655435473615
+				},
+				{
+					"card": "thales",
+					"played": 1945,
+					"winnerShare": 0.5491002570694088,
+					"neverScored": 0.10334190231362468
+				},
+				{
+					"card": "anaximenes",
+					"played": 1917,
+					"winnerShare": 0.548774126238915,
+					"neverScored": 0.11319770474700053
+				},
+				{
+					"card": "theophrastus",
+					"played": 1916,
+					"winnerShare": 0.5480167014613778,
+					"neverScored": 0.07359081419624217
+				},
+				{
+					"card": "being-is-one",
+					"played": 1912,
+					"winnerShare": 0.5436715481171548,
+					"neverScored": 0.06746861924686193
+				},
+				{
+					"card": "plato",
+					"played": 1937,
+					"winnerShare": 0.5436241610738255,
+					"neverScored": 0.11461022199277233
+				},
+				{
+					"card": "four-causes",
+					"played": 1748,
+					"winnerShare": 0.5394736842105263,
+					"neverScored": 0.12414187643020595
+				},
+				{
+					"card": "ionian-school",
+					"played": 1910,
+					"winnerShare": 0.5390052356020942,
+					"neverScored": 0.07591623036649214
+				},
+				{
+					"card": "heraclitus",
+					"played": 1806,
+					"winnerShare": 0.5307308970099668,
+					"neverScored": 0.14230343300110743
+				},
+				{
+					"card": "know-thyself",
+					"played": 1264,
+					"winnerShare": 0.528876582278481,
+					"neverScored": 0.28560126582278483
+				},
+				{
+					"card": "virtue-is-knowledge",
+					"played": 1256,
+					"winnerShare": 0.5270700636942676,
+					"neverScored": 0.2818471337579618
+				},
+				{
+					"card": "golden-mean",
+					"played": 1742,
+					"winnerShare": 0.5264064293915041,
+					"neverScored": 0.12342135476463835
+				},
+				{
+					"card": "anaximander",
+					"played": 1938,
+					"winnerShare": 0.522703818369453,
+					"neverScored": 0.11197110423116616
+				},
+				{
+					"card": "peripatetic-school",
+					"played": 1897,
+					"winnerShare": 0.522403795466526,
+					"neverScored": 0.08697944122298366
+				},
+				{
+					"card": "heraclitean-school",
+					"played": 1745,
+					"winnerShare": 0.5214899713467048,
+					"neverScored": 0.11404011461318052
+				},
+				{
+					"card": "pythagoras",
+					"played": 1812,
+					"winnerShare": 0.5193156732891833,
+					"neverScored": 0.12858719646799116
+				},
+				{
+					"card": "parmenides",
+					"played": 1799,
+					"winnerShare": 0.5130628126737076,
+					"neverScored": 0.1339633129516398
+				},
+				{
+					"card": "eleatic-school",
+					"played": 1885,
+					"winnerShare": 0.5119363395225465,
+					"neverScored": 0.059416445623342175
+				},
+				{
+					"card": "socratic-method",
+					"played": 1249,
+					"winnerShare": 0.5088070456365092,
+					"neverScored": 0.2898318654923939
+				},
+				{
+					"card": "platonic-school",
+					"played": 1893,
+					"winnerShare": 0.5084521922873745,
+					"neverScored": 0.08663497094558902
+				},
+				{
+					"card": "philolaus",
+					"played": 1777,
+					"winnerShare": 0.5045019696117051,
+					"neverScored": 0.12042768711311198
+				},
+				{
+					"card": "pythagorean-school",
+					"played": 1741,
+					"winnerShare": 0.5017231476163124,
+					"neverScored": 0.10109132682366456
+				},
+				{
+					"card": "leucippus",
+					"played": 1813,
+					"winnerShare": 0.49779371207942635,
+					"neverScored": 0.13458356315499173
+				},
+				{
+					"card": "cratylus",
+					"played": 1760,
+					"winnerShare": 0.4974431818181818,
+					"neverScored": 0.13522727272727272
+				},
+				{
+					"card": "zeno",
+					"played": 1731,
+					"winnerShare": 0.4948006932409012,
+					"neverScored": 0.11669555170421722
+				},
+				{
+					"card": "pluralist-school",
+					"played": 1875,
+					"winnerShare": 0.4922666666666667,
+					"neverScored": 0.07466666666666667
+				},
+				{
+					"card": "fire-as-symbol-of-change",
+					"played": 1752,
+					"winnerShare": 0.4914383561643836,
+					"neverScored": 0.11986301369863013
+				},
+				{
+					"card": "numbers",
+					"played": 1722,
+					"winnerShare": 0.48693379790940766,
+					"neverScored": 0.11614401858304298
+				},
+				{
+					"card": "categories-of-being",
+					"played": 1202,
+					"winnerShare": 0.4825291181364393,
+					"neverScored": 0.2653910149750416
+				},
+				{
+					"card": "melissus",
+					"played": 1742,
+					"winnerShare": 0.480195177956372,
+					"neverScored": 0.12227324913892078
+				},
+				{
+					"card": "anaxagoras",
+					"played": 1752,
+					"winnerShare": 0.4606164383561644,
+					"neverScored": 0.17465753424657535
+				},
+				{
+					"card": "atom",
+					"played": 1767,
+					"winnerShare": 0.46038483305036787,
+					"neverScored": 0.11658177702320317
+				},
+				{
+					"card": "democritus",
+					"played": 1741,
+					"winnerShare": 0.45203905801263644,
+					"neverScored": 0.13383113153360138
+				},
+				{
+					"card": "speusippus",
+					"played": 1762,
+					"winnerShare": 0.44948921679909193,
+					"neverScored": 0.1855845629965948
+				},
+				{
+					"card": "theory-of-forms",
+					"played": 1254,
+					"winnerShare": 0.4485645933014354,
+					"neverScored": 0.26953748006379585
+				},
+				{
+					"card": "xenocrates",
+					"played": 1783,
+					"winnerShare": 0.44812114413909143,
+					"neverScored": 0.19012899607403252
+				},
+				{
+					"card": "discovery-of-anaximenes",
+					"played": 1245,
+					"winnerShare": 0.44096385542168676,
+					"neverScored": 0.2746987951807229
+				},
+				{
+					"card": "strato",
+					"played": 1273,
+					"winnerShare": 0.4304791830322074,
+					"neverScored": 0.2749410840534171
+				},
+				{
+					"card": "air",
+					"played": 1272,
+					"winnerShare": 0.4276729559748428,
+					"neverScored": 0.2751572327044025
+				},
+				{
+					"card": "allegory-of-the-cave",
+					"played": 1212,
+					"winnerShare": 0.4245049504950495,
+					"neverScored": 0.283003300330033
+				},
+				{
+					"card": "thales-theorem",
+					"played": 1268,
+					"winnerShare": 0.4242902208201893,
+					"neverScored": 0.26498422712933756
+				},
+				{
+					"card": "first-western-cartographer",
+					"played": 1267,
+					"winnerShare": 0.42265193370165743,
+					"neverScored": 0.2936069455406472
+				},
+				{
+					"card": "water-as-primordial-principle",
+					"played": 1229,
+					"winnerShare": 0.41985353946297804,
+					"neverScored": 0.2847843775427177
+				},
+				{
+					"card": "apeiron",
+					"played": 1243,
+					"winnerShare": 0.413515687851971,
+					"neverScored": 0.2711182622687047
+				},
+				{
+					"card": "homoeomeria",
+					"played": 1254,
+					"winnerShare": 0.38955342902711326,
+					"neverScored": 0.2767145135566188
+				},
+				{
+					"card": "art-is-founded-on-reason",
+					"played": 1230,
+					"winnerShare": 0.3878048780487805,
+					"neverScored": 0.3032520325203252
+				},
+				{
+					"card": "unity-and-duality",
+					"played": 1269,
+					"winnerShare": 0.3817966903073286,
+					"neverScored": 0.2899921197793538
+				}
+			],
+			"schools": [
+				{
+					"school": "ionian-school",
+					"completedShare": 0.131
+				},
+				{
+					"school": "pythagorean-school",
+					"completedShare": 0.3
+				},
+				{
+					"school": "heraclitean-school",
+					"completedShare": 0.282
+				},
+				{
+					"school": "eleatic-school",
+					"completedShare": 0.151
+				},
+				{
+					"school": "pluralist-school",
+					"completedShare": 0.1465
+				},
+				{
+					"school": "socratic-school",
+					"completedShare": 0.4935
+				},
+				{
+					"school": "platonic-school",
+					"completedShare": 0.137
+				},
+				{
+					"school": "peripatetic-school",
+					"completedShare": 0.1185
+				}
+			],
+			"points": {
+				"school": 0.16396426765548627,
+				"founder": 0.1696747008258891,
+				"idea": 0.5477363896848138,
+				"completeSchool": 0.11862464183381088,
+				"compensation": 0
+			},
+			"pacing": {
+				"playedNothingPerGame": 0,
+				"agoraDrawShare": 0.2215128205128205
+			},
+			"handLimit": {
+				"gamesWithDiscard": 0,
+				"discardsPerGame": 0
+			},
+			"combinationsPerGame": {
+				"school": 6.08,
+				"founder": 4.1945,
+				"idea": 13.5405
+			}
+		},
+		{
+			"pairing": ["easy", "normal"],
+			"games": 2000,
+			"firstPlayerWinRate": 0.5455,
+			"winRates": [0.29, 0.71],
+			"decidedBy": {
+				"score": 0.96,
+				"combinations": 0.027,
+				"draw": 0.013
+			},
+			"margins": {
+				"median": 7,
+				"p90": 17,
+				"closeShare": 0.2605,
+				"medianRelative": 0.15555555555555556
+			},
+			"cards": [
+				{
+					"card": "socrates",
+					"played": 1948,
+					"winnerShare": 0.6658110882956879,
+					"neverScored": 0.030800821355236138
+				},
+				{
+					"card": "aristotle",
+					"played": 1946,
+					"winnerShare": 0.617934224049332,
+					"neverScored": 0.023638232271325797
+				},
+				{
+					"card": "socratic-school",
+					"played": 1474,
+					"winnerShare": 0.6095658073270014,
+					"neverScored": 0.17774762550881953
+				},
+				{
+					"card": "theophrastus",
+					"played": 1878,
+					"winnerShare": 0.5718849840255591,
+					"neverScored": 0.04898828541001065
+				},
+				{
+					"card": "being-is-one",
+					"played": 1900,
+					"winnerShare": 0.5565789473684211,
+					"neverScored": 0.05210526315789474
+				},
+				{
+					"card": "ionian-school",
+					"played": 1896,
+					"winnerShare": 0.553006329113924,
+					"neverScored": 0.04219409282700422
+				},
+				{
+					"card": "thales",
+					"played": 1919,
+					"winnerShare": 0.5523710265763419,
+					"neverScored": 0.05106826472120896
+				},
+				{
+					"card": "peripatetic-school",
+					"played": 1883,
+					"winnerShare": 0.5438130642591609,
+					"neverScored": 0.06585236325013277
+				},
+				{
+					"card": "four-causes",
+					"played": 1737,
+					"winnerShare": 0.542314335060449,
+					"neverScored": 0.08405296488198043
+				},
+				{
+					"card": "socratic-method",
+					"played": 1319,
+					"winnerShare": 0.5401819560272934,
+					"neverScored": 0.17816527672479152
+				},
+				{
+					"card": "pythagoras",
+					"played": 1777,
+					"winnerShare": 0.5362971299943725,
+					"neverScored": 0.08103545301069218
+				},
+				{
+					"card": "plato",
+					"played": 1901,
+					"winnerShare": 0.5355076275644398,
+					"neverScored": 0.055234087322461864
+				},
+				{
+					"card": "virtue-is-knowledge",
+					"played": 1267,
+					"winnerShare": 0.5347277032359905,
+					"neverScored": 0.18232044198895028
+				},
+				{
+					"card": "parmenides",
+					"played": 1764,
+					"winnerShare": 0.528344671201814,
+					"neverScored": 0.09863945578231292
+				},
+				{
+					"card": "heraclitus",
+					"played": 1767,
+					"winnerShare": 0.5260328239954726,
+					"neverScored": 0.0933786078098472
+				},
+				{
+					"card": "golden-mean",
+					"played": 1747,
+					"winnerShare": 0.5251860331997711,
+					"neverScored": 0.09502003434459072
+				},
+				{
+					"card": "anaximenes",
+					"played": 1903,
+					"winnerShare": 0.5194429847609038,
+					"neverScored": 0.05465055176037835
+				},
+				{
+					"card": "cratylus",
+					"played": 1705,
+					"winnerShare": 0.5167155425219941,
+					"neverScored": 0.09794721407624633
+				},
+				{
+					"card": "know-thyself",
+					"played": 1352,
+					"winnerShare": 0.5166420118343196,
+					"neverScored": 0.1989644970414201
+				},
+				{
+					"card": "categories-of-being",
+					"played": 1286,
+					"winnerShare": 0.5159409020217729,
+					"neverScored": 0.15241057542768274
+				},
+				{
+					"card": "anaximander",
+					"played": 1891,
+					"winnerShare": 0.5156002115282919,
+					"neverScored": 0.06345848757271286
+				},
+				{
+					"card": "zeno",
+					"played": 1682,
+					"winnerShare": 0.5104042806183116,
+					"neverScored": 0.07966706302021404
+				},
+				{
+					"card": "eleatic-school",
+					"played": 1841,
+					"winnerShare": 0.5092341118957089,
+					"neverScored": 0.05866376969038566
+				},
+				{
+					"card": "fire-as-symbol-of-change",
+					"played": 1755,
+					"winnerShare": 0.5071225071225072,
+					"neverScored": 0.09344729344729345
+				},
+				{
+					"card": "pythagorean-school",
+					"played": 1721,
+					"winnerShare": 0.5026147588611273,
+					"neverScored": 0.08192911098198721
+				},
+				{
+					"card": "pluralist-school",
+					"played": 1859,
+					"winnerShare": 0.5013448090371168,
+					"neverScored": 0.0521785906401291
+				},
+				{
+					"card": "philolaus",
+					"played": 1718,
+					"winnerShare": 0.5008731082654249,
+					"neverScored": 0.0779976717112922
+				},
+				{
+					"card": "heraclitean-school",
+					"played": 1709,
+					"winnerShare": 0.5,
+					"neverScored": 0.09362200117027501
+				},
+				{
+					"card": "melissus",
+					"played": 1700,
+					"winnerShare": 0.49205882352941177,
+					"neverScored": 0.10058823529411764
+				},
+				{
+					"card": "platonic-school",
+					"played": 1874,
+					"winnerShare": 0.49066168623265743,
+					"neverScored": 0.0432230522945571
+				},
+				{
+					"card": "numbers",
+					"played": 1755,
+					"winnerShare": 0.4877492877492878,
+					"neverScored": 0.09401709401709402
+				},
+				{
+					"card": "leucippus",
+					"played": 1786,
+					"winnerShare": 0.4795632698768197,
+					"neverScored": 0.093505039193729
+				},
+				{
+					"card": "strato",
+					"played": 1184,
+					"winnerShare": 0.46452702702702703,
+					"neverScored": 0.14780405405405406
+				},
+				{
+					"card": "thales-theorem",
+					"played": 1312,
+					"winnerShare": 0.45998475609756095,
+					"neverScored": 0.17759146341463414
+				},
+				{
+					"card": "water-as-primordial-principle",
+					"played": 1318,
+					"winnerShare": 0.44802731411229135,
+					"neverScored": 0.17905918057663125
+				},
+				{
+					"card": "speusippus",
+					"played": 1730,
+					"winnerShare": 0.44653179190751446,
+					"neverScored": 0.12312138728323699
+				},
+				{
+					"card": "theory-of-forms",
+					"played": 1342,
+					"winnerShare": 0.4463487332339791,
+					"neverScored": 0.16095380029806258
+				},
+				{
+					"card": "democritus",
+					"played": 1720,
+					"winnerShare": 0.4441860465116279,
+					"neverScored": 0.08953488372093023
+				},
+				{
+					"card": "allegory-of-the-cave",
+					"played": 1272,
+					"winnerShare": 0.4430031446540881,
+					"neverScored": 0.18160377358490565
+				},
+				{
+					"card": "atom",
+					"played": 1742,
+					"winnerShare": 0.439150401836969,
+					"neverScored": 0.08840413318025259
+				},
+				{
+					"card": "discovery-of-anaximenes",
+					"played": 1319,
+					"winnerShare": 0.4313874147081122,
+					"neverScored": 0.17968157695223655
+				},
+				{
+					"card": "xenocrates",
+					"played": 1731,
+					"winnerShare": 0.4306759098786828,
+					"neverScored": 0.12247255921432698
+				},
+				{
+					"card": "anaxagoras",
+					"played": 1718,
+					"winnerShare": 0.4266589057043073,
+					"neverScored": 0.10244470314318975
+				},
+				{
+					"card": "apeiron",
+					"played": 1305,
+					"winnerShare": 0.42452107279693485,
+					"neverScored": 0.1839080459770115
+				},
+				{
+					"card": "air",
+					"played": 1364,
+					"winnerShare": 0.41348973607038125,
+					"neverScored": 0.19281524926686217
+				},
+				{
+					"card": "first-western-cartographer",
+					"played": 1316,
+					"winnerShare": 0.40425531914893614,
+					"neverScored": 0.19300911854103345
+				},
+				{
+					"card": "art-is-founded-on-reason",
+					"played": 1319,
+					"winnerShare": 0.3938589840788476,
+					"neverScored": 0.20318423047763456
+				},
+				{
+					"card": "homoeomeria",
+					"played": 1309,
+					"winnerShare": 0.36707410236822,
+					"neverScored": 0.173414820473644
+				},
+				{
+					"card": "unity-and-duality",
+					"played": 1339,
+					"winnerShare": 0.35660941000746826,
+					"neverScored": 0.18670649738610903
+				}
+			],
+			"schools": [
+				{
+					"school": "ionian-school",
+					"completedShare": 0.1685
+				},
+				{
+					"school": "pythagorean-school",
+					"completedShare": 0.3635
+				},
+				{
+					"school": "heraclitean-school",
+					"completedShare": 0.361
+				},
+				{
+					"school": "eleatic-school",
+					"completedShare": 0.2015
+				},
+				{
+					"school": "pluralist-school",
+					"completedShare": 0.2085
+				},
+				{
+					"school": "socratic-school",
+					"completedShare": 0.606
+				},
+				{
+					"school": "platonic-school",
+					"completedShare": 0.184
+				},
+				{
+					"school": "peripatetic-school",
+					"completedShare": 0.196
+				}
+			],
+			"points": {
+				"school": 0.15180994677663812,
+				"founder": 0.1658736033273413,
+				"idea": 0.5478481548059638,
+				"completeSchool": 0.13446829509005676,
+				"compensation": 0
+			},
+			"pacing": {
+				"playedNothingPerGame": 0,
+				"agoraDrawShare": 0.42896153846153845
+			},
+			"handLimit": {
+				"gamesWithDiscard": 0,
+				"discardsPerGame": 0
+			},
+			"combinationsPerGame": {
+				"school": 6.4605,
+				"founder": 4.706,
+				"idea": 15.543
+			}
+		},
+		{
+			"pairing": ["normal", "hard"],
+			"games": 2000,
+			"firstPlayerWinRate": 0.5755,
+			"winRates": [0.452, 0.548],
+			"decidedBy": {
+				"score": 0.958,
+				"combinations": 0.026,
+				"draw": 0.016
+			},
+			"margins": {
+				"median": 7,
+				"p90": 16,
+				"closeShare": 0.268,
+				"medianRelative": 0.16035714285714286
+			},
+			"cards": [
+				{
+					"card": "socrates",
+					"played": 1969,
+					"winnerShare": 0.6724225495175216,
+					"neverScored": 0.055865921787709494
+				},
+				{
+					"card": "aristotle",
+					"played": 1959,
+					"winnerShare": 0.6248085758039816,
+					"neverScored": 0.03573251659009699
+				},
+				{
+					"card": "socratic-school",
+					"played": 1548,
+					"winnerShare": 0.5914082687338501,
+					"neverScored": 0.32751937984496127
+				},
+				{
+					"card": "theophrastus",
+					"played": 1904,
+					"winnerShare": 0.5659138655462185,
+					"neverScored": 0.05934873949579832
+				},
+				{
+					"card": "thales",
+					"played": 1936,
+					"winnerShare": 0.56275826446281,
+					"neverScored": 0.09194214876033058
+				},
+				{
+					"card": "being-is-one",
+					"played": 1905,
+					"winnerShare": 0.5448818897637795,
+					"neverScored": 0.05879265091863517
+				},
+				{
+					"card": "peripatetic-school",
+					"played": 1904,
+					"winnerShare": 0.5414915966386554,
+					"neverScored": 0.08403361344537816
+				},
+				{
+					"card": "four-causes",
+					"played": 1755,
+					"winnerShare": 0.5401709401709401,
+					"neverScored": 0.11794871794871795
+				},
+				{
+					"card": "ionian-school",
+					"played": 1891,
+					"winnerShare": 0.5399259650978319,
+					"neverScored": 0.06927551560021153
+				},
+				{
+					"card": "plato",
+					"played": 1923,
+					"winnerShare": 0.53068122724909,
+					"neverScored": 0.09308372334893396
+				},
+				{
+					"card": "anaximenes",
+					"played": 1925,
+					"winnerShare": 0.5306493506493507,
+					"neverScored": 0.10233766233766234
+				},
+				{
+					"card": "heraclitus",
+					"played": 1814,
+					"winnerShare": 0.5305953693495039,
+					"neverScored": 0.1328555678059537
+				},
+				{
+					"card": "anaximander",
+					"played": 1945,
+					"winnerShare": 0.5275064267352185,
+					"neverScored": 0.10179948586118252
+				},
+				{
+					"card": "pythagoras",
+					"played": 1800,
+					"winnerShare": 0.52,
+					"neverScored": 0.11222222222222222
+				},
+				{
+					"card": "heraclitean-school",
+					"played": 1702,
+					"winnerShare": 0.5161574618096357,
+					"neverScored": 0.10693301997649823
+				},
+				{
+					"card": "golden-mean",
+					"played": 1759,
+					"winnerShare": 0.5159181353041501,
+					"neverScored": 0.11654349061967027
+				},
+				{
+					"card": "parmenides",
+					"played": 1777,
+					"winnerShare": 0.5120990433314575,
+					"neverScored": 0.12267867191896455
+				},
+				{
+					"card": "eleatic-school",
+					"played": 1880,
+					"winnerShare": 0.511968085106383,
+					"neverScored": 0.0601063829787234
+				},
+				{
+					"card": "philolaus",
+					"played": 1767,
+					"winnerShare": 0.5045274476513866,
+					"neverScored": 0.10639501980758348
+				},
+				{
+					"card": "zeno",
+					"played": 1739,
+					"winnerShare": 0.5025876940770557,
+					"neverScored": 0.09833237492811961
+				},
+				{
+					"card": "categories-of-being",
+					"played": 1243,
+					"winnerShare": 0.500402252614642,
+					"neverScored": 0.22123893805309736
+				},
+				{
+					"card": "pluralist-school",
+					"played": 1872,
+					"winnerShare": 0.500267094017094,
+					"neverScored": 0.06891025641025642
+				},
+				{
+					"card": "cratylus",
+					"played": 1766,
+					"winnerShare": 0.5,
+					"neverScored": 0.13080407701019253
+				},
+				{
+					"card": "platonic-school",
+					"played": 1886,
+					"winnerShare": 0.4992046659597031,
+					"neverScored": 0.07423117709437964
+				},
+				{
+					"card": "leucippus",
+					"played": 1806,
+					"winnerShare": 0.4988925802879291,
+					"neverScored": 0.11904761904761904
+				},
+				{
+					"card": "virtue-is-knowledge",
+					"played": 1273,
+					"winnerShare": 0.4988216810683425,
+					"neverScored": 0.2545168892380204
+				},
+				{
+					"card": "pythagorean-school",
+					"played": 1742,
+					"winnerShare": 0.49799081515499427,
+					"neverScored": 0.10218140068886337
+				},
+				{
+					"card": "know-thyself",
+					"played": 1272,
+					"winnerShare": 0.49410377358490565,
+					"neverScored": 0.23977987421383648
+				},
+				{
+					"card": "socratic-method",
+					"played": 1263,
+					"winnerShare": 0.49406175771971494,
+					"neverScored": 0.2367379255740301
+				},
+				{
+					"card": "fire-as-symbol-of-change",
+					"played": 1749,
+					"winnerShare": 0.48427672955974843,
+					"neverScored": 0.1126357918810749
+				},
+				{
+					"card": "numbers",
+					"played": 1733,
+					"winnerShare": 0.483266012694749,
+					"neverScored": 0.10963646855164455
+				},
+				{
+					"card": "melissus",
+					"played": 1726,
+					"winnerShare": 0.4762456546929316,
+					"neverScored": 0.10254924681344148
+				},
+				{
+					"card": "democritus",
+					"played": 1734,
+					"winnerShare": 0.46424452133794697,
+					"neverScored": 0.11361014994232987
+				},
+				{
+					"card": "anaxagoras",
+					"played": 1761,
+					"winnerShare": 0.46223736513344693,
+					"neverScored": 0.1470755252697331
+				},
+				{
+					"card": "strato",
+					"played": 1214,
+					"winnerShare": 0.4592257001647446,
+					"neverScored": 0.214168039538715
+				},
+				{
+					"card": "atom",
+					"played": 1745,
+					"winnerShare": 0.45816618911174783,
+					"neverScored": 0.10716332378223496
+				},
+				{
+					"card": "theory-of-forms",
+					"played": 1268,
+					"winnerShare": 0.4522870662460568,
+					"neverScored": 0.22318611987381703
+				},
+				{
+					"card": "thales-theorem",
+					"played": 1283,
+					"winnerShare": 0.45167575993764614,
+					"neverScored": 0.23460639127045985
+				},
+				{
+					"card": "speusippus",
+					"played": 1775,
+					"winnerShare": 0.44929577464788734,
+					"neverScored": 0.17577464788732394
+				},
+				{
+					"card": "xenocrates",
+					"played": 1762,
+					"winnerShare": 0.44721906923950056,
+					"neverScored": 0.1674233825198638
+				},
+				{
+					"card": "discovery-of-anaximenes",
+					"played": 1290,
+					"winnerShare": 0.43914728682170545,
+					"neverScored": 0.2317829457364341
+				},
+				{
+					"card": "water-as-primordial-principle",
+					"played": 1206,
+					"winnerShare": 0.43076285240464346,
+					"neverScored": 0.22056384742951907
+				},
+				{
+					"card": "allegory-of-the-cave",
+					"played": 1270,
+					"winnerShare": 0.4283464566929134,
+					"neverScored": 0.24645669291338582
+				},
+				{
+					"card": "apeiron",
+					"played": 1232,
+					"winnerShare": 0.4212662337662338,
+					"neverScored": 0.2418831168831169
+				},
+				{
+					"card": "air",
+					"played": 1285,
+					"winnerShare": 0.41361867704280153,
+					"neverScored": 0.23268482490272374
+				},
+				{
+					"card": "first-western-cartographer",
+					"played": 1241,
+					"winnerShare": 0.4125705076551168,
+					"neverScored": 0.24174053182917002
+				},
+				{
+					"card": "homoeomeria",
+					"played": 1276,
+					"winnerShare": 0.4004702194357367,
+					"neverScored": 0.2304075235109718
+				},
+				{
+					"card": "art-is-founded-on-reason",
+					"played": 1233,
+					"winnerShare": 0.39983779399837793,
+					"neverScored": 0.25385239253852393
+				},
+				{
+					"card": "unity-and-duality",
+					"played": 1292,
+					"winnerShare": 0.375,
+					"neverScored": 0.23839009287925697
+				}
+			],
+			"schools": [
+				{
+					"school": "ionian-school",
+					"completedShare": 0.14
+				},
+				{
+					"school": "pythagorean-school",
+					"completedShare": 0.316
+				},
+				{
+					"school": "heraclitean-school",
+					"completedShare": 0.312
+				},
+				{
+					"school": "eleatic-school",
+					"completedShare": 0.163
+				},
+				{
+					"school": "pluralist-school",
+					"completedShare": 0.1655
+				},
+				{
+					"school": "socratic-school",
+					"completedShare": 0.5205
+				},
+				{
+					"school": "platonic-school",
+					"completedShare": 0.1535
+				},
+				{
+					"school": "peripatetic-school",
+					"completedShare": 0.146
+				}
+			],
+			"points": {
+				"school": 0.16063174858984688,
+				"founder": 0.16548589846897663,
+				"idea": 0.5503368251410153,
+				"completeSchool": 0.12354552780016116,
+				"compensation": 0
+			},
+			"pacing": {
+				"playedNothingPerGame": 0,
+				"agoraDrawShare": 0.254474358974359
+			},
+			"handLimit": {
+				"gamesWithDiscard": 0,
+				"discardsPerGame": 0
+			},
+			"combinationsPerGame": {
+				"school": 6.2295,
+				"founder": 4.2785,
+				"idea": 14.2285
+			}
+		},
+		{
+			"pairing": ["easy", "hard"],
+			"games": 2000,
+			"firstPlayerWinRate": 0.5435,
+			"winRates": [0.22, 0.78],
+			"decidedBy": {
+				"score": 0.969,
+				"combinations": 0.022,
+				"draw": 0.009
+			},
+			"margins": {
+				"median": 8,
+				"p90": 20,
+				"closeShare": 0.209,
+				"medianRelative": 0.19047619047619047
+			},
+			"cards": [
+				{
+					"card": "socrates",
+					"played": 1958,
+					"winnerShare": 0.6682839632277835,
+					"neverScored": 0.04034729315628192
+				},
+				{
+					"card": "socratic-school",
+					"played": 1469,
+					"winnerShare": 0.6545268890401634,
+					"neverScored": 0.27365554799183117
+				},
+				{
+					"card": "aristotle",
+					"played": 1955,
+					"winnerShare": 0.639386189258312,
+					"neverScored": 0.04143222506393862
+				},
+				{
+					"card": "theophrastus",
+					"played": 1886,
+					"winnerShare": 0.6007423117709438,
+					"neverScored": 0.0535524920466596
+				},
+				{
+					"card": "being-is-one",
+					"played": 1885,
+					"winnerShare": 0.5790450928381963,
+					"neverScored": 0.060477453580901855
+				},
+				{
+					"card": "thales",
+					"played": 1927,
+					"winnerShare": 0.5669434353918007,
+					"neverScored": 0.06746237675142709
+				},
+				{
+					"card": "ionian-school",
+					"played": 1879,
+					"winnerShare": 0.55747738158595,
+					"neverScored": 0.05907397551889303
+				},
+				{
+					"card": "plato",
+					"played": 1914,
+					"winnerShare": 0.5491118077324973,
+					"neverScored": 0.08568443051201671
+				},
+				{
+					"card": "four-causes",
+					"played": 1728,
+					"winnerShare": 0.5486111111111112,
+					"neverScored": 0.11053240740740741
+				},
+				{
+					"card": "anaximander",
+					"played": 1897,
+					"winnerShare": 0.5416447021613073,
+					"neverScored": 0.07749077490774908
+				},
+				{
+					"card": "peripatetic-school",
+					"played": 1882,
+					"winnerShare": 0.5401168969181721,
+					"neverScored": 0.07066950053134963
+				},
+				{
+					"card": "anaximenes",
+					"played": 1904,
+					"winnerShare": 0.5341386554621849,
+					"neverScored": 0.07720588235294118
+				},
+				{
+					"card": "heraclitus",
+					"played": 1786,
+					"winnerShare": 0.5319148936170213,
+					"neverScored": 0.11814109742441209
+				},
+				{
+					"card": "pluralist-school",
+					"played": 1832,
+					"winnerShare": 0.5237445414847162,
+					"neverScored": 0.06604803493449782
+				},
+				{
+					"card": "golden-mean",
+					"played": 1775,
+					"winnerShare": 0.5228169014084507,
+					"neverScored": 0.12450704225352113
+				},
+				{
+					"card": "pythagoras",
+					"played": 1783,
+					"winnerShare": 0.5207515423443634,
+					"neverScored": 0.10095344924284913
+				},
+				{
+					"card": "eleatic-school",
+					"played": 1840,
+					"winnerShare": 0.5201086956521739,
+					"neverScored": 0.05923913043478261
+				},
+				{
+					"card": "parmenides",
+					"played": 1776,
+					"winnerShare": 0.5146396396396397,
+					"neverScored": 0.125
+				},
+				{
+					"card": "platonic-school",
+					"played": 1884,
+					"winnerShare": 0.5127388535031847,
+					"neverScored": 0.05626326963906582
+				},
+				{
+					"card": "socratic-method",
+					"played": 1253,
+					"winnerShare": 0.509976057462091,
+					"neverScored": 0.2266560255387071
+				},
+				{
+					"card": "virtue-is-knowledge",
+					"played": 1256,
+					"winnerShare": 0.5095541401273885,
+					"neverScored": 0.23248407643312102
+				},
+				{
+					"card": "heraclitean-school",
+					"played": 1705,
+					"winnerShare": 0.4991202346041056,
+					"neverScored": 0.10381231671554252
+				},
+				{
+					"card": "philolaus",
+					"played": 1757,
+					"winnerShare": 0.49886169607285147,
+					"neverScored": 0.09618668184405237
+				},
+				{
+					"card": "pythagorean-school",
+					"played": 1722,
+					"winnerShare": 0.49825783972125437,
+					"neverScored": 0.08710801393728224
+				},
+				{
+					"card": "cratylus",
+					"played": 1722,
+					"winnerShare": 0.49825783972125437,
+					"neverScored": 0.11498257839721254
+				},
+				{
+					"card": "zeno",
+					"played": 1735,
+					"winnerShare": 0.4974063400576369,
+					"neverScored": 0.10605187319884726
+				},
+				{
+					"card": "categories-of-being",
+					"played": 1276,
+					"winnerShare": 0.49490595611285265,
+					"neverScored": 0.20689655172413793
+				},
+				{
+					"card": "melissus",
+					"played": 1734,
+					"winnerShare": 0.49163783160322955,
+					"neverScored": 0.1118800461361015
+				},
+				{
+					"card": "know-thyself",
+					"played": 1305,
+					"winnerShare": 0.4888888888888889,
+					"neverScored": 0.24291187739463602
+				},
+				{
+					"card": "leucippus",
+					"played": 1802,
+					"winnerShare": 0.47641509433962265,
+					"neverScored": 0.10932297447280799
+				},
+				{
+					"card": "numbers",
+					"played": 1751,
+					"winnerShare": 0.4688749286122216,
+					"neverScored": 0.10279840091376356
+				},
+				{
+					"card": "fire-as-symbol-of-change",
+					"played": 1751,
+					"winnerShare": 0.46601941747572817,
+					"neverScored": 0.10336950314106225
+				},
+				{
+					"card": "democritus",
+					"played": 1738,
+					"winnerShare": 0.4579976985040276,
+					"neverScored": 0.10874568469505179
+				},
+				{
+					"card": "strato",
+					"played": 1247,
+					"winnerShare": 0.45629510825982356,
+					"neverScored": 0.19727345629510826
+				},
+				{
+					"card": "thales-theorem",
+					"played": 1293,
+					"winnerShare": 0.45359628770301624,
+					"neverScored": 0.23588553750966745
+				},
+				{
+					"card": "atom",
+					"played": 1744,
+					"winnerShare": 0.4481077981651376,
+					"neverScored": 0.10206422018348624
+				},
+				{
+					"card": "theory-of-forms",
+					"played": 1299,
+					"winnerShare": 0.4449576597382602,
+					"neverScored": 0.2063125481139338
+				},
+				{
+					"card": "xenocrates",
+					"played": 1753,
+					"winnerShare": 0.43639475185396465,
+					"neverScored": 0.1374786081003993
+				},
+				{
+					"card": "water-as-primordial-principle",
+					"played": 1296,
+					"winnerShare": 0.4332561728395062,
+					"neverScored": 0.22530864197530864
+				},
+				{
+					"card": "anaxagoras",
+					"played": 1755,
+					"winnerShare": 0.4324786324786325,
+					"neverScored": 0.12991452991452992
+				},
+				{
+					"card": "speusippus",
+					"played": 1755,
+					"winnerShare": 0.4304843304843305,
+					"neverScored": 0.14074074074074075
+				},
+				{
+					"card": "allegory-of-the-cave",
+					"played": 1270,
+					"winnerShare": 0.4248031496062992,
+					"neverScored": 0.24173228346456693
+				},
+				{
+					"card": "apeiron",
+					"played": 1310,
+					"winnerShare": 0.4232824427480916,
+					"neverScored": 0.26183206106870227
+				},
+				{
+					"card": "discovery-of-anaximenes",
+					"played": 1296,
+					"winnerShare": 0.41782407407407407,
+					"neverScored": 0.23148148148148148
+				},
+				{
+					"card": "first-western-cartographer",
+					"played": 1306,
+					"winnerShare": 0.40888208269525267,
+					"neverScored": 0.24042879019908117
+				},
+				{
+					"card": "air",
+					"played": 1290,
+					"winnerShare": 0.398062015503876,
+					"neverScored": 0.24728682170542635
+				},
+				{
+					"card": "unity-and-duality",
+					"played": 1348,
+					"winnerShare": 0.3672106824925816,
+					"neverScored": 0.23887240356083086
+				},
+				{
+					"card": "art-is-founded-on-reason",
+					"played": 1275,
+					"winnerShare": 0.3596078431372549,
+					"neverScored": 0.23450980392156862
+				},
+				{
+					"card": "homoeomeria",
+					"played": 1296,
+					"winnerShare": 0.3557098765432099,
+					"neverScored": 0.2183641975308642
+				}
+			],
+			"schools": [
+				{
+					"school": "ionian-school",
+					"completedShare": 0.167
+				},
+				{
+					"school": "pythagorean-school",
+					"completedShare": 0.3395
+				},
+				{
+					"school": "heraclitean-school",
+					"completedShare": 0.323
+				},
+				{
+					"school": "eleatic-school",
+					"completedShare": 0.172
+				},
+				{
+					"school": "pluralist-school",
+					"completedShare": 0.169
+				},
+				{
+					"school": "socratic-school",
+					"completedShare": 0.5335
+				},
+				{
+					"school": "platonic-school",
+					"completedShare": 0.1525
+				},
+				{
+					"school": "peripatetic-school",
+					"completedShare": 0.169
+				}
+			],
+			"points": {
+				"school": 0.15883039760957177,
+				"founder": 0.16502617669583558,
+				"idea": 0.5489949906466962,
+				"completeSchool": 0.12714843504789644,
+				"compensation": 0
+			},
+			"pacing": {
+				"playedNothingPerGame": 0,
+				"agoraDrawShare": 0.3979102564102564
+			},
+			"handLimit": {
+				"gamesWithDiscard": 0,
+				"discardsPerGame": 0
+			},
+			"combinationsPerGame": {
+				"school": 6.3255,
+				"founder": 4.3815,
+				"idea": 14.576
+			}
+		}
+	],
+	"gates": [
+		{
+			"gate": 1,
+			"name": "The first player wins 45–55% of games",
+			"target": "45–55%",
+			"measured": "56.5%",
+			"status": "fail"
+		},
+		{
+			"gate": 2,
+			"name": "At least 25% of games within 3 points, median margin at most 20% of the winner's score",
+			"target": "≥ 25%, ≤ 20%",
+			"measured": "27.6% within 3 points, median margin 16.7% of the winner's score",
+			"status": "pass"
+		},
+		{
+			"gate": 3,
+			"name": "Normal beats Easy at least 75%, Hard beats Normal at least 60%",
+			"target": "≥ 75%, ≥ 60%",
+			"measured": "Normal beats Easy 71.0%, Hard beats Normal 54.8%",
+			"status": "fail"
+		},
+		{
+			"gate": 4,
+			"name": "No Card is in the winner's Area in over 70% of the games it was played",
+			"target": "≤ 70%",
+			"measured": "highest: socrates, 70.9% of 1964 games",
+			"status": "fail"
+		},
+		{
+			"gate": 5,
+			"name": "Every School is completed in at least 3% of games",
+			"target": "≥ 3%",
+			"measured": "lowest: peripatetic-school, 11.8%",
+			"status": "pass"
+		},
+		{
+			"gate": 6,
+			"name": "No Combination type makes up over 60% of points",
+			"target": "≤ 60%",
+			"measured": "highest: Philosopher + Idea, 54.8%",
+			"status": "pass"
+		}
+	]
+}
