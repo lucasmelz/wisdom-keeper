@@ -181,6 +181,32 @@ describe("gate 3: each difficulty beats the one below it", () => {
 		});
 	});
 
+	it("counts a draw as no win for either", () => {
+		const games = [
+			...matchup("easy", "normal", 75).slice(0, 75),
+			...times(25, game({ winner: null, difficulties: ["easy", "normal"] })),
+		];
+		expect(
+			gate(
+				3,
+				[["easy", "normal"], games],
+				[["normal", "hard"], matchup("normal", "hard", 60)],
+			).measured,
+		).toBe("Normal beats Easy 75.0%, Hard beats Normal 60.0%");
+		const fewer = [
+			...games.slice(0, 74),
+			game({ winner: null, difficulties: ["easy", "normal"] }),
+			...games.slice(75),
+		];
+		expect(
+			gate(
+				3,
+				[["easy", "normal"], fewer],
+				[["normal", "hard"], matchup("normal", "hard", 60)],
+			).status,
+		).toBe("fail");
+	});
+
 	it("is skipped without both cross-level matchups", () => {
 		expect(
 			gate(3, [["easy", "normal"], matchup("easy", "normal", 75)]).status,
@@ -207,6 +233,15 @@ describe("gate 4: no Card is in the winner's Area in over 70% of the games it wa
 
 	it("fails over 70%", () => {
 		expect(gate(4, [hardMirror, games(71)]).status).toBe("fail");
+	});
+
+	it("counts a drawn game as one without a winner", () => {
+		// In the winner's Area in 70 games and in a drawn game's Area in 30.
+		const drawn = game({ winner: null, sides: [{ area: ["plato"] }, {}] });
+		const records = [...games(70).slice(0, 70), ...times(30, drawn)];
+		expect(gate(4, [hardMirror, records]).measured).toBe(
+			"highest: plato, 70.0% of 100 games",
+		);
 	});
 });
 

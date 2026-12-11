@@ -29,3 +29,10 @@ describe("playGame", () => {
 		);
 	});
 });
+
+describe("who goes first", () => {
+	it("is always Seat 0, so swapping the seats swaps who starts", () => {
+		for (const seed of [1, 2, 3, 4, 5, 6])
+			expect(playGame(seed, ["easy", "hard"], defaultRules).firstSeat).toBe(0);
+	});
+});

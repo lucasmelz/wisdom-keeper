@@ -16,8 +16,9 @@ import {
 
 // One seeded Computer-vs-Computer game, played to the end through the
 // engine's public interface and boiled down to what the balance gates
-// measure. Each Computer's generator comes from the seed the way the table's
-// does, so the seed and the two difficulties replay the game exactly.
+// measure. Seat 0 always goes first, so whoever schedules the games decides
+// who starts. Each Computer's generator comes from the seed the way the
+// table's does, so the seed and the two difficulties replay the game exactly.
 
 /** How one side did, and how it played. */
 type SideRecord = {
@@ -47,13 +48,13 @@ type GameRecord = {
 	sides: [SideRecord, SideRecord];
 };
 
-/** Plays one game with these difficulties in Seat 0 and Seat 1. */
+/** Plays one game with these difficulties in Seat 0 (first) and Seat 1. */
 const playGame = (
 	seed: number,
 	difficulties: [Difficulty, Difficulty],
 	rules: RulesConfig,
 ): GameRecord => {
-	let state: GameState = createGame(seed, rules);
+	let state: GameState = createGame(seed, rules, { firstSeat: 0 });
 	const rngs = [computerRng(seed, 0), computerRng(seed, 1)];
 	const counts = [0, 1].map(() => ({
 		playedNothing: 0,

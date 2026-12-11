@@ -5,7 +5,7 @@ import type { GameRecord } from "./play";
 // What a batch of games measures, and the six balance gates the measures are
 // checked against (issue #21).
 
-/** The two difficulties of a matchup: the first in Seat 0 on even games. */
+/** The two difficulties of a matchup; each goes first in half its games. */
 type Pairing = [Difficulty, Difficulty];
 
 /** Where points come from: each Combination type, and the rest. */
@@ -36,8 +36,8 @@ type MatchupStats = {
 	/** Games the first player won, a draw counting half. */
 	firstPlayerWinRate: number;
 	/**
-	 * Games each difficulty of the pairing won, a draw counting half. In a
-	 * mirror both are Seat 0's.
+	 * Share of games each difficulty of the pairing won; a draw is no win. In
+	 * a mirror both are Seat 0's.
 	 */
 	winRates: [number, number];
 	/** Share of games settled on score, by the tiebreak, or drawn. */
@@ -52,7 +52,7 @@ type MatchupStats = {
 	};
 	/**
 	 * Every Card played in at least one game: in how many, and how often it
-	 * was in the winner's Area (a draw counting half) or scored nothing.
+	 * was in the winner's Area (never in a draw) or scored nothing.
 	 * Highest winner's share first.
 	 */
 	cards: {
@@ -96,6 +96,9 @@ const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
 /** A side's share of a game's win: 1 for a win, ½ for a draw. */
 const winShare = (game: GameRecord, seat: number) =>
 	game.winner === null ? 0.5 : game.winner === seat ? 1 : 0;
+
+/** 1 when the side won the game, 0 for a loss or a draw. */
+const won = (game: GameRecord, seat: number) => (game.winner === seat ? 1 : 0);
 
 const mean = (values: number[]) =>
 	values.length === 0
@@ -147,7 +150,7 @@ const cardStats = (games: GameRecord[]): MatchupStats["cards"] => {
 			for (const card of side.area) {
 				const entry = tally.get(card) ?? { played: 0, won: 0, neverScored: 0 };
 				entry.played += 1;
-				entry.won += winShare(game, seat);
+				entry.won += won(game, seat);
 				if (!scored.has(card)) entry.neverScored += 1;
 				tally.set(card, entry);
 			}
@@ -210,7 +213,7 @@ const measure = (pairing: Pairing, games: GameRecord[]): MatchupStats => {
 		winRates: [0, 1].map((index) =>
 			mean(
 				games.map((game) =>
-					winShare(
+					won(
 						game,
 						game.sides.findIndex((side) => side.difficulty === pairing[index]),
 					),
@@ -273,9 +276,12 @@ const measure = (pairing: Pairing, games: GameRecord[]): MatchupStats => {
 const samePairing = (a: Pairing, b: Pairing) =>
 	(a[0] === b[0] && a[1] === b[1]) || (a[0] === b[1] && a[1] === b[0]);
 
+/** The matchup of these two difficulties, in either order, if it was played. */
+const findMatchup = (matchups: MatchupStats[], pairing: Pairing) =>
+	matchups.find((stats) => samePairing(stats.pairing, pairing));
+
 const checkGates = (matchups: MatchupStats[]): GateResult[] => {
-	const find = (pairing: Pairing) =>
-		matchups.find((stats) => samePairing(stats.pairing, pairing));
+	const find = (pairing: Pairing) => findMatchup(matchups, pairing);
 	const hard = find(["hard", "hard"]);
 	const skipped = (gate: number, name: string, target: string, needs: string) =>
 		({
@@ -398,5 +404,5 @@ const checkGates = (matchups: MatchupStats[]): GateResult[] => {
 	return [gate1(), gate2(), gate3(), gate4(), gate5(), gate6()];
 };
 
-export { checkGates, measure, pointSourceNames };
+export { checkGates, findMatchup, measure, percent, pointSourceNames };
 export type { GateResult, MatchupStats, Pairing, PointSource };

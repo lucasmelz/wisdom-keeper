@@ -47,7 +47,8 @@ const defaultOptions: BalanceOptions = {
 /**
  * The games of one pairing: game `i` is dealt from seed `firstSeed + i`, with
  * the pairing's first difficulty in Seat 0 on even games and in Seat 1 on odd
- * ones. A seed and its seats replay that game exactly.
+ * ones. Seat 0 goes first, so each difficulty starts half the games. A seed
+ * and its seats replay that game exactly.
  */
 const schedule = (
 	pairing: Pairing,
