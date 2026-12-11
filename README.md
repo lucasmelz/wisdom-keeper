@@ -21,4 +21,7 @@ npm run typecheck  # tsc -b
 npm test           # Vitest
 npm run build      # production build in dist/
 npm run check:dist # after a build: dist/ works from a sub-path
+npm run balance    # Computer-vs-Computer balance gates, by hand (not in CI)
 ```
+
+`npm run balance` plays 2,000 seeded games for each pairing of Computer difficulties and checks them against the six balance gates. It prints the report and saves it to `docs/balance/<date>.md` (and `.json`) with the seeds and rules config it ran with. `npm run balance -- --help` lists its options, such as `--games 200` for a quick run.

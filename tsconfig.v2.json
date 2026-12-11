@@ -20,6 +20,7 @@
 		"src/online",
 		"src/gallery",
 		"src/shared",
-		"src/test"
+		"src/test",
+		"src/balance"
 	]
 }
