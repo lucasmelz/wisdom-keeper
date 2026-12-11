@@ -1,12 +1,11 @@
-import { Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 import { themeColor } from "../shared/themeColor";
 
 // A shining glow around a Card on the Versus table: a soft halo fading out
-// from its edges, a brighter rim close in, a slow pulse and a few drifting
-// sparkles. It is drawn in the Card's own space, just behind its front.
+// from its edges, a brighter rim close in and a slow pulse. It is drawn in
+// the Card's own space, just behind its front.
 
 /** A Card before its scale, and how far the halo reaches past its edges. */
 const cardWidth = 5;
@@ -64,7 +63,7 @@ const glowPictures = () => {
 type CardGlowProps = {
 	/** A theme colour: "accent" for yours, "opponent" for the Computer's. */
 	color: "accent" | "opponent";
-	/** Still and without sparkles when motion is reduced. */
+	/** Still, without the pulse, when motion is reduced. */
 	reducedMotion: boolean;
 	/** How far in front of the Card's centre its front is; the glow sits just behind. */
 	depth?: number;
@@ -79,7 +78,7 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 	useFrame(({ clock }) => {
 		if (reducedMotion) return;
 		const beat = (Math.sin(clock.elapsedTime * 3.2) + 1) / 2;
-		if (haloMaterial.current) haloMaterial.current.opacity = 0.75 + 0.25 * beat;
+		if (haloMaterial.current) haloMaterial.current.opacity = 0.6 + 0.2 * beat;
 		group.current?.scale.setScalar(1 + 0.04 * beat);
 	});
 
@@ -93,7 +92,7 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 						map={halo}
 						color={tint}
 						transparent
-						opacity={1}
+						opacity={0.8}
 						depthWrite={false}
 						toneMapped={false}
 						side={THREE.DoubleSide}
@@ -107,22 +106,12 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 						map={rim}
 						color={themeColor("ink-50")}
 						transparent
-						opacity={0.9}
+						opacity={0.72}
 						depthWrite={false}
 						toneMapped={false}
 						side={THREE.DoubleSide}
 					/>
 				</mesh>
-			)}
-			{!reducedMotion && (
-				<Sparkles
-					count={28}
-					scale={[haloWidth, haloHeight, 2]}
-					size={9}
-					speed={0.6}
-					noise={1}
-					color={tint}
-				/>
 			)}
 		</group>
 	);
