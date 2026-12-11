@@ -13,6 +13,7 @@ import { Card } from "../shared/Card";
 import { uiFont } from "../shared/look";
 import { themeColor } from "../shared/themeColor";
 import { useCardDisplay } from "../shared/useCardDisplay";
+import { CardGlow } from "./CardGlow";
 import type { DragSource } from "./computerGame";
 import {
 	type DropZone,
@@ -317,35 +318,27 @@ const TableCard = ({
 				onClick?.();
 			}}
 		>
-			<Card
-				{...display}
-				highlight={glow !== null}
-				highlightColor={glow ? themeColor(glow) : undefined}
-			/>
+			<Card {...display} />
+			{glow && <CardGlow color={glow} reducedMotion={reducedMotion} />}
 		</group>
 	);
 };
 
 /**
- * A Card's back alone: near-black with a light ϕ, and a yellow glow around
- * it like a Card's. Like a Card's own back it faces away (−z), so it lies
+ * A Card's back alone: near-black with a light ϕ, and a glow around it
+ * like a Card's. Like a Card's own back it faces away (−z), so it lies
  * face down in the same place.
  */
-const CardBack = ({ glow = false }: { glow?: boolean }) => (
+const CardBack = ({
+	glow = false,
+	reducedMotion = false,
+}: {
+	glow?: boolean;
+	reducedMotion?: boolean;
+}) => (
 	<group rotation={[0, Math.PI, 0]}>
 		{glow && (
-			<mesh position={[0, 0, 0.119]}>
-				<planeGeometry args={[cardWidth + 0.2, cardHeight + 0.2]} />
-				<meshStandardMaterial
-					color={themeColor("accent")}
-					emissive={themeColor("accent")}
-					emissiveIntensity={2}
-					toneMapped={false}
-					transparent
-					opacity={0.8}
-					side={THREE.DoubleSide}
-				/>
-			</mesh>
+			<CardGlow color="accent" reducedMotion={reducedMotion} depth={0.115} />
 		)}
 		<mesh position={[0, 0, 0.12]}>
 			<planeGeometry args={[cardWidth, cardHeight]} />
@@ -388,7 +381,7 @@ const FlyingBack = ({
 	);
 	return (
 		<group ref={group}>
-			<CardBack glow={glow} />
+			<CardBack glow={glow} reducedMotion={reducedMotion} />
 		</group>
 	);
 };

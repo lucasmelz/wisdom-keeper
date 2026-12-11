@@ -10,6 +10,7 @@ import { pill, uiFont } from "../shared/look";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
 import { GameOverCard } from "./GameOverCard";
+import { LeavePrompt } from "./LeavePrompt";
 import { ScoreBar, type Turn } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 import { TableScene } from "./TableScene";
@@ -102,7 +103,7 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 			className={`fixed inset-0 overflow-hidden text-ink-100 bg-ground ${uiFont}`}
 			style={glow}
 		>
-			<LeaveGameGuard when={!over} />
+			<LeaveGameGuard when={!over} Prompt={LeavePrompt} />
 			<h1 className="sr-only">{strings.title}</h1>
 			<div className="absolute inset-0">
 				<TableScene

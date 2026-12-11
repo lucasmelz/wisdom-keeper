@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { type ComponentType, useEffect, useId, useRef } from "react";
 import { type BlockerFunction, useBlocker } from "react-router";
 import { useSettings } from "./settings";
 import { shellStrings } from "./strings";
@@ -15,11 +15,25 @@ const isLeavingOnPurpose = (state: unknown) =>
 	state !== null &&
 	(state as { leavingGame?: unknown }).leavingGame === true;
 
+/** What a "Leave this game?" prompt is given: leave, or stay. */
+type LeavePromptProps = {
+	onLeave: () => void;
+	onStay: () => void;
+};
+
 /**
  * A game route renders this to ask "Leave this game?" before any navigation
  * away from it, the browser's Back button included, while `when` is true.
+ * A mode can pass its own `Prompt` in its own look; it must be an
+ * alertdialog that stays on Escape.
  */
-const LeaveGameGuard = ({ when }: { when: boolean }) => {
+const LeaveGameGuard = ({
+	when,
+	Prompt = LeavePrompt,
+}: {
+	when: boolean;
+	Prompt?: ComponentType<LeavePromptProps>;
+}) => {
 	const shouldBlock: BlockerFunction = ({ currentLocation, nextLocation }) =>
 		when &&
 		currentLocation.pathname !== nextLocation.pathname &&
@@ -27,16 +41,11 @@ const LeaveGameGuard = ({ when }: { when: boolean }) => {
 	const blocker = useBlocker(shouldBlock);
 
 	if (blocker.state !== "blocked") return null;
-	return <LeavePrompt onLeave={blocker.proceed} onStay={blocker.reset} />;
+	return <Prompt onLeave={blocker.proceed} onStay={blocker.reset} />;
 };
 
-const LeavePrompt = ({
-	onLeave,
-	onStay,
-}: {
-	onLeave: () => void;
-	onStay: () => void;
-}) => {
+/** The prompt in Historic mode's look, on its parchment. */
+const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
 	const strings = shellStrings[useSettings((settings) => settings.language)];
 	const titleId = useId();
 	const bodyId = useId();
@@ -89,3 +98,4 @@ const LeavePrompt = ({
 };
 
 export { LeaveGameGuard, leavingGame };
+export type { LeavePromptProps };

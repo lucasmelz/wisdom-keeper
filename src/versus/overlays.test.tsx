@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import { useSettings } from "../app/settings";
 import type { Language } from "../cards";
 import type { GameResult, ScoredCombination, SideResult } from "../engine";
 import { axe } from "../test/axe";
 import { DiscardCard } from "./DiscardCard";
 import { GameOverCard } from "./GameOverCard";
+import { LeavePrompt } from "./LeavePrompt";
 import { ScoreBar, type ScoreBarProps } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 
@@ -433,5 +435,47 @@ describe("game over card", () => {
 		expect(card).toHaveTextContent(score);
 		expect(within(card).getByRole("button", { name: again })).toHaveFocus();
 		expect(within(card).getByRole("link", { name: menu })).toBeInTheDocument();
+	});
+});
+
+describe("leave prompt", () => {
+	it("asks to leave, with Keep playing focused", async () => {
+		useSettings.setState({ language: "English" });
+		const calls: string[] = [];
+		const { container } = render(
+			<LeavePrompt
+				onLeave={() => calls.push("leave")}
+				onStay={() => calls.push("stay")}
+			/>,
+		);
+
+		const prompt = screen.getByRole("alertdialog", {
+			name: "Leave this game?",
+		});
+		expect(prompt).toHaveAccessibleDescription(
+			"Your progress in this game will be lost.",
+		);
+		expect(
+			within(prompt).getByRole("button", { name: "Keep playing" }),
+		).toHaveFocus();
+		expect(await axe(container)).toHaveNoViolations();
+
+		fireEvent.keyDown(prompt, { key: "Escape" });
+		within(prompt).getByRole("button", { name: "Leave" }).click();
+		expect(calls).toEqual(["stay", "leave"]);
+	});
+
+	it.each([
+		["Portuguese", "Sair deste jogo?", "Continuar jogando", "Sair"],
+		["Spanish", "¿Salir de esta partida?", "Seguir jugando", "Salir"],
+	] as const)("speaks %s", (language, title, stay, leave) => {
+		useSettings.setState({ language });
+		render(<LeavePrompt onLeave={noop} onStay={noop} />);
+
+		const prompt = screen.getByRole("alertdialog", { name: title });
+		expect(within(prompt).getByRole("button", { name: stay })).toHaveFocus();
+		expect(
+			within(prompt).getByRole("button", { name: leave }),
+		).toBeInTheDocument();
 	});
 });

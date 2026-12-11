@@ -7,10 +7,8 @@ import type { CardDisplay } from "./cardDisplay";
 // scale and handle clicks on it from a group around it.
 
 type CardProps = CardDisplay & {
-	/** Draws a glow around the Card. */
+	/** Draws a golden glow around the Card. */
 	highlight?: boolean;
-	/** The glow's colour; golden unless set. */
-	highlightColor?: string;
 	/**
 	 * Draws a lighter Card, for many at once: the front's background, title
 	 * and picture, without the description or the back.
@@ -27,7 +25,6 @@ function Card({
 	background,
 	fontColor = "white",
 	highlight = false,
-	highlightColor = "#FFD700",
 	lowDetail = false,
 	children,
 }: CardProps) {
@@ -40,8 +37,8 @@ function Card({
 				<group position={[0, 0, 0.124]}>
 					<RoundedBox args={[5.2, 7.7, 0.001]} radius={0}>
 						<meshStandardMaterial
-							color={highlightColor}
-							emissive={highlightColor}
+							color="#FFD700"
+							emissive="#FFD700"
 							emissiveIntensity={2}
 							toneMapped={false}
 							transparent={true}
