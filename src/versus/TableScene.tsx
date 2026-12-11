@@ -1,4 +1,4 @@
-import { Line, Text } from "@react-three/drei";
+import { Line, Text, useTexture } from "@react-three/drei";
 import {
 	Canvas,
 	type ThreeEvent,
@@ -7,7 +7,7 @@ import {
 } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { CardId, Language } from "../cards";
+import { type CardId, type Language, cards, themeOf } from "../cards";
 import { type GameEvent, type PlayerView, otherSeat } from "../engine";
 import { Card } from "../shared/Card";
 import { uiFont } from "../shared/look";
@@ -476,13 +476,16 @@ const TableContents = ({
 			/>
 			<Suspense fallback={null}>
 				<Deck count={view.deckSize} onClick={() => yourMove && onDeck()} />
-				{ids.map((id) => {
-					const place = layout.cards.get(id);
-					if (!place) return null;
-					const onClick = clickOf(id);
-					return (
+			</Suspense>
+			{ids.map((id) => {
+				const place = layout.cards.get(id);
+				if (!place) return null;
+				const onClick = clickOf(id);
+				return (
+					// One boundary per Card: a Card still loading its picture
+					// must not hide the others while it waits.
+					<Suspense key={id} fallback={null}>
 						<TableCard
-							key={id}
 							id={id}
 							place={place}
 							from={arrivals.current.get(id) ?? deck}
@@ -491,8 +494,10 @@ const TableContents = ({
 							onEnlarge={onEnlarge}
 							{...(onClick ? { onClick } : {})}
 						/>
-					);
-				})}
+					</Suspense>
+				);
+			})}
+			<Suspense fallback={null}>
 				{backs.map(({ place, from }, index) => (
 					<FlyingBack
 						// Hidden Cards have no ids: the backs are just counted.
@@ -572,8 +577,28 @@ const tableLabels = (
 	return labels;
 };
 
+/**
+ * Starts loading every Card's pictures, so a Card drawn or played later
+ * shows at once instead of waiting for them.
+ */
+const preloadCardPictures = () => {
+	const urls = new Set<string>();
+	for (const card of cards) {
+		urls.add(card.picture);
+		const background = themeOf(card.id)?.background;
+		if (background) urls.add(background);
+	}
+	for (const url of urls) useTexture.preload(url);
+};
+
 /** The 3D table, with its HTML labels over it. */
 const TableScene = ({ language, ...props }: TableSceneProps) => {
+	// After the first Cards have had their turn to load, so the table opens
+	// as fast as before.
+	useEffect(() => {
+		const timer = setTimeout(preloadCardPictures, 2000);
+		return () => clearTimeout(timer);
+	}, []);
 	const layout = useMemo(
 		() => tableLayout(props.view, props.selected),
 		[props.view, props.selected],
