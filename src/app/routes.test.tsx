@@ -70,15 +70,27 @@ describe("start menu", () => {
 		expect(screen.queryByText("Gallery")).not.toBeInTheDocument();
 	});
 
-	it.each(["/versus", "/room/wisdomkeeper-abc123"])(
-		"still opens hidden %s by URL",
-		async (path) => {
-			const { router } = renderApp(path, { showUnfinishedModes: false });
+	it("still opens hidden Versus mode by URL", async () => {
+		const { router } = renderApp("/versus", { showUnfinishedModes: false });
 
-			expect(await screen.findByText("Coming soon")).toBeInTheDocument();
-			expect(router.state.location.pathname).toBe(path);
-		},
-	);
+		expect(
+			await screen.findByRole(
+				"heading",
+				{ name: "Versus the Computer" },
+				// The first visit loads the table's lazy chunk, three.js included.
+				{ timeout: 10_000 },
+			),
+		).toBeInTheDocument();
+		expect(router.state.location.pathname).toBe("/versus");
+	});
+
+	it("still opens a hidden Room by URL", async () => {
+		const path = "/room/wisdomkeeper-abc123";
+		const { router } = renderApp(path, { showUnfinishedModes: false });
+
+		expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+		expect(router.state.location.pathname).toBe(path);
+	});
 
 	it("still opens the hidden Gallery by URL", async () => {
 		const { router } = renderApp("/gallery/plato", {
@@ -112,14 +124,25 @@ describe("routes", () => {
 		).toBeInTheDocument();
 	});
 
-	it.each([
-		["/versus", "Versus the Computer"],
-		["/room/wisdomkeeper-abc123", "Online Room"],
-	])("resolves %s", async (path, heading) => {
-		renderApp(path);
+	it("resolves /versus to a game against the Computer", async () => {
+		renderApp("/versus");
 
 		expect(
-			await screen.findByRole("heading", { name: heading }),
+			await screen.findByRole(
+				"heading",
+				{ name: "Versus the Computer" },
+				// The first visit loads the table's lazy chunk, three.js included.
+				{ timeout: 10_000 },
+			),
+		).toBeInTheDocument();
+		expect(screen.getByRole("group", { name: "Computer" })).toBeInTheDocument();
+	});
+
+	it("resolves /room/:id", async () => {
+		renderApp("/room/wisdomkeeper-abc123");
+
+		expect(
+			await screen.findByRole("heading", { name: "Online Room" }),
 		).toBeInTheDocument();
 		expect(screen.getByText("Coming soon")).toBeInTheDocument();
 	});
@@ -136,7 +159,7 @@ describe("routes", () => {
 	});
 
 	it("leads from a placeholder back to the main menu", async () => {
-		const { router, container } = renderApp("/versus");
+		const { router, container } = renderApp("/room/wisdomkeeper-abc123");
 
 		fireEvent.click(await screen.findByRole("link", { name: "Main Menu" }));
 
@@ -220,13 +243,13 @@ describe("settings", () => {
 	);
 
 	it.each([
-		["Portuguese", "Contra o Computador", "Em breve", "Menu Principal"],
-		["Spanish", "Contra la Computadora", "Próximamente", "Menú Principal"],
+		["Portuguese", "Sala Online", "Em breve", "Menu Principal"],
+		["Spanish", "Sala en Línea", "Próximamente", "Menú Principal"],
 	] as const)(
 		"shows placeholders in %s",
 		async (language, heading, comingSoon, mainMenu) => {
 			useSettings.setState({ language });
-			renderApp("/versus");
+			renderApp("/room/wisdomkeeper-abc123");
 
 			expect(
 				await screen.findByRole("heading", { name: heading }),

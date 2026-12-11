@@ -34,6 +34,7 @@ const appRoutes = ({
 				path: "versus",
 				lazy: async () => ({
 					Component: (await import("../versus/VersusRoute")).VersusRoute,
+					handle: { background: null } satisfies ShellHandle,
 				}),
 			},
 			{

@@ -1,0 +1,154 @@
+import { useId } from "react";
+import type { Language } from "../cards";
+import type { Difficulty } from "../engine";
+import { pill, roundButton, serifFont } from "../shared/look";
+import { versusStrings } from "./strings";
+
+type Side = { score: number; combinations: number };
+
+/** Whose turn it is, and for the player, which step they are on. */
+type Turn =
+	| { kind: "yours"; step: "draw" | "play" | "discard" }
+	| { kind: "computer" }
+	| { kind: "over" };
+
+type ScoreBarProps = {
+	language: Language;
+	you: Side;
+	opponent: Side & { hand: number };
+	difficulty: Difficulty;
+	turn: Turn;
+	onHelp: () => void;
+	onLeave: () => void;
+};
+
+const stepOrder = ["draw", "play", "discard"] as const;
+
+/** Draw › Play › Discard: done steps grey with ✓, the current one filled. */
+const StepChips = ({
+	language,
+	step,
+}: {
+	language: Language;
+	step: (typeof stepOrder)[number];
+}) => {
+	const strings = versusStrings[language];
+	const current = stepOrder.indexOf(step);
+	return (
+		<ol aria-label={strings.yourTurn} className="flex items-center gap-2">
+			{stepOrder.map((name, index) => {
+				const done = index < current;
+				const look = done
+					? "text-ink-700 border-coal-700"
+					: index === current
+						? "bg-accent text-on-accent border-accent"
+						: "text-ink-200 border-coal-550";
+				return (
+					<li
+						key={name}
+						aria-current={index === current ? "step" : undefined}
+						// The › between chips is drawn by CSS, so it isn't read out.
+						className={`flex items-center ${index > 0 ? "before:content-['›'] before:mr-2 before:text-ink-700" : ""}`}
+					>
+						<span
+							className={`flex items-center gap-1.5 text-sm font-medium px-3.5 py-[7px] rounded-full border ${look}`}
+						>
+							{done && <span aria-hidden="true">✓ </span>}
+							{strings.steps[name]}
+							{done && <span className="sr-only">, {strings.done}</span>}
+						</span>
+					</li>
+				);
+			})}
+		</ol>
+	);
+};
+
+/**
+ * The bar across the top of the table: you on the left, the step chips in
+ * the middle, the Computer on the right, then "?" and Leave.
+ */
+const ScoreBar = ({
+	language,
+	you,
+	opponent,
+	difficulty,
+	turn,
+	onHelp,
+	onLeave,
+}: ScoreBarProps) => {
+	const strings = versusStrings[language];
+	const youId = useId();
+	const computerId = useId();
+	// The side not on its turn dims; neither does once the game is over.
+	const dim = "opacity-45 transition-opacity";
+	const youDim = turn.kind === "computer" ? dim : "transition-opacity";
+	const computerDim = turn.kind === "yours" ? dim : "transition-opacity";
+	return (
+		<header className="flex items-center gap-5 h-16 px-5 bg-coal-950 border-b border-coal-800">
+			<fieldset
+				aria-labelledby={youId}
+				className={`flex items-center gap-3 min-w-75 m-0 p-0 border-0 ${youDim}`}
+			>
+				<span aria-hidden="true" className="size-3 rounded-full bg-accent" />
+				<span id={youId} className="text-[15px] font-bold">
+					{strings.you}
+				</span>
+				<span className={`${serifFont} text-3xl font-semibold text-accent`}>
+					{you.score}
+				</span>
+				<span className="text-[13px] text-ink-500">
+					{strings.combinations(you.combinations)}
+				</span>
+			</fieldset>
+			<div className="flex-1 flex justify-center items-center">
+				{turn.kind === "yours" && (
+					<StepChips language={language} step={turn.step} />
+				)}
+				{turn.kind === "computer" && (
+					<output className="flex items-center gap-2 whitespace-nowrap text-sm font-medium px-4 py-[7px] rounded-full bg-opponent/10 text-opponent border border-opponent/30">
+						<span
+							aria-hidden="true"
+							className="size-2 rounded-full bg-opponent"
+						/>
+						{strings.thinking}
+					</output>
+				)}
+			</div>
+			<fieldset
+				aria-labelledby={computerId}
+				className={`flex items-center justify-end gap-3 min-w-75 m-0 p-0 border-0 ${computerDim}`}
+			>
+				<span className="text-[13px] text-ink-500">
+					{strings.opponentSummary(opponent.hand, opponent.combinations)}
+				</span>
+				<span className={`${serifFont} text-3xl font-semibold text-opponent`}>
+					{opponent.score}
+				</span>
+				<span className="flex flex-col leading-tight">
+					<span id={computerId} className="text-[15px] font-bold">
+						{strings.computer}
+					</span>
+					<span className="text-xs text-ink-500">
+						{strings.difficulties[difficulty]}
+					</span>
+				</span>
+				<span aria-hidden="true" className="size-3 rounded-full bg-opponent" />
+			</fieldset>
+			<button
+				type="button"
+				aria-label={strings.shortcutsButton}
+				onClick={onHelp}
+				className={`${roundButton} font-bold`}
+			>
+				?
+			</button>
+			<button type="button" onClick={onLeave} className={pill}>
+				{strings.leave}
+			</button>
+		</header>
+	);
+};
+
+export { ScoreBar };
+export type { ScoreBarProps, Turn };
