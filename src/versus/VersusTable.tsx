@@ -35,12 +35,15 @@ const turnOf = (state: ComputerGameState): Turn => {
 	return { kind: "yours", step: view.step };
 };
 
-/** Keys that belong to a focused control, or to a prompt above the table. */
+/**
+ * Keys that belong to a focused control, or to the leave prompt, which takes
+ * every key while it is open, wherever focus is.
+ */
 const leaveKeyAlone = (event: KeyboardEvent) => {
 	if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey)
 		return true;
+	if (document.querySelector('[role="alertdialog"]')) return true;
 	const target = event.target instanceof Element ? event.target : null;
-	if (target?.closest('[role="alertdialog"]')) return true;
 	const control = target?.closest("button, a, input, select, textarea");
 	return (event.key === "Enter" || event.key === " ") && control != null;
 };
@@ -71,7 +74,17 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
 			if (leaveKeyAlone(event)) return;
-			if (store.getState().pressKey(event.key)) event.preventDefault();
+			if (!store.getState().pressKey(event.key)) return;
+			event.preventDefault();
+			// A game key turns you to the table: a bar button keeps no focus,
+			// so the next Enter plays rather than pressing that button.
+			const focused = document.activeElement;
+			if (
+				focused instanceof HTMLElement &&
+				focused !== document.body &&
+				!focused.closest('dialog, [role="alertdialog"]')
+			)
+				focused.blur();
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
@@ -87,10 +100,14 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 	const instruction = (() => {
 		if (turn.kind === "computer") return strings.instructions.computer;
 		if (turn.kind !== "yours") return "";
-		if (turn.step === "draw")
+		if (turn.step === "draw") {
+			const agora = view.rules.agoraSize;
+			if (view.compensationDraw)
+				return strings.instructions.drawCompensation(agora);
 			return view.deckSize > 0
-				? strings.instructions.draw(view.rules.agoraSize)
-				: strings.instructions.drawAgora(view.rules.agoraSize);
+				? strings.instructions.draw(agora)
+				: strings.instructions.drawAgora(agora);
+		}
 		if (turn.step === "play")
 			return selected === null
 				? strings.instructions.play(view.hand.length)
@@ -111,6 +128,7 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 					view={view}
 					events={state.events}
 					selected={selected}
+					enlarged={enlarged}
 					computerTakes={computer.takes}
 					yourMove={canMove}
 					reducedMotion={reducedMotion}

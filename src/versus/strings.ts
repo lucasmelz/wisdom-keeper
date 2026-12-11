@@ -38,6 +38,8 @@ type VersusStrings = {
 		draw: (agora: number) => string;
 		/** Draw while the Deck is empty. */
 		drawAgora: (agora: number) => string;
+		/** The second player's first draw, from the Agora only. */
+		drawCompensation: (agora: number) => string;
 		/** Play, before a Card is lifted, with the Hand size for the keys. */
 		play: (handSize: number) => string;
 		/** Play, once a Card is lifted. */
@@ -109,6 +111,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				`Draw a Card: drag or tap the Deck (D) or an Agora Card (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Draw a Card from the Agora (${digitKeys(agora)}): the Deck is empty.`,
+			drawCompensation: (agora) =>
+				`You play second: draw your first Card from the Agora (${digitKeys(agora)}).`,
 			play: (size) =>
 				`Play a Card: drag one from your Hand to your Area, or tap one to lift it (${digitKeys(size)}). Or play nothing (P).`,
 			playLifted:
@@ -179,6 +183,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				`Compre uma Carta: arraste ou toque no Baralho (D) ou numa Carta da Ágora (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Compre uma Carta da Ágora (${digitKeys(agora)}): o Baralho acabou.`,
+			drawCompensation: (agora) =>
+				`Você joga em segundo: compre sua primeira Carta da Ágora (${digitKeys(agora)}).`,
 			play: (size) =>
 				`Jogue uma Carta: arraste uma da sua Mão até a sua Área, ou toque numa para levantá-la (${digitKeys(size)}). Ou não jogue nada (P).`,
 			playLifted:
@@ -250,6 +256,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				`Roba una Carta: arrastra o toca el Mazo (D) o una Carta del Ágora (${digitKeys(agora)}).`,
 			drawAgora: (agora) =>
 				`Roba una Carta del Ágora (${digitKeys(agora)}): el Mazo se acabó.`,
+			drawCompensation: (agora) =>
+				`Juegas en segundo lugar: roba tu primera Carta del Ágora (${digitKeys(agora)}).`,
 			play: (size) =>
 				`Juega una Carta: arrastra una de tu Mano a tu Área, o toca una para levantarla (${digitKeys(size)}). O no juegues nada (P).`,
 			playLifted:

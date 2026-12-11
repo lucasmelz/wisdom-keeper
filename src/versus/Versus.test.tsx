@@ -241,6 +241,21 @@ describe("a game against the Computer", () => {
 		expect(currentStep()).toBe("Play");
 	});
 
+	it("plays a lifted Card with Enter after the shortcuts close by mouse", async () => {
+		await renderVersus(seedWhereFirst(0));
+		const help = screen.getByRole("button", { name: "Keyboard shortcuts (?)" });
+		help.focus();
+		fireEvent.click(help);
+		fireEvent.click(screen.getByRole("button", { name: "Close" }));
+		expect(help).toHaveFocus();
+
+		press("d");
+		press("1");
+		press("Enter");
+
+		expect(computerThinking()).toBe(true);
+	});
+
 	it("opens the shortcuts from the ? button", async () => {
 		await renderVersus(seedWhereFirst(0));
 
@@ -308,6 +323,19 @@ describe("leaving a game", () => {
 		);
 		await screen.findByText("Click to Start");
 		expect(router.state.location.pathname).toBe("/");
+	});
+
+	it("keeps game keys and Escape for the prompt, wherever focus is", async () => {
+		const { router } = await renderVersus(seedWhereFirst(0));
+		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		(document.activeElement as HTMLElement | null)?.blur();
+
+		press("d");
+		expect(currentStep()).toBe("Draw");
+
+		press("Escape");
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(router.state.location.pathname).toBe("/versus");
 	});
 
 	it("ignores game keys while the leave prompt is open", async () => {

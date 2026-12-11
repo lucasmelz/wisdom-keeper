@@ -27,6 +27,9 @@ export default defineConfig({
 					environment: "happy-dom",
 					include: ["src/**/*.test.tsx"],
 					setupFiles: ["./src/test/setup-ui.ts"],
+					// Some tests wait up to 10 s for a lazy route (three.js) to load
+					// on a cold run, so each test may take longer than that.
+					testTimeout: 15_000,
 				},
 			},
 		],

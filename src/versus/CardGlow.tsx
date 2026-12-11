@@ -60,6 +60,9 @@ const glowPictures = () => {
 	return pictures;
 };
 
+/** A raycast that hits nothing. */
+const ignoreRays = () => {};
+
 type CardGlowProps = {
 	/** A theme colour: "accent" for yours, "opponent" for the Computer's. */
 	color: "accent" | "opponent";
@@ -85,7 +88,8 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 	return (
 		<group ref={group} position={[0, 0, depth]}>
 			{halo && (
-				<mesh>
+				// Light only: clicks and hovers go through to what's under it.
+				<mesh raycast={ignoreRays}>
 					<planeGeometry args={[haloWidth, haloHeight]} />
 					<meshBasicMaterial
 						ref={haloMaterial}
@@ -100,7 +104,7 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 				</mesh>
 			)}
 			{rim && (
-				<mesh position={[0, 0, 0.001]}>
+				<mesh position={[0, 0, 0.001]} raycast={ignoreRays}>
 					<planeGeometry args={[haloWidth, haloHeight]} />
 					<meshBasicMaterial
 						map={rim}

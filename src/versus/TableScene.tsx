@@ -64,6 +64,8 @@ type TableSceneProps = {
 	view: PlayerView;
 	events: GameEvent[];
 	selected: CardId | null;
+	/** The face-up Card shown enlarged, if any. */
+	enlarged: CardId | null;
 	/** The Agora slot the Computer is taking from, while its Card glows. */
 	computerTakes: number | null;
 	/** True while your input is taken: your turn, nothing under way. */
@@ -216,11 +218,15 @@ const useFlight = (
  */
 const useEnlargeGestures = (
 	id: CardId,
+	enlarged: boolean,
 	onEnlarge: (card: CardId | null) => void,
 	dragging: boolean,
 ) => {
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	const shown = useRef(false);
+	// Whether this Card is the enlarged one, from the store: a move, a key or
+	// another Card can change it while the pointer rests here.
+	const shown = useRef(enlarged);
+	shown.current = enlarged;
 	const held = useRef(false);
 	useEffect(() => () => clearTimeout(timer.current), []);
 	const after = (ms: number, run: () => void) => {
@@ -230,14 +236,13 @@ const useEnlargeGestures = (
 	/** Enlarges the Card after a moment; a hold also swallows its click. */
 	const show = (byHold: boolean) =>
 		after(enlargeDelay, () => {
-			shown.current = true;
 			held.current = byHold;
 			onEnlarge(id);
 		});
+	/** Puts this Card back, if it is still the enlarged one. */
 	const putBack = () =>
 		after(putBackDelay, () => {
 			if (shown.current) onEnlarge(null);
-			shown.current = false;
 		});
 	return {
 		onPointerOver: (event: ThreeEvent<PointerEvent>) => {
@@ -264,7 +269,6 @@ const useEnlargeGestures = (
 		cancel: () => {
 			clearTimeout(timer.current);
 			if (shown.current) onEnlarge(null);
-			shown.current = false;
 		},
 	};
 };
@@ -279,6 +283,9 @@ type TableCardProps = {
 	follow: THREE.Vector3 | null;
 	/** True while any Card is dragged: hovering enlarges nothing then. */
 	dragging: boolean;
+	/** True while this Card is the enlarged one. */
+	enlarged: boolean;
+	/** A tap on it; without one, the tap goes to what is under it (your Area). */
 	onClick?: () => void;
 	/** A press that may become a drag, with what to stop when it does. */
 	onPress?: (event: ThreeEvent<PointerEvent>, onDrag: () => void) => void;
@@ -293,6 +300,7 @@ const TableCard = ({
 	reducedMotion,
 	follow,
 	dragging,
+	enlarged,
 	onClick,
 	onPress,
 	onEnlarge,
@@ -301,6 +309,7 @@ const TableCard = ({
 	const group = useFlight(place, from, reducedMotion, follow);
 	const { swallowClick, cancel, ...gestures } = useEnlargeGestures(
 		id,
+		enlarged,
 		onEnlarge,
 		dragging,
 	);
@@ -313,9 +322,15 @@ const TableCard = ({
 				onPress?.(event, cancel);
 			}}
 			onClick={(event) => {
+				// A hold that enlarged the Card ends there; a Card without a tap
+				// of its own (one in your Area) lets the tap reach your Area.
+				if (swallowClick()) {
+					event.stopPropagation();
+					return;
+				}
+				if (!onClick) return;
 				event.stopPropagation();
-				if (swallowClick()) return;
-				onClick?.();
+				onClick();
 			}}
 		>
 			<Card {...display} />
@@ -554,7 +569,11 @@ const useTableDrag = ({
 			setDrag(null);
 			setOver(null);
 		};
+		// A new press ends any drag still going (a second finger on a touch
+		// screen): that Card goes back, and this press starts afresh.
 		stop.current();
+		setDrag(null);
+		setOver(null);
 		window.addEventListener("pointermove", move);
 		window.addEventListener("pointerup", end);
 		window.addEventListener("pointercancel", end);
@@ -660,6 +679,7 @@ const TableContents = ({
 	view,
 	events,
 	selected,
+	enlarged,
 	computerTakes,
 	yourMove,
 	reducedMotion,
@@ -805,6 +825,7 @@ const TableContents = ({
 							reducedMotion={reducedMotion}
 							follow={source && isDragged(source) ? point : null}
 							dragging={dragging}
+							enlarged={id === enlarged}
 							onEnlarge={onEnlarge}
 							{...(onClick ? { onClick } : {})}
 							{...(source

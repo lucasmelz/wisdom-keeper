@@ -1,14 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Seat, createGame, defaultRules } from "../engine";
+import {
+	type RulesConfig,
+	type Seat,
+	createGame,
+	defaultRules,
+} from "../engine";
 import { type ComputerGame, createComputerGame } from "./computerGame";
 
 // Dropping a dragged Card on the table, through the game store: each drag
 // has one place it can land on each step, and lands only on your move.
 
 /** The first seed whose game starts with this side: 0 is you. */
-const seedWhereFirst = (seat: Seat) => {
+const seedWhereFirst = (seat: Seat, rules: RulesConfig = defaultRules) => {
 	for (let seed = 1; ; seed++) {
-		if (createGame(seed, defaultRules).firstSeat === seat) return seed;
+		if (createGame(seed, rules).firstSeat === seat) return seed;
 	}
 };
 
@@ -17,10 +22,11 @@ const quick = { think: [0, 0] as [number, number], take: 0, move: 0 };
 let game: ReturnType<typeof createComputerGame>;
 const state = (): ComputerGame => game.getState();
 
-const start = (first: Seat) => {
+const start = (first: Seat, rules: RulesConfig = defaultRules) => {
 	game = createComputerGame({
-		seed: seedWhereFirst(first),
+		seed: seedWhereFirst(first, rules),
 		difficulty: "normal",
+		rules,
 		timing: quick,
 	});
 	state().start();
@@ -99,6 +105,18 @@ describe("dropping a dragged Card", () => {
 
 		expect(state().drop({ kind: "deck" }, "hand")).toBe(false);
 		expect(state().computer.busy).toBe(true);
+	});
+
+	it("only takes an Agora Card on a second player's compensation draw", () => {
+		start(1, {
+			...defaultRules,
+			secondPlayerCompensation: { kind: "agoraFirstDraw" },
+		});
+		expect(state().view.compensationDraw).toBe(true);
+
+		expect(state().dropTarget({ kind: "deck" })).toBeNull();
+		expect(state().drop({ kind: "deck" }, "hand")).toBe(false);
+		expect(state().dropTarget({ kind: "agora", slot: 0 })).toBe("hand");
 	});
 
 	it("says where each drag can land on your step", () => {

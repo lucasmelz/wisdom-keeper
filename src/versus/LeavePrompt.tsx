@@ -17,6 +17,14 @@ const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
 	useEffect(() => {
 		stay.current?.focus();
 	}, []);
+	// Escape stays, wherever focus is (there is no focus trap).
+	useEffect(() => {
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") onStay();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [onStay]);
 
 	return (
 		// Above every overlay of the table, the game-over card included.
@@ -26,9 +34,6 @@ const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
 				aria-modal="true"
 				aria-labelledby={titleId}
 				aria-describedby={bodyId}
-				onKeyDown={(event) => {
-					if (event.key === "Escape") onStay();
-				}}
 				className={`${popup} w-110 gap-4`}
 			>
 				<h2

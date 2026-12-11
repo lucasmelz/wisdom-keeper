@@ -272,9 +272,12 @@ const createComputerGame = ({
 			dropTarget: (source) => {
 				const state = get();
 				if (!yourMove(state)) return null;
-				const { step, hand, agora, deckSize } = state.view;
+				const { step, hand, agora, deckSize, compensationDraw } = state.view;
+				// A compensation draw takes from the Agora only.
 				if (source.kind === "deck")
-					return step === "draw" && deckSize > 0 ? "hand" : null;
+					return step === "draw" && deckSize > 0 && !compensationDraw
+						? "hand"
+						: null;
 				if (source.kind === "agora")
 					return step === "draw" && agora[source.slot] != null ? "hand" : null;
 				if (!hand.includes(source.card)) return null;
