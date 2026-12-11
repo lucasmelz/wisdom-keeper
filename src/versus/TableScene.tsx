@@ -1,4 +1,4 @@
-import { Line, Text, useTexture } from "@react-three/drei";
+import { Text, useTexture } from "@react-three/drei";
 import {
 	Canvas,
 	type ThreeEvent,
@@ -86,10 +86,41 @@ const dragQuaternion = toQuaternion(dragRotation);
 /** The same tip for a Card dragged face down: its back towards you. */
 const dragBackQuaternion = toQuaternion([Math.PI + dragRotation[0], 0, 0]);
 
+/** Where a Card is, how it is turned and how big it is, in three.js terms. */
+type Pose = {
+	position: THREE.Vector3;
+	quaternion: THREE.Quaternion;
+	scale: number;
+};
+
+const samePose = (a: Pose, b: Pose) =>
+	a.position.equals(b.position) &&
+	a.quaternion.equals(b.quaternion) &&
+	a.scale === b.scale;
+
+/** One flight: from where a Card was to its place, over a set time. */
+type Flight = {
+	from: Pose;
+	to: Pose;
+	/** Seconds flown so far, and the whole flight's length. */
+	elapsed: number;
+	duration: number;
+	/** How high the flight arcs over the table at its middle. */
+	arc: number;
+};
+
+/** Slow out, slow in. */
+const easeInOut = (t: number) =>
+	t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+/** Longer flights take longer: a lift is quick, the Deck to your Hand ~0.7 s. */
+const flightTime = (distance: number) =>
+	THREE.MathUtils.clamp(0.25 + distance * 0.06, 0.25, 0.9);
+
 /**
- * Moves a group towards its place each frame: a flight, or a jump. While it
- * follows a point (a drag), it rides over that point instead, and flies on
- * from wherever it was let go.
+ * Moves a group to its place: a timed, eased flight with a little arc, or a
+ * jump when motion is reduced. While it follows a point (a drag), it rides
+ * over that point instead, and flies on from wherever it was let go.
  */
 const useFlight = (
 	place: Place,
@@ -100,6 +131,7 @@ const useFlight = (
 ) => {
 	const group = useRef<THREE.Group>(null);
 	const started = useRef(false);
+	const flight = useRef<Flight | null>(null);
 	const target = useMemo(
 		() => ({
 			position: new THREE.Vector3(...place.position),
@@ -118,20 +150,59 @@ const useFlight = (
 			node.quaternion.copy(toQuaternion(start.rotation));
 			node.scale.setScalar(start.scale);
 		}
-		const to = follow
-			? { position: follow, quaternion: followQuaternion, scale: dragScale }
-			: target;
 		if (reducedMotion) {
+			const to = follow
+				? { position: follow, quaternion: followQuaternion, scale: dragScale }
+				: target;
 			node.position.copy(to.position);
 			node.quaternion.copy(to.quaternion);
 			node.scale.setScalar(to.scale);
 			return;
 		}
-		// A dragged Card keeps up with the pointer; others glide.
-		const ease = 1 - (follow ? 1e-9 : 0.0004) ** delta;
-		node.position.lerp(to.position, ease);
-		node.quaternion.slerp(to.quaternion, ease);
-		node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, to.scale, ease));
+		if (follow) {
+			// A dragged Card keeps up with the pointer.
+			flight.current = null;
+			const ease = 1 - 1e-9 ** delta;
+			node.position.lerp(follow, ease);
+			node.quaternion.slerp(followQuaternion, ease);
+			node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, dragScale, ease));
+			return;
+		}
+		// A new place (the layout made again) starts a new flight from here.
+		const aimed = flight.current ? samePose(flight.current.to, target) : false;
+		if (!aimed) {
+			const distance = node.position.distanceTo(target.position);
+			if (distance < 1e-4 && node.quaternion.equals(target.quaternion)) {
+				flight.current = null;
+				return;
+			}
+			flight.current = {
+				from: {
+					position: node.position.clone(),
+					quaternion: node.quaternion.clone(),
+					scale: node.scale.x,
+				},
+				to: target,
+				elapsed: 0,
+				duration: flightTime(distance),
+				arc: Math.min(1.2, distance * 0.12),
+			};
+		}
+		const leg = flight.current;
+		if (!leg) return;
+		leg.elapsed = Math.min(leg.duration, leg.elapsed + delta);
+		const t = leg.elapsed / leg.duration;
+		const eased = easeInOut(t);
+		node.position.lerpVectors(leg.from.position, leg.to.position, eased);
+		node.position.y += Math.sin(Math.PI * t) * leg.arc;
+		node.quaternion.slerpQuaternions(
+			leg.from.quaternion,
+			leg.to.quaternion,
+			eased,
+		);
+		node.scale.setScalar(
+			THREE.MathUtils.lerp(leg.from.scale, leg.to.scale, eased),
+		);
 	});
 	return group;
 };
@@ -256,11 +327,26 @@ const TableCard = ({
 };
 
 /**
- * A Card's back alone: near-black with a light ϕ. Like a Card's own back it
- * faces away (−z), so it lies face down in the same place.
+ * A Card's back alone: near-black with a light ϕ, and a yellow glow around
+ * it like a Card's. Like a Card's own back it faces away (−z), so it lies
+ * face down in the same place.
  */
-const CardBack = () => (
+const CardBack = ({ glow = false }: { glow?: boolean }) => (
 	<group rotation={[0, Math.PI, 0]}>
+		{glow && (
+			<mesh position={[0, 0, 0.119]}>
+				<planeGeometry args={[cardWidth + 0.2, cardHeight + 0.2]} />
+				<meshStandardMaterial
+					color={themeColor("accent")}
+					emissive={themeColor("accent")}
+					emissiveIntensity={2}
+					toneMapped={false}
+					transparent
+					opacity={0.8}
+					side={THREE.DoubleSide}
+				/>
+			</mesh>
+		)}
 		<mesh position={[0, 0, 0.12]}>
 			<planeGeometry args={[cardWidth, cardHeight]} />
 			<meshStandardMaterial
@@ -285,11 +371,13 @@ const FlyingBack = ({
 	from,
 	reducedMotion,
 	follow = null,
+	glow = false,
 }: {
 	place: Place;
 	from: Place;
 	reducedMotion: boolean;
 	follow?: THREE.Vector3 | null;
+	glow?: boolean;
 }) => {
 	const group = useFlight(
 		place,
@@ -300,7 +388,7 @@ const FlyingBack = ({
 	);
 	return (
 		<group ref={group}>
-			<CardBack />
+			<CardBack glow={glow} />
 		</group>
 	);
 };
@@ -349,52 +437,6 @@ const Deck = ({
 	);
 };
 
-/**
- * A dashed yellow outline on the table, where a Card can go: brighter while
- * a dragged Card is over it.
- */
-const DropOutline = ({
-	outline,
-	bright = false,
-}: {
-	outline: Outline;
-	bright?: boolean;
-}) => {
-	const [x, , z] = outline.centre;
-	const halfW = outline.width / 2;
-	const halfD = outline.depth / 2;
-	const corners: Vec3[] = [
-		[x - halfW, 0.01, z - halfD],
-		[x + halfW, 0.01, z - halfD],
-		[x + halfW, 0.01, z + halfD],
-		[x - halfW, 0.01, z + halfD],
-		[x - halfW, 0.01, z - halfD],
-	];
-	return (
-		<group>
-			<mesh position={[x, 0.005, z]} rotation={[-Math.PI / 2, 0, 0]}>
-				<planeGeometry args={[outline.width, outline.depth]} />
-				<meshBasicMaterial
-					color={themeColor("accent")}
-					transparent
-					opacity={bright ? 0.1 : 0.04}
-					depthWrite={false}
-				/>
-			</mesh>
-			<Line
-				points={corners}
-				color={themeColor("accent")}
-				lineWidth={bright ? 3 : 2}
-				dashed
-				dashSize={0.25}
-				gapSize={0.15}
-				transparent
-				opacity={bright ? 1 : 0.6}
-			/>
-		</group>
-	);
-};
-
 /** Your Area: a lifted Card is played by tapping it. */
 const AreaTarget = ({
 	outline,
@@ -422,7 +464,6 @@ const AreaTarget = ({
 				<planeGeometry args={[outline.width, outline.depth]} />
 				<meshBasicMaterial transparent opacity={0} depthWrite={false} />
 			</mesh>
-			{active && <DropOutline outline={outline} />}
 		</group>
 	);
 };
@@ -619,26 +660,6 @@ const backArrivesFrom = (events: GameEvent[], view: PlayerView): Place => {
 		: deck;
 };
 
-/**
- * The outline shown where a drag can land: your Area, the discard pile, or
- * a band around your Hand (its zone goes on to the bottom of the view).
- */
-const dropOutline = (
-	zone: DropZone,
-	layout: TableLayout,
-	view: PlayerView,
-): Outline => {
-	if (zone === "area") return layout.areas.you;
-	if (zone === "discards") return layout.zones.discards;
-	const half = (view.hand.length * 1.12) / 2 + 0.6;
-	const far = layout.zones.hand.centre[2] - layout.zones.hand.depth / 2;
-	return {
-		centre: [0, 0, (far + 7.6) / 2],
-		width: 2 * half,
-		depth: 7.6 - far,
-	};
-};
-
 const TableContents = ({
 	layout,
 	labels,
@@ -684,7 +705,13 @@ const TableContents = ({
 	const isDragged = (source: DragSource) =>
 		drag !== null && JSON.stringify(drag.source) === JSON.stringify(source);
 
+	/** True while the drag is over the place it can land. */
+	const landing = drag !== null && over === drag.target;
+
 	const glowOf = (id: CardId): TableCardProps["glow"] => {
+		// A dragged Card glows only over where it can land.
+		const source = sourceOf(id);
+		if (source && isDragged(source)) return landing ? "accent" : null;
 		if (id === selected) return "accent";
 		if (computerTakes !== null && view.agora[computerTakes] === id)
 			return "opponent";
@@ -748,12 +775,6 @@ const TableContents = ({
 					if (!endedDrag()) onArea();
 				}}
 			/>
-			{drag && (
-				<DropOutline
-					outline={dropOutline(drag.target, layout, view)}
-					bright={over === drag.target}
-				/>
-			)}
 			<Suspense fallback={null}>
 				<Deck
 					count={view.deckSize}
@@ -770,6 +791,7 @@ const TableContents = ({
 						from={deck}
 						reducedMotion={reducedMotion}
 						follow={point}
+						glow={landing}
 					/>
 				)}
 			</Suspense>
