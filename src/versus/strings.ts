@@ -34,9 +34,10 @@ type VersusStrings = {
 	/** Names the screen for screen readers. */
 	title: string;
 	instructions: {
-		draw: string;
+		/** Draw, with the number of Agora slots for the keys. */
+		draw: (agora: number) => string;
 		/** Draw while the Deck is empty. */
-		drawAgora: string;
+		drawAgora: (agora: number) => string;
 		/** Play, before a Card is lifted, with the Hand size for the keys. */
 		play: (handSize: number) => string;
 		/** Play, once a Card is lifted. */
@@ -48,15 +49,10 @@ type VersusStrings = {
 	enlargeHint: string;
 	/** The Deck's label, such as "Deck · 11 left". */
 	deckLeft: (count: number) => string;
-	drawFromDeck: string;
 	agora: string;
-	/** An Agora Card to draw: its name and key. */
-	drawFromAgora: (name: string, key: number) => string;
 	yourArea: string;
 	computerArea: string;
 	discards: string;
-	/** Names the 3D table for screen readers. */
-	table: string;
 	gameOver: {
 		win: string;
 		lose: string;
@@ -71,10 +67,16 @@ type VersusStrings = {
 	shortcuts: {
 		title: string;
 		close: string;
-		/** One row per key, in the order the sheet lists them. */
-		keys: [key: string, what: string][];
+		/**
+		 * One row per key, in the order the sheet lists them, with the number
+		 * of Agora slots and the most Cards a Hand can hold for the digit keys.
+		 */
+		keys: (agora: number, hand: number) => [key: string, what: string][];
 	};
 };
+
+/** The digit keys for a row of Cards, such as "1–3". */
+const digitKeys = (count: number) => (count > 1 ? `1–${count}` : "1");
 
 const versusStrings: Record<Language, VersusStrings> = {
 	English: {
@@ -96,16 +98,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Discard 1 Card",
 			body: (size, limit) =>
 				`You hold ${size} Cards and the limit is ${limit}. Pick one from your Hand: it leaves the game for good, face up.`,
-			pick: (size) => `Tap a Card in your Hand, or press 1–${size}.`,
+			pick: (size) => `Tap a Card in your Hand, or press ${digitKeys(size)}.`,
 			button: (name) => `Discard ${name}`,
 			orEnter: "or press Enter",
 		},
 		title: "Versus the Computer",
 		instructions: {
-			draw: "Draw a Card: tap the Deck (D) or an Agora Card (1–3).",
-			drawAgora: "Draw a Card from the Agora (1–3): the Deck is empty.",
+			draw: (agora) =>
+				`Draw a Card: tap the Deck (D) or an Agora Card (${digitKeys(agora)}).`,
+			drawAgora: (agora) =>
+				`Draw a Card from the Agora (${digitKeys(agora)}): the Deck is empty.`,
 			play: (size) =>
-				`Play a Card: tap one in your Hand to lift it, or press 1–${size}. Or play nothing (P).`,
+				`Play a Card: tap one in your Hand to lift it, or press ${digitKeys(size)}. Or play nothing (P).`,
 			playLifted:
 				"Play a Card into your Area: tap it again or tap your Area, or press Enter. Or play nothing (P).",
 			discard: "Discard step: pick 1 Card from your Hand.",
@@ -114,13 +118,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 		playNothing: "Play nothing",
 		enlargeHint: "Hover, hold or press E to enlarge a Card",
 		deckLeft: (count) => `Deck · ${count} left`,
-		drawFromDeck: "Draw from the Deck (D)",
 		agora: "Agora",
-		drawFromAgora: (name, key) => `Draw ${name} from the Agora (${key})`,
 		yourArea: "Your Area",
 		computerArea: "Computer’s Area",
 		discards: "Discards",
-		table: "The table",
 		gameOver: {
 			win: "You win!",
 			lose: "You lose",
@@ -134,13 +135,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		shortcuts: {
 			title: "Keyboard shortcuts",
 			close: "Close",
-			keys: [
+			keys: (agora, hand) => [
 				["D", "Draw from the Deck"],
-				["1–3", "Draw from the Agora"],
-				["1–7", "Pick a Card in your Hand"],
+				[digitKeys(agora), "Draw from the Agora"],
+				[digitKeys(hand), "Pick a Card in your Hand"],
 				["Enter", "Play or confirm"],
 				["P", "Play nothing"],
 				["E", "Enlarge a Card"],
+				["← →", "The Card before or after, when enlarged"],
 				["?", "This sheet"],
 				["Esc", "Close or go back"],
 			],
@@ -165,16 +167,19 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Descartar 1 Carta",
 			body: (size, limit) =>
 				`Você tem ${size} Cartas e o limite é ${limit}. Escolha uma da sua Mão: ela sai do jogo para sempre, virada para cima.`,
-			pick: (size) => `Toque numa Carta da sua Mão, ou pressione 1–${size}.`,
+			pick: (size) =>
+				`Toque numa Carta da sua Mão, ou pressione ${digitKeys(size)}.`,
 			button: (name) => `Descartar ${name}`,
 			orEnter: "ou pressione Enter",
 		},
 		title: "Contra o Computador",
 		instructions: {
-			draw: "Compre uma Carta: toque no Baralho (D) ou numa Carta da Ágora (1–3).",
-			drawAgora: "Compre uma Carta da Ágora (1–3): o Baralho acabou.",
+			draw: (agora) =>
+				`Compre uma Carta: toque no Baralho (D) ou numa Carta da Ágora (${digitKeys(agora)}).`,
+			drawAgora: (agora) =>
+				`Compre uma Carta da Ágora (${digitKeys(agora)}): o Baralho acabou.`,
 			play: (size) =>
-				`Jogue uma Carta: toque numa da sua Mão para levantá-la, ou pressione 1–${size}. Ou não jogue nada (P).`,
+				`Jogue uma Carta: toque numa da sua Mão para levantá-la, ou pressione ${digitKeys(size)}. Ou não jogue nada (P).`,
 			playLifted:
 				"Jogue uma Carta na sua Área: toque nela de novo ou na sua Área, ou pressione Enter. Ou não jogue nada (P).",
 			discard: "Passo de descarte: escolha 1 Carta da sua Mão.",
@@ -184,13 +189,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 		enlargeHint: "Passe o cursor, segure ou pressione E para ampliar uma Carta",
 		deckLeft: (count) =>
 			`Baralho · ${count} ${count === 1 ? "restante" : "restantes"}`,
-		drawFromDeck: "Comprar do Baralho (D)",
 		agora: "Ágora",
-		drawFromAgora: (name, key) => `Comprar ${name} da Ágora (${key})`,
 		yourArea: "Sua Área",
 		computerArea: "Área do Computador",
 		discards: "Descartes",
-		table: "A mesa",
 		gameOver: {
 			win: "Você venceu!",
 			lose: "Você perdeu",
@@ -204,13 +206,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		shortcuts: {
 			title: "Atalhos de teclado",
 			close: "Fechar",
-			keys: [
+			keys: (agora, hand) => [
 				["D", "Comprar do Baralho"],
-				["1–3", "Comprar da Ágora"],
-				["1–7", "Escolher uma Carta da sua Mão"],
+				[digitKeys(agora), "Comprar da Ágora"],
+				[digitKeys(hand), "Escolher uma Carta da sua Mão"],
 				["Enter", "Jogar ou confirmar"],
 				["P", "Não jogar nada"],
 				["E", "Ampliar uma Carta"],
+				["← →", "A Carta anterior ou seguinte, quando ampliada"],
 				["?", "Esta folha"],
 				["Esc", "Fechar ou voltar"],
 			],
@@ -235,16 +238,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Descartar 1 Carta",
 			body: (size, limit) =>
 				`Tienes ${size} Cartas y el límite es ${limit}. Elige una de tu Mano: sale del juego para siempre, boca arriba.`,
-			pick: (size) => `Toca una Carta de tu Mano, o pulsa 1–${size}.`,
+			pick: (size) => `Toca una Carta de tu Mano, o pulsa ${digitKeys(size)}.`,
 			button: (name) => `Descartar ${name}`,
 			orEnter: "o pulsa Enter",
 		},
 		title: "Contra la Computadora",
 		instructions: {
-			draw: "Roba una Carta: toca el Mazo (D) o una Carta del Ágora (1–3).",
-			drawAgora: "Roba una Carta del Ágora (1–3): el Mazo se acabó.",
+			draw: (agora) =>
+				`Roba una Carta: toca el Mazo (D) o una Carta del Ágora (${digitKeys(agora)}).`,
+			drawAgora: (agora) =>
+				`Roba una Carta del Ágora (${digitKeys(agora)}): el Mazo se acabó.`,
 			play: (size) =>
-				`Juega una Carta: toca una de tu Mano para levantarla, o pulsa 1–${size}. O no juegues nada (P).`,
+				`Juega una Carta: toca una de tu Mano para levantarla, o pulsa ${digitKeys(size)}. O no juegues nada (P).`,
 			playLifted:
 				"Juega una Carta en tu Área: tócala otra vez o toca tu Área, o pulsa Enter. O no juegues nada (P).",
 			discard: "Paso de descarte: elige 1 Carta de tu Mano.",
@@ -255,13 +260,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 			"Pasa el cursor, mantén pulsado o pulsa E para ampliar una Carta",
 		deckLeft: (count) =>
 			`Mazo · ${count} ${count === 1 ? "restante" : "restantes"}`,
-		drawFromDeck: "Robar del Mazo (D)",
 		agora: "Ágora",
-		drawFromAgora: (name, key) => `Robar ${name} del Ágora (${key})`,
 		yourArea: "Tu Área",
 		computerArea: "Área de la Computadora",
 		discards: "Descartes",
-		table: "La mesa",
 		gameOver: {
 			win: "¡Ganaste!",
 			lose: "Perdiste",
@@ -275,13 +277,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		shortcuts: {
 			title: "Atajos de teclado",
 			close: "Cerrar",
-			keys: [
+			keys: (agora, hand) => [
 				["D", "Robar del Mazo"],
-				["1–3", "Robar del Ágora"],
-				["1–7", "Elegir una Carta de tu Mano"],
+				[digitKeys(agora), "Robar del Ágora"],
+				[digitKeys(hand), "Elegir una Carta de tu Mano"],
 				["Enter", "Jugar o confirmar"],
 				["P", "No jugar nada"],
 				["E", "Ampliar una Carta"],
+				["← →", "La Carta anterior o siguiente, cuando está ampliada"],
 				["?", "Esta hoja"],
 				["Esc", "Cerrar o volver"],
 			],

@@ -8,7 +8,7 @@ import {
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { CardId, Language } from "../cards";
-import type { GameEvent, PlayerView } from "../engine";
+import { type GameEvent, type PlayerView, otherSeat } from "../engine";
 import { Card } from "../shared/Card";
 import { uiFont } from "../shared/look";
 import { themeColor } from "../shared/themeColor";
@@ -33,7 +33,7 @@ import { versusStrings } from "./strings";
 // Computer's Hand and Area at the far side, the Deck and the Agora in the
 // middle, your Area in front and your Hand fanned at the bottom. Cards fly
 // from place to place, or jump there when motion is reduced. Clicks and
-// hovers go to the session; the keys are handled by the HTML around it.
+// hovers go to the game store; the keys are handled by the HTML around it.
 
 /** The size of every Card before its scale. */
 const cardWidth = 5;
@@ -389,7 +389,7 @@ const arrivesFrom = (
 	view: PlayerView,
 	events: GameEvent[],
 ): Place => {
-	const opponent = view.seat === 0 ? 1 : 0;
+	const opponent = otherSeat(view.seat);
 	const fromOpponent = events.some(
 		(event) =>
 			(event.kind === "play" || event.kind === "discard") &&
@@ -451,6 +451,11 @@ const TableContents = ({
 	for (const id of ids) {
 		if (!arrivals.current.has(id))
 			arrivals.current.set(id, arrivesFrom(id, view, events));
+	}
+	// A Card that went out of sight, into the Computer's Hand, flies in from
+	// wherever it comes back from.
+	for (const id of arrivals.current.keys()) {
+		if (!layout.cards.has(id)) arrivals.current.delete(id);
 	}
 	const backs = layout.opponentHand.map((place, index) => {
 		if (!backArrivals.current[index])

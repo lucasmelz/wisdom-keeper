@@ -1,5 +1,5 @@
 import { type CardId, cards, getCard } from "../cards";
-import type { PlayerView, Seat } from "../engine";
+import { type PlayerView, type Seat, otherSeat } from "../engine";
 
 // Where every Card sits on the Versus table, in world units: the table is
 // the x–z plane with y up, you sit at +z and the Computer at −z. A Card is
@@ -177,7 +177,7 @@ const tableLayout = (
 	selected: CardId | null,
 ): TableLayout => {
 	const you: Seat = view.seat;
-	const opponent: Seat = you === 0 ? 1 : 0;
+	const opponent = otherSeat(you);
 	const cardPlaces = new Map<CardId, Place>();
 	view.agora.forEach((id, slot) => {
 		if (id !== null) cardPlaces.set(id, agoraSlot(slot));

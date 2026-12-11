@@ -198,6 +198,33 @@ describe("a game against the Computer", () => {
 		expect(computerThinking()).toBe(true);
 	});
 
+	it("leaves a digit that draws nothing to the browser", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		const handled = !fireEvent.keyDown(document.body, { key: "9" });
+
+		expect(handled).toBe(false);
+		expect(currentStep()).toBe("Draw");
+	});
+
+	it("enlarges any face-up Card from the keyboard, stepping with the arrows", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("e");
+		const first = screen.getByRole("figure").getAttribute("aria-label");
+		expect(first).toBeTruthy();
+
+		press("ArrowRight");
+		const second = screen.getByRole("figure").getAttribute("aria-label");
+		expect(second).not.toBe(first);
+		press("ArrowLeft");
+		expect(screen.getByRole("figure")).toHaveAttribute("aria-label", first);
+
+		press("Escape");
+		expect(screen.queryByRole("figure")).toBeNull();
+		expect(currentStep()).toBe("Draw");
+	});
+
 	it("opens the shortcuts with ?, and game keys wait while it is open", async () => {
 		await renderVersus(seedWhereFirst(0));
 

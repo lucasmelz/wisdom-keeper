@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import { leavingGame } from "../app/LeaveGameGuard";
 import type { Language } from "../cards";
-import type { GameResult, Seat } from "../engine";
+import { type GameResult, type Seat, otherSeat } from "../engine";
 import { HouseIcon, pill, serifFont } from "../shared/look";
 import { popup, primaryButton } from "./look";
 import { versusStrings } from "./strings";
@@ -26,9 +26,8 @@ const GameOverCard = ({
 		playAgain.current?.focus();
 	}, []);
 
-	const opponent: Seat = you === 0 ? 1 : 0;
 	const mine = result.sides[you];
-	const theirs = result.sides[opponent];
+	const theirs = result.sides[otherSeat(you)];
 	const title =
 		result.winner === null
 			? strings.draw
@@ -38,9 +37,8 @@ const GameOverCard = ({
 	return (
 		<dialog
 			open
-			aria-modal="true"
 			aria-labelledby={titleId}
-			className={`${popup} static m-0 max-w-none max-h-none text-ink-100 w-120 items-center text-center gap-3`}
+			className={`${popup} w-120 items-center text-center gap-3`}
 		>
 			<h2
 				id={titleId}

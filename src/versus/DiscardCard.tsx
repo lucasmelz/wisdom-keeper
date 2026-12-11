@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import type { Language } from "../cards";
-import { serifFont } from "../shared/look";
+import { eyebrow, serifFont } from "../shared/look";
 import { popup, primaryButton } from "./look";
 import { versusStrings } from "./strings";
 
@@ -38,11 +38,9 @@ const DiscardCard = ({
 			ref={card}
 			aria-labelledby={titleId}
 			tabIndex={-1}
-			className={`${popup} static m-0 max-w-none max-h-none text-ink-100 w-130 items-center text-center gap-3 outline-none`}
+			className={`${popup} w-130 items-center text-center gap-3 outline-none`}
 		>
-			<span className="text-xs uppercase tracking-[0.12em] font-medium text-accent">
-				{strings.stepOf}
-			</span>
+			<span className={eyebrow}>{strings.stepOf}</span>
 			<h2
 				id={titleId}
 				className={`${serifFont} m-0 text-[28px] font-semibold text-ink-50`}

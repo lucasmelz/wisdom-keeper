@@ -5,7 +5,7 @@ import { LeaveGameGuard } from "../app/LeaveGameGuard";
 import { useSettings } from "../app/settings";
 import { useReducedMotion } from "../app/useReducedMotion";
 import { cardTexts } from "../cards";
-import type { Difficulty } from "../engine";
+import { type Difficulty, otherSeat } from "../engine";
 import { pill, uiFont } from "../shared/look";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
@@ -13,8 +13,12 @@ import { GameOverCard } from "./GameOverCard";
 import { ScoreBar, type Turn } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 import { TableScene } from "./TableScene";
+import {
+	type ComputerGameState,
+	createComputerGame,
+	yourMove,
+} from "./computerGame";
 import { keyLabel } from "./look";
-import { type SessionState, createSession, yourMove } from "./session";
 import { versusStrings } from "./strings";
 
 /** The warm glow behind the table, from its centre out to the ground. */
@@ -23,7 +27,7 @@ const glow: CSSProperties = {
 		"radial-gradient(ellipse 70% 60% at 50% 58%, var(--color-glow-centre) 0%, var(--color-glow-middle) 55%, var(--color-ground) 85%)",
 };
 
-const turnOf = (state: SessionState): Turn => {
+const turnOf = (state: ComputerGameState): Turn => {
 	const { view, you, computer } = state;
 	if (view.step === "over") return { kind: "over" };
 	if (view.toAct !== you || computer.busy) return { kind: "computer" };
@@ -51,7 +55,7 @@ type VersusTableProps = {
  * instruction line and the popups over it. Played by pointer or keyboard.
  */
 const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
-	const [store] = useState(() => createSession({ seed, difficulty }));
+	const [store] = useState(() => createComputerGame({ seed, difficulty }));
 	const state = useStore(store);
 	const language = useSettings((settings) => settings.language);
 	const reducedMotion = useReducedMotion();
@@ -73,7 +77,7 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 	}, [store]);
 
 	const { view, you, selected, enlarged, help, computer } = state;
-	const opponent = you === 0 ? 1 : 0;
+	const opponent = otherSeat(you);
 	const turn = turnOf(state);
 	const canMove = yourMove(state);
 	const over = view.result !== null;
@@ -84,8 +88,8 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 		if (turn.kind !== "yours") return "";
 		if (turn.step === "draw")
 			return view.deckSize > 0
-				? strings.instructions.draw
-				: strings.instructions.drawAgora;
+				? strings.instructions.draw(view.rules.agoraSize)
+				: strings.instructions.drawAgora(view.rules.agoraSize);
 		if (turn.step === "play")
 			return selected === null
 				? strings.instructions.play(view.hand.length)
@@ -185,9 +189,12 @@ const VersusTable = ({ seed, difficulty, onPlayAgain }: VersusTableProps) => {
 			{enlarged !== null && <EnlargedCard id={enlarged} language={language} />}
 
 			{help && (
-				<div className="absolute inset-0 z-40 flex items-start justify-center pt-36 bg-ground/60">
+				// Above the game-over card too, since "?" still opens it then.
+				<div className="absolute inset-0 z-50 flex items-start justify-center pt-36 bg-ground/60">
 					<ShortcutsSheet
 						language={language}
+						agoraSize={view.rules.agoraSize}
+						handLimit={view.rules.handLimit}
 						onClose={() => state.setHelp(false)}
 					/>
 				</div>

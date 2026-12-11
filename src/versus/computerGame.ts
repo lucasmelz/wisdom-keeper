@@ -6,6 +6,7 @@ import {
 	type GameState,
 	type Move,
 	type PlayerView,
+	type RngState,
 	type RulesConfig,
 	type Seat,
 	applyMove,
@@ -14,12 +15,14 @@ import {
 	createGame,
 	defaultRules,
 	legalMoves,
+	nextRandom,
+	otherSeat,
 	playerView,
 } from "../engine";
 
 // One game against the Computer: the engine state plus what only the table
 // needs (the lifted Card, the enlarged Card, the shortcuts sheet, the
-// Computer's turn in progress). A new session is made each time the player
+// Computer's turn in progress). A new one is made each time the player
 // enters `#/versus`, so a reload starts a new game.
 
 /** How long the Computer's turn takes, in milliseconds. */
@@ -42,7 +45,7 @@ type ComputerTurn = {
 	takes: number | null;
 };
 
-type SessionState = {
+type ComputerGameState = {
 	difficulty: Difficulty;
 	/** Your seat. */
 	you: Seat;
@@ -59,7 +62,7 @@ type SessionState = {
 	computer: ComputerTurn;
 };
 
-type SessionActions = {
+type ComputerGameActions = {
 	/** Taps the Deck: draws from it on your Draw step. */
 	drawDeck: () => void;
 	/** Taps an Agora Card: draws it on your Draw step. */
@@ -84,13 +87,13 @@ type SessionActions = {
 	 * call again after `dispose`.
 	 */
 	start: () => void;
-	/** Stops the Computer's turn, for a session no longer shown. */
+	/** Stops the Computer's turn, for a game no longer shown. */
 	dispose: () => void;
 };
 
-type Session = SessionState & SessionActions;
+type ComputerGame = ComputerGameState & ComputerGameActions;
 
-type SessionOptions = {
+type ComputerGameOptions = {
 	seed: number;
 	difficulty: Difficulty;
 	rules?: RulesConfig;
@@ -98,19 +101,33 @@ type SessionOptions = {
 };
 
 /** True when the table takes your input: your turn, no Computer move under way. */
-const yourMove = ({ view, you, computer }: SessionState) =>
+const yourMove = ({ view, you, computer }: ComputerGameState) =>
 	view.toAct === you && view.step !== "over" && !computer.busy;
 
-const createSession = ({
+/**
+ * Every face-up Card you can see, in the order E and the arrow keys step
+ * through them: the Agora, your Hand, the two Areas, then the discards.
+ */
+const faceUpCards = (view: PlayerView): CardId[] => [
+	...view.agora.filter((id): id is CardId => id !== null),
+	...view.hand,
+	...view.areas[view.seat],
+	...view.areas[otherSeat(view.seat)],
+	...view.discards,
+];
+
+const createComputerGame = ({
 	seed,
 	difficulty,
 	rules = defaultRules,
 	timing = humanTiming,
-}: SessionOptions) => {
+}: ComputerGameOptions) => {
 	const you: Seat = 0;
-	const opponent: Seat = 1;
+	const opponent = otherSeat(you);
 	let game: GameState = createGame(seed, rules);
 	let rng = computerRng(seed, opponent);
+	// The think time comes from the seed too, so a game replays the same.
+	let thinkRng: RngState = seed;
 	const timers = new Set<ReturnType<typeof setTimeout>>();
 	const later = (ms: number, run: () => void) => {
 		const timer = setTimeout(() => {
@@ -125,7 +142,9 @@ const createSession = ({
 		timers.clear();
 	};
 
-	return createStore<Session>()((set, get) => {
+	const computerToAct = () => game.toAct === opponent && game.step !== "over";
+
+	return createStore<ComputerGame>()((set, get) => {
 		/** Applies a move and shows what you may know of the result. */
 		const apply = (move: Move) => {
 			const { state, events } = applyMove(game, move);
@@ -138,22 +157,28 @@ const createSession = ({
 			});
 		};
 
-		/** Applies your move if it is legal now; ignores it otherwise. */
-		const yours = (move: Move) => {
-			if (!yourMove(get())) return;
+		/**
+		 * Applies your move if it is legal now, and says whether it was;
+		 * ignores it otherwise.
+		 */
+		const yours = (move: Move): boolean => {
+			if (!yourMove(get())) return false;
 			const legal = legalMoves(game).some(
 				(option) => JSON.stringify(option) === JSON.stringify(move),
 			);
-			if (!legal) return;
+			if (!legal) return false;
 			apply(move);
-			if (game.toAct === opponent && game.step !== "over") computerTurn();
+			if (computerToAct()) computerTurn();
+			return true;
 		};
 
 		/** The Computer thinks, then draws, plays and discards, one by one. */
 		const computerTurn = () => {
 			set({ computer: { busy: true, takes: null } });
 			const [min, max] = timing.think;
-			later(min + Math.random() * (max - min), computerMove);
+			const [random, next] = nextRandom(thinkRng);
+			thinkRng = next;
+			later(min + random * (max - min), computerMove);
 		};
 
 		const computerMove = () => {
@@ -177,7 +202,7 @@ const createSession = ({
 
 		const afterComputerMove = (move: Move) => {
 			apply(move);
-			if (game.toAct === opponent && game.step !== "over") {
+			if (computerToAct()) {
 				later(timing.move, computerMove);
 			} else {
 				set({ computer: { busy: false, takes: null } });
@@ -199,8 +224,12 @@ const createSession = ({
 			help: false,
 			computer: { busy: false, takes: null },
 
-			drawDeck: () => yours({ seat: you, kind: "drawDeck" }),
-			drawAgora: (slot) => yours({ seat: you, kind: "drawAgora", slot }),
+			drawDeck: () => {
+				yours({ seat: you, kind: "drawDeck" });
+			},
+			drawAgora: (slot) => {
+				yours({ seat: you, kind: "drawAgora", slot });
+			},
 			tapHand: (card) => {
 				const state = get();
 				const { step, hand } = state.view;
@@ -241,19 +270,31 @@ const createSession = ({
 				}
 				if (state.help) return false;
 				const lower = key.toLowerCase();
+				const visible = faceUpCards(state.view);
 				if (lower === "e") {
-					const card = state.selected;
+					// The lifted Card, or else the first one on the table.
+					const card = state.selected ?? visible[0] ?? null;
+					if (state.enlarged === null && card === null) return false;
 					set({ enlarged: state.enlarged === null ? card : null });
-					return card !== null || state.enlarged !== null;
+					return true;
+				}
+				if (
+					state.enlarged !== null &&
+					(key === "ArrowLeft" || key === "ArrowRight")
+				) {
+					const at = visible.indexOf(state.enlarged);
+					const by = key === "ArrowRight" ? 1 : -1;
+					const next = (at + by + visible.length) % visible.length;
+					set({ enlarged: visible[next] ?? null });
+					return true;
 				}
 				if (!yourMove(state)) return false;
 				const { step, hand } = state.view;
 				const index = handIndex(key);
 				if (step === "draw") {
-					if (lower === "d") state.drawDeck();
-					else if (index !== null) state.drawAgora(index);
-					else return false;
-					return true;
+					if (lower === "d") return yours({ seat: you, kind: "drawDeck" });
+					if (index === null) return false;
+					return yours({ seat: you, kind: "drawAgora", slot: index });
 				}
 				if (lower === "p" && step === "play") {
 					state.playNothing();
@@ -271,12 +312,18 @@ const createSession = ({
 
 			start: () => {
 				stop();
-				if (game.toAct === opponent && game.step !== "over") computerTurn();
+				if (computerToAct()) computerTurn();
 			},
 			dispose: stop,
 		};
 	});
 };
 
-export { createSession, humanTiming, yourMove };
-export type { ComputerTurn, Session, SessionOptions, SessionState, Timing };
+export { createComputerGame, humanTiming, yourMove };
+export type {
+	ComputerGame,
+	ComputerGameOptions,
+	ComputerGameState,
+	ComputerTurn,
+	Timing,
+};

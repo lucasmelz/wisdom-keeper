@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import type { Language } from "../cards";
+import type { GameResult, ScoredCombination, SideResult } from "../engine";
 import { axe } from "../test/axe";
 import { DiscardCard } from "./DiscardCard";
+import { GameOverCard } from "./GameOverCard";
 import { ScoreBar, type ScoreBarProps } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 
@@ -75,6 +79,42 @@ describe("scoreboard bar", () => {
 		screen.getByRole("button", { name: "Leave" }).click();
 
 		expect(calls).toEqual(["help", "leave"]);
+	});
+
+	it("dims the side whose turn it isn't, and neither once the game is over", () => {
+		const dimmed = () =>
+			["You", "Computer"].filter((name) =>
+				screen.getByRole("group", { name }).classList.contains("opacity-45"),
+			);
+
+		const { rerender } = scoreBar({ turn: { kind: "yours", step: "draw" } });
+		expect(dimmed()).toEqual(["Computer"]);
+
+		rerender(
+			<ScoreBar
+				language="English"
+				you={{ score: 9, combinations: 3 }}
+				opponent={{ score: 6, combinations: 2, hand: 6 }}
+				difficulty="normal"
+				turn={{ kind: "computer" }}
+				onHelp={noop}
+				onLeave={noop}
+			/>,
+		);
+		expect(dimmed()).toEqual(["You"]);
+
+		rerender(
+			<ScoreBar
+				language="English"
+				you={{ score: 9, combinations: 3 }}
+				opponent={{ score: 6, combinations: 2, hand: 6 }}
+				difficulty="normal"
+				turn={{ kind: "over" }}
+				onHelp={noop}
+				onLeave={noop}
+			/>,
+		);
+		expect(dimmed()).toEqual([]);
 	});
 
 	it.each([
@@ -213,7 +253,12 @@ describe("shortcuts sheet", () => {
 
 	it("lists every shortcut, one row per key", async () => {
 		const { container } = render(
-			<ShortcutsSheet language="English" onClose={noop} />,
+			<ShortcutsSheet
+				language="English"
+				agoraSize={3}
+				handLimit={7}
+				onClose={noop}
+			/>,
 		);
 
 		expect(
@@ -222,20 +267,42 @@ describe("shortcuts sheet", () => {
 		expect(rows()).toEqual([
 			["D", "Draw from the Deck"],
 			["1–3", "Draw from the Agora"],
-			["1–7", "Pick a Card in your Hand"],
+			["1–8", "Pick a Card in your Hand"],
 			["Enter", "Play or confirm"],
 			["P", "Play nothing"],
 			["E", "Enlarge a Card"],
+			["← →", "The Card before or after, when enlarged"],
 			["?", "This sheet"],
 			["Esc", "Close or go back"],
 		]);
 		expect(await axe(container)).toHaveNoViolations();
 	});
 
+	it("gives the digit keys' ranges from the rules", () => {
+		render(
+			<ShortcutsSheet
+				language="English"
+				agoraSize={2}
+				handLimit={5}
+				onClose={noop}
+			/>,
+		);
+
+		expect(rows().slice(1, 3)).toEqual([
+			["1–2", "Draw from the Agora"],
+			["1–6", "Pick a Card in your Hand"],
+		]);
+	});
+
 	it("closes with its Close button and with Escape, focused on opening", () => {
 		const closed: string[] = [];
 		render(
-			<ShortcutsSheet language="English" onClose={() => closed.push("x")} />,
+			<ShortcutsSheet
+				language="English"
+				agoraSize={3}
+				handLimit={7}
+				onClose={() => closed.push("x")}
+			/>,
 		);
 		const close = screen.getByRole("button", { name: "Close" });
 		expect(close).toHaveFocus();
@@ -251,7 +318,12 @@ describe("shortcuts sheet", () => {
 		document.body.append(opener);
 		opener.focus();
 		const { unmount } = render(
-			<ShortcutsSheet language="English" onClose={noop} />,
+			<ShortcutsSheet
+				language="English"
+				agoraSize={3}
+				handLimit={7}
+				onClose={noop}
+			/>,
 		);
 
 		unmount();
@@ -264,10 +336,102 @@ describe("shortcuts sheet", () => {
 		["Portuguese", "Atalhos de teclado", ["D", "Comprar do Baralho"], "Fechar"],
 		["Spanish", "Atajos de teclado", ["D", "Robar del Mazo"], "Cerrar"],
 	] as const)("speaks %s", (language, title, firstRow, close) => {
-		render(<ShortcutsSheet language={language} onClose={noop} />);
+		render(
+			<ShortcutsSheet
+				language={language}
+				agoraSize={3}
+				handLimit={7}
+				onClose={noop}
+			/>,
+		);
 
 		expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument();
 		expect(rows()[0]).toEqual(firstRow);
 		expect(screen.getByRole("button", { name: close })).toBeInTheDocument();
+	});
+});
+
+/** One side's result: its total and how many Combinations it made. */
+const side = (total: number, combinations: number): SideResult => ({
+	combinations: Array.from(
+		{ length: combinations },
+		(_, turn) => ({ points: 1, founder: false, turn }) as ScoredCombination,
+	),
+	combinationPoints: total,
+	completeSchools: [],
+	compensationPoints: 0,
+	total,
+});
+
+const gameOver = (result: GameResult, language: Language = "English") =>
+	render(
+		<MemoryRouter>
+			<GameOverCard
+				language={language}
+				result={result}
+				you={0}
+				onPlayAgain={noop}
+			/>
+		</MemoryRouter>,
+	);
+
+describe("game over card", () => {
+	it("says who won and the final score, focused on Play again", async () => {
+		const { container } = gameOver({
+			sides: [side(23, 5), side(19, 4)],
+			winner: 0,
+			decidedBy: "score",
+		});
+
+		const card = screen.getByRole("dialog", { name: "You win!" });
+		expect(card).toHaveTextContent("You 23 · Computer 19");
+		expect(card).not.toHaveTextContent("Tied on points");
+		expect(
+			within(card).getByRole("button", { name: "Play again" }),
+		).toHaveFocus();
+		expect(
+			within(card).getByRole("link", { name: "Main Menu" }),
+		).toBeInTheDocument();
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("says how a tie on points was settled", () => {
+		gameOver({
+			sides: [side(20, 4), side(20, 5)],
+			winner: 1,
+			decidedBy: "combinations",
+		});
+
+		const card = screen.getByRole("dialog", { name: "You lose" });
+		expect(card).toHaveTextContent(
+			"Tied on points: decided by Combinations made, 4 to 5.",
+		);
+	});
+
+	it.each([
+		[
+			"Portuguese",
+			"Empate",
+			"Você 20 · Computador 20",
+			"Jogar de novo",
+			"Menu Principal",
+		],
+		[
+			"Spanish",
+			"Empate",
+			"Tú 20 · Computadora 20",
+			"Jugar de nuevo",
+			"Menú Principal",
+		],
+	] as const)("speaks %s", (language, title, score, again, menu) => {
+		gameOver(
+			{ sides: [side(20, 4), side(20, 4)], winner: null, decidedBy: "draw" },
+			language,
+		);
+
+		const card = screen.getByRole("dialog", { name: title });
+		expect(card).toHaveTextContent(score);
+		expect(within(card).getByRole("button", { name: again })).toHaveFocus();
+		expect(within(card).getByRole("link", { name: menu })).toBeInTheDocument();
 	});
 });

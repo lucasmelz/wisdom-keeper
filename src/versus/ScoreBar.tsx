@@ -80,11 +80,15 @@ const ScoreBar = ({
 	const strings = versusStrings[language];
 	const youId = useId();
 	const computerId = useId();
+	// The side not on its turn dims; neither does once the game is over.
+	const dim = "opacity-45 transition-opacity";
+	const youDim = turn.kind === "computer" ? dim : "transition-opacity";
+	const computerDim = turn.kind === "yours" ? dim : "transition-opacity";
 	return (
 		<header className="flex items-center gap-5 h-16 px-5 bg-coal-950 border-b border-coal-800">
 			<fieldset
 				aria-labelledby={youId}
-				className="flex items-center gap-3 min-w-75 m-0 p-0 border-0"
+				className={`flex items-center gap-3 min-w-75 m-0 p-0 border-0 ${youDim}`}
 			>
 				<span aria-hidden="true" className="size-3 rounded-full bg-accent" />
 				<span id={youId} className="text-[15px] font-bold">
@@ -113,7 +117,7 @@ const ScoreBar = ({
 			</div>
 			<fieldset
 				aria-labelledby={computerId}
-				className="flex items-center justify-end gap-3 min-w-75 m-0 p-0 border-0"
+				className={`flex items-center justify-end gap-3 min-w-75 m-0 p-0 border-0 ${computerDim}`}
 			>
 				<span className="text-[13px] text-ink-500">
 					{strings.opponentSummary(opponent.hand, opponent.combinations)}

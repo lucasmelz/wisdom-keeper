@@ -7,9 +7,14 @@ import { versusStrings } from "./strings";
 /** The "?" sheet: one row per keyboard shortcut. */
 const ShortcutsSheet = ({
 	language,
+	agoraSize,
+	handLimit,
 	onClose,
 }: {
 	language: Language;
+	/** The Agora slots and the Hand limit, for the digit keys' ranges. */
+	agoraSize: number;
+	handLimit: number;
 	onClose: () => void;
 }) => {
 	const strings = versusStrings[language].shortcuts;
@@ -27,7 +32,6 @@ const ShortcutsSheet = ({
 	return (
 		<dialog
 			open
-			aria-modal="true"
 			aria-labelledby={titleId}
 			onKeyDown={(event) => {
 				if (event.key === "Escape") {
@@ -35,7 +39,7 @@ const ShortcutsSheet = ({
 					onClose();
 				}
 			}}
-			className={`${popup} static m-0 max-w-none max-h-none text-ink-100 w-165 gap-4`}
+			className={`${popup} w-165 gap-4`}
 		>
 			<div className="flex items-center">
 				<h2
@@ -55,7 +59,8 @@ const ShortcutsSheet = ({
 				</button>
 			</div>
 			<ul className="grid grid-cols-2 gap-x-7 gap-y-2.5 m-0 p-0 list-none">
-				{strings.keys.map(([key, what]) => (
+				{/* A Hand holds one over the limit at its Discard step. */}
+				{strings.keys(agoraSize, handLimit + 1).map(([key, what]) => (
 					<li key={key}>
 						<dl className="flex items-center gap-3 m-0 text-[15px] text-ink-200">
 							<dt
