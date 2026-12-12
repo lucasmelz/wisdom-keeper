@@ -22,6 +22,7 @@ import {
 	playerView,
 } from "../engine";
 import { type Sound, playSound as playSharedSound } from "../shared/sound";
+import type { Said } from "./announce";
 import type { DropZone } from "./layout";
 
 // One game against the Computer: the engine state plus what only the table
@@ -50,6 +51,9 @@ const fastTiming: Timing = { think: [0, 0], take: 0, move: 0 };
  * banner) once it forms, in milliseconds. A Fast opponent doesn't shorten it.
  */
 const combinationShowTime = 4000;
+
+/** The live region keeps this many entries, the newest last. */
+const saidKept = 20;
 
 /**
  * The Combinations formed by one move (a Card can form several at once),
@@ -95,6 +99,8 @@ type ComputerGameState = {
 	/** The Combinations just formed, by either side, while they are shown. */
 	formed: Formed | null;
 	computer: ComputerTurn;
+	/** What the live region has said for screen readers, oldest first. */
+	said: Said[];
 };
 
 type ComputerGameActions = {
@@ -162,6 +168,11 @@ const soundOf = (events: GameEvent[], you: Seat): Sound | null => {
 	return null;
 };
 
+/** Omit for each member of a union, keeping it a union. */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+	? Omit<T, K>
+	: never;
+
 /** True on your Discard step, while you pick the Card that goes. */
 const discarding = (view: PlayerView) =>
 	view.toAct === view.seat && view.step === "discard";
@@ -213,6 +224,14 @@ const createComputerGame = ({
 	const computerToAct = () => game.toAct === opponent && game.step !== "over";
 
 	return createStore<ComputerGame>()((set, get) => {
+		let saidCount = 0;
+		/** Adds an entry to the live region, numbered so a repeat is read again. */
+		const say = (entry: DistributiveOmit<Said, "id">) => {
+			saidCount += 1;
+			const said: Said = { ...entry, id: saidCount };
+			set({ said: [...get().said, said].slice(-saidKept) });
+		};
+
 		/** Applies a move and shows what you may know of the result. */
 		const apply = (move: Move) => {
 			const { state, events } = applyMove(game, move);
@@ -228,6 +247,7 @@ const createComputerGame = ({
 				// The Discard card takes the drawer's place, as it takes the tab's.
 				...(discarding(view) ? { history: false } : {}),
 			});
+			say({ kind: "move", events, view });
 			showFormed(events);
 		};
 
@@ -321,6 +341,7 @@ const createComputerGame = ({
 			history: false,
 			formed: null,
 			computer: { busy: false, takes: null },
+			said: [],
 
 			drawDeck: () => {
 				yours({ seat: you, kind: "drawDeck" });
@@ -406,6 +427,10 @@ const createComputerGame = ({
 					set({ history: !state.history });
 					return true;
 				}
+				if (lower === "t") {
+					say({ kind: "table", view: state.view });
+					return true;
+				}
 				const visible = faceUpCards(state.view);
 				if (lower === "e") {
 					// The lifted Card, or else the first one on the table.
@@ -448,6 +473,8 @@ const createComputerGame = ({
 
 			start: () => {
 				stop();
+				// Said once, after the live region is on the page to read it.
+				if (saidCount === 0) say({ kind: "start", view: get().view });
 				if (computerToAct()) computerTurn();
 			},
 			dispose: stop,

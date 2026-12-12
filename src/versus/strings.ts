@@ -7,8 +7,17 @@ import type { Difficulty } from "../engine";
 //
 // DRAFT, for review by a native speaker before release: the PT and ES
 // Combination reasons (`reasons`), the banner heading (`combinationFormed`),
-// the School column labels (`columnLabel`), the history drawer (`history`)
-// and the Combination instruction line (`instructions.combination`).
+// the School column labels (`columnLabel`), the history drawer (`history`),
+// the Combination instruction line (`instructions.combination`), what the
+// live region says (`say`) and the T shortcut's row.
+
+/** One side's moves, as the live region says them. */
+type SaidMoves = {
+	drawAgora: (card: string) => string;
+	play: (card: string) => string;
+	playNothing: string;
+	discard: (card: string) => string;
+};
 
 type VersusStrings = {
 	you: string;
@@ -158,6 +167,33 @@ type VersusStrings = {
 		open: string;
 		close: string;
 	};
+	/** What the live region says, for screen-reader users. */
+	say: {
+		/**
+		 * How to play, said once as the game starts: the goal, a turn and the
+		 * main keys, with the Agora slots, the most Cards a Hand can hold for
+		 * the digit keys, and the Hand limit.
+		 */
+		intro: (agora: number, hand: number, limit: number) => string;
+		/** Your draw from the Deck, such as "You draw Zeno of Elea from the Deck." */
+		youDrawDeck: (card: string) => string;
+		/** The Computer's draw from the Deck, whose Card you may not know. */
+		computerDrawDeck: string;
+		/** Your moves, such as "You play Zeno of Elea." */
+		you: SaidMoves;
+		/** The Computer's moves, such as "Computer plays Zeno of Elea." */
+		computer: SaidMoves;
+		/** The Card that refills an Agora slot, such as "Water joins the Agora." */
+		refill: (card: string) => string;
+		/** The scores, such as "Score: You 3, Computer 0." */
+		scores: (you: number, computer: number) => string;
+		/** How the game ended for you, said before the final scores. */
+		result: Record<"win" | "lose" | "draw", string>;
+		/** Names your Hand when T reads the table. */
+		hand: string;
+		/** An empty Hand, Agora or Area, when T reads the table. */
+		empty: string;
+	};
 	shortcuts: {
 		title: string;
 		close: string;
@@ -301,6 +337,36 @@ const versusStrings: Record<Language, VersusStrings> = {
 			open: "Open history (H)",
 			close: "Close history",
 		},
+		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Versus the Computer. Score points with Combinations in your Area: a Philosopher with their School, or with an Idea they held.",
+					"A School with all of its Philosophers earns a bonus at the end.",
+					`Each turn, draw a Card, then play one into your Area or play nothing. If your Hand holds more than ${limit} Cards, discard one.`,
+					"The game ends once there is nothing left to draw.",
+					`Keys: D draws from the Deck and ${digitKeys(agora)} from the Agora. ${digitKeys(hand)} picks a Card in your Hand, Enter plays it and P plays nothing.`,
+					"T reads the table aloud, and ? lists every key.",
+				].join(" "),
+			youDrawDeck: (card) => `You draw ${card} from the Deck.`,
+			computerDrawDeck: "Computer draws from the Deck.",
+			you: {
+				drawAgora: (card) => `You draw ${card} from the Agora.`,
+				play: (card) => `You play ${card}.`,
+				playNothing: "You play nothing.",
+				discard: (card) => `You discard ${card}.`,
+			},
+			computer: {
+				drawAgora: (card) => `Computer draws ${card} from the Agora.`,
+				play: (card) => `Computer plays ${card}.`,
+				playNothing: "Computer plays nothing.",
+				discard: (card) => `Computer discards ${card}.`,
+			},
+			refill: (card) => `${card} joins the Agora.`,
+			scores: (you, computer) => `Score: You ${you}, Computer ${computer}.`,
+			result: { win: "You win!", lose: "You lose.", draw: "It’s a draw." },
+			hand: "Your Hand",
+			empty: "empty",
+		},
 		shortcuts: {
 			title: "Keyboard shortcuts",
 			close: "Close",
@@ -315,6 +381,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["← →", "The Card before or after, when enlarged"],
 				["+ −", "Zoom in or out"],
 				["0", "See the whole table"],
+				["T", "Read the table aloud"],
 				["?", "This sheet"],
 				["Esc", "Close or go back"],
 			],
@@ -441,6 +508,36 @@ const versusStrings: Record<Language, VersusStrings> = {
 			open: "Abrir o histórico (H)",
 			close: "Fechar o histórico",
 		},
+		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Contra o Computador. Marque pontos com Combinações na sua Área: um Filósofo com a sua Escola, ou com uma Ideia que defendeu.",
+					"Uma Escola com todos os seus Filósofos ganha um bônus no final.",
+					`A cada turno, compre uma Carta e depois jogue uma na sua Área ou não jogue nada. Se a sua Mão tiver mais de ${limit} Cartas, descarte uma.`,
+					"A partida termina quando não houver mais nada para comprar.",
+					`Teclas: D compra do Baralho e ${digitKeys(agora)} da Ágora. ${digitKeys(hand)} escolhe uma Carta da sua Mão, Enter a joga e P não joga nada.`,
+					"T lê a mesa em voz alta, e ? lista todas as teclas.",
+				].join(" "),
+			youDrawDeck: (card) => `Você compra ${card} do Baralho.`,
+			computerDrawDeck: "O Computador compra do Baralho.",
+			you: {
+				drawAgora: (card) => `Você compra ${card} da Ágora.`,
+				play: (card) => `Você joga ${card}.`,
+				playNothing: "Você não joga nada.",
+				discard: (card) => `Você descarta ${card}.`,
+			},
+			computer: {
+				drawAgora: (card) => `O Computador compra ${card} da Ágora.`,
+				play: (card) => `O Computador joga ${card}.`,
+				playNothing: "O Computador não joga nada.",
+				discard: (card) => `O Computador descarta ${card}.`,
+			},
+			refill: (card) => `${card} entra na Ágora.`,
+			scores: (you, computer) => `Placar: Você ${you}, Computador ${computer}.`,
+			result: { win: "Você venceu!", lose: "Você perdeu.", draw: "Empate." },
+			hand: "Sua Mão",
+			empty: "vazia",
+		},
 		shortcuts: {
 			title: "Atalhos de teclado",
 			close: "Fechar",
@@ -455,6 +552,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["← →", "A Carta anterior ou seguinte, quando ampliada"],
 				["+ −", "Aproximar ou afastar"],
 				["0", "Ver a mesa inteira"],
+				["T", "Ler a mesa em voz alta"],
 				["?", "Esta folha"],
 				["Esc", "Fechar ou voltar"],
 			],
@@ -583,6 +681,37 @@ const versusStrings: Record<Language, VersusStrings> = {
 			open: "Abrir el historial (H)",
 			close: "Cerrar el historial",
 		},
+		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Contra la Computadora. Suma puntos con Combinaciones en tu Área: un Filósofo con su Escuela, o con una Idea que sostuvo.",
+					"Una Escuela con todos sus Filósofos gana un bono al final.",
+					`En cada turno, roba una Carta y luego juega una en tu Área o no juegues nada. Si tu Mano tiene más de ${limit} Cartas, descarta una.`,
+					"La partida termina cuando no queda nada por robar.",
+					`Teclas: D roba del Mazo y ${digitKeys(agora)} del Ágora. ${digitKeys(hand)} elige una Carta de tu Mano, Enter la juega y P no juega nada.`,
+					"T lee la mesa en voz alta, y ? lista todas las teclas.",
+				].join(" "),
+			youDrawDeck: (card) => `Robas ${card} del Mazo.`,
+			computerDrawDeck: "La Computadora roba del Mazo.",
+			you: {
+				drawAgora: (card) => `Robas ${card} del Ágora.`,
+				play: (card) => `Juegas ${card}.`,
+				playNothing: "No juegas nada.",
+				discard: (card) => `Descartas ${card}.`,
+			},
+			computer: {
+				drawAgora: (card) => `La Computadora roba ${card} del Ágora.`,
+				play: (card) => `La Computadora juega ${card}.`,
+				playNothing: "La Computadora no juega nada.",
+				discard: (card) => `La Computadora descarta ${card}.`,
+			},
+			refill: (card) => `${card} entra en el Ágora.`,
+			scores: (you, computer) =>
+				`Puntuación: Tú ${you}, Computadora ${computer}.`,
+			result: { win: "¡Ganaste!", lose: "Perdiste.", draw: "Empate." },
+			hand: "Tu Mano",
+			empty: "vacía",
+		},
 		shortcuts: {
 			title: "Atajos de teclado",
 			close: "Cerrar",
@@ -597,6 +726,7 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["← →", "La Carta anterior o siguiente, cuando está ampliada"],
 				["+ −", "Acercar o alejar"],
 				["0", "Ver toda la mesa"],
+				["T", "Leer la mesa en voz alta"],
 				["?", "Esta hoja"],
 				["Esc", "Cerrar o volver"],
 			],
