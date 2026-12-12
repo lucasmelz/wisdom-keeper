@@ -271,6 +271,8 @@ describe("shortcuts sheet", () => {
 			["E", "Enlarge a Card"],
 			["H", "History"],
 			["← →", "The Card before or after, when enlarged"],
+			["+ −", "Zoom in or out"],
+			["0", "See the whole table"],
 			["?", "This sheet"],
 			["Esc", "Close or go back"],
 		]);

@@ -6,7 +6,7 @@ import { useSettings } from "../app/settings";
 import { useReducedMotion } from "../app/useReducedMotion";
 import { cardTexts } from "../cards";
 import { type Difficulty, otherSeat } from "../engine";
-import { pill, uiFont } from "../shared/look";
+import { pill, roundButton, uiFont } from "../shared/look";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
 import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
@@ -15,6 +15,13 @@ import { Ledger } from "./Ledger";
 import { ScoreBar, type Turn } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 import { TableScene } from "./TableScene";
+import {
+	type BoardViewStore,
+	createBoardView,
+	isZoomed,
+	maxZoom,
+	zoomStep,
+} from "./boardView";
 import {
 	type ComputerGameState,
 	createComputerGame,
@@ -57,6 +64,84 @@ type VersusTableProps = {
 	onRematch: () => void;
 	/** Back to the setup page. */
 	onChangeSettings: () => void;
+};
+
+/** The board view's keys: + and − zoom on the middle of the view, 0 zooms out. */
+const boardKey = (board: BoardViewStore, key: string) => {
+	if (key === "0") board.reset();
+	else if (key === "+" || key === "=") board.zoomBy(zoomStep);
+	else if (key === "-" || key === "_") board.zoomBy(1 / zoomStep);
+	else return false;
+	return true;
+};
+
+const ViewIcon = ({ d }: { d: string }) => (
+	<svg
+		width={16}
+		height={16}
+		viewBox="0 0 16 16"
+		aria-hidden="true"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={1.6}
+		strokeLinecap="round"
+		strokeLinejoin="round"
+	>
+		<path d={d} />
+	</svg>
+);
+
+/**
+ * Zoom in, zoom out, and back to the whole table, at the bottom right of the
+ * view, above Play nothing and below the history tab.
+ */
+const ViewButtons = ({
+	strings,
+	board,
+	zoomed,
+	zoomedAll,
+}: {
+	strings: { zoomIn: string; zoomOut: string; reset: string };
+	board: BoardViewStore;
+	zoomed: boolean;
+	/** True when the view is zoomed in as far as it goes. */
+	zoomedAll: boolean;
+}) => {
+	const button = `${roundButton} disabled:opacity-40 disabled:cursor-default disabled:hover:bg-coal-900`;
+	return (
+		<div className="absolute right-7 bottom-24 z-20 flex flex-col gap-2">
+			<button
+				type="button"
+				aria-label={`${strings.zoomIn} (+)`}
+				title={`${strings.zoomIn} (+)`}
+				disabled={zoomedAll}
+				onClick={() => board.zoomBy(zoomStep)}
+				className={button}
+			>
+				<ViewIcon d="M8 3v10M3 8h10" />
+			</button>
+			<button
+				type="button"
+				aria-label={`${strings.zoomOut} (−)`}
+				title={`${strings.zoomOut} (−)`}
+				disabled={!zoomed}
+				onClick={() => board.zoomBy(1 / zoomStep)}
+				className={button}
+			>
+				<ViewIcon d="M3 8h10" />
+			</button>
+			<button
+				type="button"
+				aria-label={`${strings.reset} (0)`}
+				title={`${strings.reset} (0)`}
+				disabled={!zoomed}
+				onClick={board.reset}
+				className={button}
+			>
+				<ViewIcon d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+			</button>
+		</div>
+	);
 };
 
 /** On the table once the game is over and the ledger put away. */
@@ -102,6 +187,9 @@ const VersusTable = ({
 		}),
 	);
 	const state = useStore(store);
+	const [board] = useState(createBoardView);
+	const zoomed = useStore(board, isZoomed);
+	const zoomedAll = useStore(board, (view) => view.zoom >= maxZoom - 0.001);
 	const language = useSettings((settings) => settings.language);
 	const reducedMotion = useReducedMotion();
 	const navigate = useNavigate();
@@ -122,7 +210,12 @@ const VersusTable = ({
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
 			if (ledgerOpenNow.current || leaveKeyAlone(event)) return;
-			if (!store.getState().pressKey(event.key)) return;
+			const game = store.getState();
+			if (
+				!game.pressKey(event.key) &&
+				(game.help || !boardKey(board.getState(), event.key))
+			)
+				return;
 			event.preventDefault();
 			// A game key turns you to the table: a bar button keeps no focus,
 			// so the next Enter plays rather than pressing that button.
@@ -136,7 +229,7 @@ const VersusTable = ({
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [store]);
+	}, [store, board]);
 
 	const { view, you, selected, enlarged, help, history, formed, computer } =
 		state;
@@ -178,6 +271,7 @@ const VersusTable = ({
 				<div className="absolute inset-0">
 					<TableScene
 						language={language}
+						board={board}
 						view={view}
 						events={state.events}
 						selected={selected}
@@ -230,11 +324,20 @@ const VersusTable = ({
 					</p>
 				</div>
 
-				{turn.kind === "yours" && (
-					<p className="absolute left-7 bottom-9 m-0 text-[13px] text-ink-700">
-						{strings.enlargeHint}
+				<div className="absolute left-7 bottom-9 flex flex-col gap-1 text-[13px] text-ink-700 pointer-events-none">
+					<p className="m-0">
+						{zoomed ? strings.view.panHint : strings.view.zoomHint}
 					</p>
-				)}
+					{turn.kind === "yours" && (
+						<p className="m-0">{strings.enlargeHint}</p>
+					)}
+				</div>
+				<ViewButtons
+					strings={strings.view}
+					board={board.getState()}
+					zoomed={zoomed}
+					zoomedAll={zoomedAll}
+				/>
 				{turn.kind === "yours" && turn.step === "play" && (
 					<button
 						type="button"

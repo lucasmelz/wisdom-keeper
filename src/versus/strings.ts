@@ -56,6 +56,17 @@ type VersusStrings = {
 	};
 	playNothing: string;
 	enlargeHint: string;
+	/** The board view's buttons and hints. */
+	view: {
+		zoomIn: string;
+		zoomOut: string;
+		/** Zooms back out to the whole table. */
+		reset: string;
+		/** Shown with the whole table in view. */
+		zoomHint: string;
+		/** Shown while zoomed in. */
+		panHint: string;
+	};
 	/** The Deck's label, such as "Deck · 11 left". */
 	deckLeft: (count: number) => string;
 	agora: string;
@@ -211,6 +222,13 @@ const versusStrings: Record<Language, VersusStrings> = {
 		},
 		playNothing: "Play nothing",
 		enlargeHint: "Hover, hold or press E to enlarge a Card",
+		view: {
+			zoomIn: "Zoom in",
+			zoomOut: "Zoom out",
+			reset: "See the whole table",
+			zoomHint: "Scroll or pinch to zoom in",
+			panHint: "Drag the table to look around",
+		},
 		deckLeft: (count) => `Deck · ${count} left`,
 		agora: "Agora",
 		yourArea: "Your Area",
@@ -295,6 +313,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["E", "Enlarge a Card"],
 				["H", "History"],
 				["← →", "The Card before or after, when enlarged"],
+				["+ −", "Zoom in or out"],
+				["0", "See the whole table"],
 				["?", "This sheet"],
 				["Esc", "Close or go back"],
 			],
@@ -342,6 +362,13 @@ const versusStrings: Record<Language, VersusStrings> = {
 		},
 		playNothing: "Não jogar nada",
 		enlargeHint: "Passe o cursor, segure ou pressione E para ampliar uma Carta",
+		view: {
+			zoomIn: "Aproximar",
+			zoomOut: "Afastar",
+			reset: "Ver a mesa inteira",
+			zoomHint: "Role ou faça pinça para aproximar",
+			panHint: "Arraste a mesa para olhar ao redor",
+		},
 		deckLeft: (count) =>
 			`Baralho · ${count} ${count === 1 ? "restante" : "restantes"}`,
 		agora: "Ágora",
@@ -426,6 +453,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["E", "Ampliar uma Carta"],
 				["H", "Histórico"],
 				["← →", "A Carta anterior ou seguinte, quando ampliada"],
+				["+ −", "Aproximar ou afastar"],
+				["0", "Ver a mesa inteira"],
 				["?", "Esta folha"],
 				["Esc", "Fechar ou voltar"],
 			],
@@ -474,6 +503,13 @@ const versusStrings: Record<Language, VersusStrings> = {
 		playNothing: "No jugar nada",
 		enlargeHint:
 			"Pasa el cursor, mantén pulsado o pulsa E para ampliar una Carta",
+		view: {
+			zoomIn: "Acercar",
+			zoomOut: "Alejar",
+			reset: "Ver toda la mesa",
+			zoomHint: "Desplaza o pellizca para acercar",
+			panHint: "Arrastra la mesa para mirar alrededor",
+		},
 		deckLeft: (count) =>
 			`Mazo · ${count} ${count === 1 ? "restante" : "restantes"}`,
 		agora: "Ágora",
@@ -559,6 +595,8 @@ const versusStrings: Record<Language, VersusStrings> = {
 				["E", "Ampliar una Carta"],
 				["H", "Historial"],
 				["← →", "La Carta anterior o siguiente, cuando está ampliada"],
+				["+ −", "Acercar o alejar"],
+				["0", "Ver toda la mesa"],
 				["?", "Esta hoja"],
 				["Esc", "Cerrar o volver"],
 			],
