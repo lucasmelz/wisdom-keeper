@@ -297,6 +297,53 @@ describe("a game against the Computer", () => {
 	});
 });
 
+describe("the board view", () => {
+	const button = (name: string) =>
+		screen.getByRole("button", { name }) as HTMLButtonElement;
+
+	it("starts on the whole table: nothing to zoom out of", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		expect(button("Zoom in (+)").disabled).toBe(false);
+		expect(button("Zoom out (−)").disabled).toBe(true);
+		expect(button("See the whole table (0)").disabled).toBe(true);
+		expect(screen.getByText("Scroll or pinch to zoom in")).toBeInTheDocument();
+	});
+
+	it("zooms in with +, and back to the whole table with 0", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("+");
+		expect(button("Zoom out (−)").disabled).toBe(false);
+		expect(
+			screen.getByText("Drag the table to look around"),
+		).toBeInTheDocument();
+
+		press("0");
+		expect(button("Zoom out (−)").disabled).toBe(true);
+	});
+
+	it("zooms in only so far, with the buttons", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		for (let i = 0; i < 10; i++) fireEvent.click(button("Zoom in (+)"));
+		expect(button("Zoom in (+)").disabled).toBe(true);
+
+		fireEvent.click(button("See the whole table (0)"));
+		expect(button("Zoom in (+)").disabled).toBe(false);
+		expect(button("Zoom out (−)").disabled).toBe(true);
+	});
+
+	it("leaves the game's keys alone: 0 and − draw nothing", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("0");
+		press("-");
+
+		expect(currentStep()).toBe("Draw");
+	});
+});
+
 describe("the setup page", () => {
 	it("opens first, with the Computer on Normal chosen", async () => {
 		const { container } = await renderSetup(seedWhereFirst(0));

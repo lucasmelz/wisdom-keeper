@@ -32,6 +32,28 @@ const markAnchor: Vec3 = [-cardWidth / 2 - 0.75, 3.1, 0.15];
 const partnerOf = ({ combination }: ScoredCombination): CardId =>
 	combination.kind === "school" ? combination.school : combination.idea;
 
+/**
+ * What one play scored: the points of every Combination it formed, added up,
+ * and the Cards its "+n" sits beside. A Card that forms several Combinations
+ * at once (a Philosopher with their School and an Idea, say) is the one
+ * Card in all of them: the "+n" sits beside it. A lone Combination's sits
+ * between its two Cards.
+ */
+const playScore = (
+	combinations: readonly ScoredCombination[],
+): { points: number; beside: CardId[] } => {
+	const pairs = combinations.map((scored) => [
+		scored.combination.philosopher,
+		partnerOf(scored),
+	]);
+	const [first = []] = pairs;
+	const played = first.filter((id) => pairs.every((pair) => pair.includes(id)));
+	return {
+		points: combinations.reduce((sum, { points }) => sum + points, 0),
+		beside: pairs.length > 1 && played.length === 1 ? played : first,
+	};
+};
+
 /** A raycast that hits nothing: the line is light, not a target. */
 const ignoreRays = () => {};
 
@@ -121,5 +143,6 @@ export {
 	markAnchor,
 	markOf,
 	partnerOf,
+	playScore,
 };
 export type { Anchors };

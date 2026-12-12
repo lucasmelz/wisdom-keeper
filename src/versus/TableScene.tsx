@@ -7,6 +7,7 @@ import {
 } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import type { StoreApi } from "zustand/vanilla";
 import { type CardId, type Language, cards, themeOf } from "../cards";
 import {
 	type GameEvent,
@@ -29,7 +30,9 @@ import {
 	markAnchor,
 	markOf,
 	partnerOf,
+	playScore,
 } from "./CombinationLine";
+import { type BoardViewStore, home, isZoomed } from "./boardView";
 import { type DragSource, type Formed, discarding } from "./computerGame";
 import {
 	type DropZone,
@@ -50,13 +53,19 @@ import { floatingPoints, keyLabel, pointsBadge } from "./look";
 import { cardName } from "./reasons";
 import { versusStrings } from "./strings";
 
-// The Versus table in 3D: a fixed perspective camera over the table, the
+// The Versus table in 3D: a perspective camera over the table, the
 // Computer's Hand and Area at the far side, the Deck and the Agora in the
 // middle, your Area in front and your Hand fanned at the bottom. Cards fly
 // from place to place, or jump there when motion is reduced. Clicks, drags
 // and hovers go to the game store; the keys are handled by the HTML around
-// it.
+// it. The wheel, a pinch or a drag on the empty table zoom in and look
+// around (the board view); your Hand stays at the bottom of the view.
 
+/** The camera's view: its angle, and the nearest and furthest it draws. */
+const fov = 42;
+/** A near plane of 2 keeps a Card's back from showing through its front. */
+const near = 2;
+const far = 80;
 /** The size of every Card before its scale. */
 const cardWidth = 5;
 const cardHeight = 7.5;
@@ -74,13 +83,12 @@ const dragHeight = 0.6;
 const dragHeightAt = (z: number) =>
 	dragHeight + THREE.MathUtils.clamp((z - 3.5) * 0.7, 0, 1.8);
 const dragRotation: Vec3 = [-1.25, 0, 0];
-const dragScale = 0.27;
-
-/** The most room a School column's label takes across the table. */
-const columnLabelWidth = 1.8;
+const dragScale = 0.3;
 
 type TableSceneProps = {
 	language: Language;
+	/** How far in you have zoomed, and where you are looking. */
+	board: StoreApi<BoardViewStore>;
 	view: PlayerView;
 	events: GameEvent[];
 	selected: CardId | null;
@@ -104,6 +112,41 @@ type TableSceneProps = {
 	onDrop: (source: DragSource, zone: DropZone | null) => boolean;
 };
 
+/** The point a dragged Card rides over, and how big it is drawn there. */
+type Follow = { position: THREE.Vector3; scale: number };
+
+/**
+ * The camera as it moves with the board view. Your Hand is drawn as it shows
+ * with the whole table in view, whatever the zoom: its Cards are pinned to
+ * the camera, as much nearer the eye and smaller as the view is zoomed in,
+ * so they look the same and stay in front of the table.
+ */
+type Rig = {
+	/** Where the camera sits for the whole table, and where it is now. */
+	base: THREE.Vector3;
+	eye: THREE.Vector3;
+	/** The zoom and the middle of the view now, easing towards the board view's. */
+	zoom: number;
+	target: THREE.Vector2;
+	/** A camera that stays on the whole table, which your Hand is seen by. */
+	baseCamera: THREE.PerspectiveCamera;
+	/** True while two fingers pinch: no drag or pan starts then. */
+	pinching: boolean;
+};
+
+const createRig = (): Rig => ({
+	base: new THREE.Vector3(0, 14.5, 11.5),
+	eye: new THREE.Vector3(0, 14.5, 11.5),
+	zoom: 1,
+	target: new THREE.Vector2(...home),
+	baseCamera: new THREE.PerspectiveCamera(fov, 1, near, far),
+	pinching: false,
+});
+
+/** Where a point seen by the whole-table camera has to be to show the same now. */
+const pin = (rig: Rig, point: THREE.Vector3, out: THREE.Vector3) =>
+	out.copy(point).sub(rig.base).divideScalar(rig.zoom).add(rig.eye);
+
 const toQuaternion = (rotation: Place["rotation"]) =>
 	new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation));
 
@@ -126,7 +169,6 @@ const samePose = (a: Pose, b: Pose) =>
 /** One flight: from where a Card was to its place, over a set time. */
 type Flight = {
 	from: Pose;
-	to: Pose;
 	/** Seconds flown so far, and the whole flight's length. */
 	elapsed: number;
 	duration: number;
@@ -145,18 +187,22 @@ const flightTime = (distance: number) =>
 /**
  * Moves a group to its place: a timed, eased flight with a little arc, or a
  * jump when motion is reduced. While it follows a point (a drag), it rides
- * over that point instead, and flies on from wherever it was let go.
+ * over that point instead, and flies on from wherever it was let go. A place
+ * pinned to the camera (your Hand) moves with the camera too.
  */
 const useFlight = (
 	place: Place,
 	from: Place,
 	reducedMotion: boolean,
-	follow: THREE.Vector3 | null = null,
+	follow: Follow | null = null,
 	followQuaternion: THREE.Quaternion = dragQuaternion,
+	rig: Rig | null = null,
 ) => {
 	const group = useRef<THREE.Group>(null);
 	const started = useRef(false);
 	const flight = useRef<Flight | null>(null);
+	/** The place the Card last set off for, or rests at. */
+	const aimed = useRef<Pose | null>(null);
 	const target = useMemo(
 		() => ({
 			position: new THREE.Vector3(...place.position),
@@ -165,20 +211,45 @@ const useFlight = (
 		}),
 		[place],
 	);
+	/** Where the place shows now: the same, or pinned to the camera. */
+	const goal = useMemo(
+		() => ({
+			position: target.position.clone(),
+			quaternion: target.quaternion,
+			scale: target.scale,
+		}),
+		[target],
+	);
 	useFrame((_, delta) => {
 		const node = group.current;
 		if (!node) return;
+		if (rig) {
+			pin(rig, target.position, goal.position);
+			goal.scale = target.scale / rig.zoom;
+		} else {
+			goal.position.copy(target.position);
+			goal.scale = target.scale;
+		}
 		if (!started.current) {
 			started.current = true;
-			const start = reducedMotion ? place : from;
-			node.position.set(...start.position);
-			node.quaternion.copy(toQuaternion(start.rotation));
-			node.scale.setScalar(start.scale);
+			if (reducedMotion) {
+				node.position.copy(goal.position);
+				node.quaternion.copy(goal.quaternion);
+				node.scale.setScalar(goal.scale);
+			} else {
+				node.position.set(...from.position);
+				node.quaternion.copy(toQuaternion(from.rotation));
+				node.scale.setScalar(from.scale);
+			}
 		}
 		if (reducedMotion) {
 			const to = follow
-				? { position: follow, quaternion: followQuaternion, scale: dragScale }
-				: target;
+				? {
+						position: follow.position,
+						quaternion: followQuaternion,
+						scale: follow.scale,
+					}
+				: goal;
 			node.position.copy(to.position);
 			node.quaternion.copy(to.quaternion);
 			node.scale.setScalar(to.scale);
@@ -187,47 +258,55 @@ const useFlight = (
 		if (follow) {
 			// A dragged Card keeps up with the pointer.
 			flight.current = null;
+			aimed.current = null;
 			const ease = 1 - 1e-9 ** delta;
-			node.position.lerp(follow, ease);
+			node.position.lerp(follow.position, ease);
 			node.quaternion.slerp(followQuaternion, ease);
-			node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x, dragScale, ease));
+			node.scale.setScalar(
+				THREE.MathUtils.lerp(node.scale.x, follow.scale, ease),
+			);
 			return;
 		}
-		// A new place (the layout made again) starts a new flight from here.
-		const aimed = flight.current ? samePose(flight.current.to, target) : false;
-		if (!aimed) {
-			const distance = node.position.distanceTo(target.position);
-			if (distance < 1e-4 && node.quaternion.equals(target.quaternion)) {
-				flight.current = null;
-				return;
-			}
-			flight.current = {
-				from: {
-					position: node.position.clone(),
-					quaternion: node.quaternion.clone(),
-					scale: node.scale.x,
-				},
-				to: target,
-				elapsed: 0,
-				duration: flightTime(distance),
-				arc: Math.min(1.2, distance * 0.12),
-			};
+		// A new place (not the layout made again) starts a new flight from here.
+		if (!aimed.current || !samePose(aimed.current, target)) {
+			aimed.current = target;
+			const distance = node.position.distanceTo(goal.position);
+			flight.current =
+				distance < 1e-4 && node.quaternion.equals(goal.quaternion)
+					? null
+					: {
+							from: {
+								position: node.position.clone(),
+								quaternion: node.quaternion.clone(),
+								scale: node.scale.x,
+							},
+							elapsed: 0,
+							duration: flightTime(distance),
+							arc: Math.min(1.2, distance * 0.12),
+						};
 		}
 		const leg = flight.current;
-		if (!leg) return;
+		if (!leg) {
+			// At rest, where the place shows now: the camera may have moved.
+			node.position.copy(goal.position);
+			node.quaternion.copy(goal.quaternion);
+			node.scale.setScalar(goal.scale);
+			return;
+		}
 		leg.elapsed = Math.min(leg.duration, leg.elapsed + delta);
 		const t = leg.elapsed / leg.duration;
 		const eased = easeInOut(t);
-		node.position.lerpVectors(leg.from.position, leg.to.position, eased);
+		node.position.lerpVectors(leg.from.position, goal.position, eased);
 		node.position.y += Math.sin(Math.PI * t) * leg.arc;
 		node.quaternion.slerpQuaternions(
 			leg.from.quaternion,
-			leg.to.quaternion,
+			goal.quaternion,
 			eased,
 		);
 		node.scale.setScalar(
-			THREE.MathUtils.lerp(leg.from.scale, leg.to.scale, eased),
+			THREE.MathUtils.lerp(leg.from.scale, goal.scale, eased),
 		);
+		if (leg.elapsed >= leg.duration) flight.current = null;
 	});
 	return group;
 };
@@ -302,7 +381,9 @@ type TableCardProps = {
 	glow: "accent" | "opponent" | null;
 	reducedMotion: boolean;
 	/** The point the Card follows while it is dragged. */
-	follow: THREE.Vector3 | null;
+	follow: Follow | null;
+	/** The camera, for a Card pinned to it (your Hand's). */
+	rig: Rig | null;
 	/** True while any Card is dragged: hovering enlarges nothing then. */
 	dragging: boolean;
 	/** True while this Card is the enlarged one. */
@@ -322,6 +403,7 @@ const TableCard = ({
 	glow,
 	reducedMotion,
 	follow,
+	rig,
 	dragging,
 	enlarged,
 	anchors,
@@ -334,7 +416,14 @@ const TableCard = ({
 		else anchors.current.delete(name);
 	};
 	const display = useCardDisplay(id);
-	const group = useFlight(place, from, reducedMotion, follow);
+	const group = useFlight(
+		place,
+		from,
+		reducedMotion,
+		follow,
+		dragQuaternion,
+		rig,
+	);
 	const { swallowClick, cancel, ...gestures } = useEnlargeGestures(
 		id,
 		enlarged,
@@ -414,7 +503,7 @@ const FlyingBack = ({
 	place: Place;
 	from: Place;
 	reducedMotion: boolean;
-	follow?: THREE.Vector3 | null;
+	follow?: Follow | null;
 	glow?: boolean;
 }) => {
 	const group = useFlight(
@@ -475,7 +564,7 @@ const Deck = ({
 	);
 };
 
-/** Your Area: a lifted Card is played by tapping it. */
+/** Your half of the table: a lifted Card is played by tapping anywhere on it. */
 const AreaTarget = ({
 	outline,
 	active,
@@ -506,23 +595,56 @@ const AreaTarget = ({
 	);
 };
 
+/** The point on the table (x, z) under a pointer, seen by a camera. */
+const useTableUnder = () => {
+	const { gl } = useThree();
+	return useMemo(() => {
+		const raycaster = new THREE.Raycaster();
+		const pointer = new THREE.Vector2();
+		const table = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+		const hit = new THREE.Vector3();
+		return (
+			clientX: number,
+			clientY: number,
+			camera: THREE.Camera,
+		): [x: number, z: number] | null => {
+			const rect = gl.domElement.getBoundingClientRect();
+			pointer.set(
+				((clientX - rect.left) / rect.width) * 2 - 1,
+				-((clientY - rect.top) / rect.height) * 2 + 1,
+			);
+			raycaster.setFromCamera(pointer, camera);
+			return raycaster.ray.intersectPlane(table, hit) ? [hit.x, hit.z] : null;
+		};
+	}, [gl]);
+};
+
 /**
  * Drags on the table: a press that moves a few pixels becomes a drag, the
  * dragged Card follows the pointer over the table, and letting go drops it
  * on the zone under the pointer. The pointer is followed on the window, so
- * a drag goes on when it leaves the Card.
+ * a drag goes on when it leaves the Card. Zoomed in, a press on the empty
+ * table that moves pans the view instead.
  */
 const useTableDrag = ({
 	zones,
+	board,
+	rig,
 	dropTarget,
 	onDrop,
 }: {
 	zones: TableLayout["zones"];
+	board: TableSceneProps["board"];
+	rig: Rig;
 	dropTarget: TableSceneProps["dropTarget"];
-	onDrop: (source: DragSource, zone: DropZone | null, at: Vec3) => void;
+	onDrop: (source: DragSource, zone: DropZone | null, at: Follow) => void;
 }) => {
 	const { camera, gl } = useThree();
-	const point = useMemo(() => new THREE.Vector3(), []);
+	const tableUnder = useTableUnder();
+	const follow = useMemo<Follow>(
+		() => ({ position: new THREE.Vector3(), scale: dragScale }),
+		[],
+	);
 	const onTable = useMemo(() => new THREE.Vector3(), []);
 	const plane = useMemo(
 		() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -dragHeight),
@@ -541,6 +663,18 @@ const useTableDrag = ({
 	const stop = useRef(() => {});
 	useEffect(() => () => stop.current(), []);
 
+	/** Casts the pointer onto the drag plane; false when it misses. */
+	const cast = (by: THREE.Camera) => {
+		raycaster.setFromCamera(pointer, by);
+		return raycaster.ray.intersectPlane(plane, onTable) !== null;
+	};
+	/** The Card rides up along the ray, so it stays under the pointer. */
+	const rideOver = () => {
+		const { ray } = raycaster;
+		const lift = (dragHeightAt(onTable.z) - ray.origin.y) / ray.direction.y;
+		ray.at(lift, follow.position);
+	};
+
 	/** Moves the drag point under the pointer; the zone under it, if any. */
 	const track = (event: PointerEvent): DropZone | null => {
 		const rect = gl.domElement.getBoundingClientRect();
@@ -548,42 +682,55 @@ const useTableDrag = ({
 			((event.clientX - rect.left) / rect.width) * 2 - 1,
 			-((event.clientY - rect.top) / rect.height) * 2 + 1,
 		);
-		raycaster.setFromCamera(pointer, camera);
-		const { ray } = raycaster;
-		if (!ray.intersectPlane(plane, onTable)) return null;
-		// The Card rides up along the same ray, so it stays under the pointer.
-		const lift = (dragHeightAt(onTable.z) - ray.origin.y) / ray.direction.y;
-		ray.at(lift, point);
-		return dropZoneAt([onTable.x, onTable.z], latest.current.zones);
+		const { zones } = latest.current;
+		// Your Hand shows where it does with the whole table in view, so it
+		// is found, and ridden over, by the camera that stays there.
+		if (
+			cast(rig.baseCamera) &&
+			dropZoneAt([onTable.x, onTable.z], zones) === "hand"
+		) {
+			rideOver();
+			pin(rig, follow.position, follow.position);
+			follow.scale = dragScale / rig.zoom;
+			return "hand";
+		}
+		if (!cast(camera)) return null;
+		rideOver();
+		follow.scale = dragScale;
+		const zone = dropZoneAt([onTable.x, onTable.z], zones);
+		// Zoomed in, the table nearer than your Area shows above your Hand:
+		// it is still your side of the table.
+		return zone === "hand" ? "area" : zone;
 	};
 
-	const press = (
-		source: DragSource,
+	/** Starts following a press: what a move does, and what letting go does. */
+	const followPress = (
 		event: ThreeEvent<PointerEvent>,
-		onDrag: () => void,
+		onMove: (next: PointerEvent, first: boolean) => void,
+		onEnd: (last: PointerEvent) => void,
 	) => {
-		const target = latest.current.dropTarget(source);
-		if (target === null || event.button !== 0) return;
 		const { clientX, clientY, pointerId } = event.nativeEvent;
 		let moving = false;
-		let zone: DropZone | null = null;
 		const move = (next: PointerEvent) => {
 			if (next.pointerId !== pointerId) return;
-			if (!moving) {
+			if (rig.pinching) {
+				// A second finger pinches: this press stops, and a dragged Card
+				// goes back.
+				stop.current();
+				setDrag(null);
+				setOver(null);
+				return;
+			}
+			const first = !moving;
+			if (first) {
 				const distance = Math.hypot(
 					next.clientX - clientX,
 					next.clientY - clientY,
 				);
 				if (distance < dragThreshold) return;
 				moving = true;
-				onDrag();
-				setDrag({ source, target });
 			}
-			const now = track(next);
-			if (now !== zone) {
-				zone = now;
-				setOver(now);
-			}
+			onMove(next, first);
 		};
 		const end = (last: PointerEvent) => {
 			if (last.pointerId !== pointerId) return;
@@ -594,10 +741,7 @@ const useTableDrag = ({
 			setTimeout(() => {
 				dragged.current = false;
 			});
-			const landing = last.type === "pointerup" ? track(last) : null;
-			latest.current.onDrop(source, landing, [point.x, point.y, point.z]);
-			setDrag(null);
-			setOver(null);
+			onEnd(last);
 		};
 		// A new press ends any drag still going (a second finger on a touch
 		// screen): that Card goes back, and this press starts afresh.
@@ -615,28 +759,225 @@ const useTableDrag = ({
 		};
 	};
 
+	const press = (
+		source: DragSource,
+		event: ThreeEvent<PointerEvent>,
+		onDrag: () => void,
+	) => {
+		const target = latest.current.dropTarget(source);
+		if (target === null || event.button !== 0 || rig.pinching) return;
+		let zone: DropZone | null = null;
+		followPress(
+			event,
+			(next, first) => {
+				if (first) {
+					onDrag();
+					setDrag({ source, target });
+				}
+				const now = track(next);
+				if (now !== zone) {
+					zone = now;
+					setOver(now);
+				}
+			},
+			(last) => {
+				const landing = last.type === "pointerup" ? track(last) : null;
+				latest.current.onDrop(source, landing, {
+					position: follow.position.clone(),
+					scale: follow.scale,
+				});
+				setDrag(null);
+				setOver(null);
+			},
+		);
+	};
+
+	/** A press on the empty table: zoomed in, moving it pans the view. */
+	const pressTable = (event: ThreeEvent<PointerEvent>) => {
+		if (event.button !== 0 || rig.pinching) return;
+		if (!isZoomed(board.getState())) return;
+		let last: [number, number] = [
+			event.nativeEvent.clientX,
+			event.nativeEvent.clientY,
+		];
+		followPress(
+			event,
+			(next) => {
+				// The table under the pointer stays under it.
+				const from = tableUnder(...last, camera);
+				const to = tableUnder(next.clientX, next.clientY, camera);
+				if (from && to)
+					board.getState().panBy(from[0] - to[0], from[1] - to[1]);
+				last = [next.clientX, next.clientY];
+			},
+			() => {},
+		);
+	};
+
 	return {
 		drag,
 		over,
-		point,
+		follow,
 		press,
-		/** True for the click that ends a drag, which isn't a tap. */
+		pressTable,
+		/** True for the click that ends a drag or a pan, which isn't a tap. */
 		endedDrag: () => dragged.current,
 	};
 };
 
-/** Keeps the camera on the table, pulled back on narrower windows. */
-const CameraRig = () => {
+/**
+ * Moves the camera with the board view, easing in and out (or jumping when
+ * motion is reduced), pulled back on narrower windows. It keeps its angle:
+ * it moves straight towards the table to zoom, and across it to pan.
+ */
+const CameraRig = ({
+	board,
+	rig,
+	reducedMotion,
+}: {
+	board: TableSceneProps["board"];
+	rig: Rig;
+	reducedMotion: boolean;
+}) => {
 	const { camera, size } = useThree();
-	useEffect(() => {
+	const toCamera = useMemo(() => new THREE.Vector3(), []);
+	const aim = useMemo(() => new THREE.Vector2(), []);
+	// Before the Cards move, so your Hand is pinned to where the camera is.
+	useFrame((_, delta) => {
 		const aspect = size.width / Math.max(1, size.height);
 		const back = Math.max(1, 1.6 / aspect);
-		camera.position.set(0, 14.5 * back, 11.5 * back);
-		camera.lookAt(0, 0, -1);
-		camera.updateProjectionMatrix();
-	}, [camera, size]);
+		rig.base.set(0, 14.5 * back, 11.5 * back);
+		// From the middle of the whole table's view to the camera.
+		toCamera.set(0, 0, home[1]).negate().add(rig.base);
+		const { baseCamera } = rig;
+		if (baseCamera.aspect !== aspect) {
+			baseCamera.aspect = aspect;
+			baseCamera.updateProjectionMatrix();
+		}
+		baseCamera.position.copy(rig.base);
+		baseCamera.lookAt(home[0], 0, home[1]);
+		baseCamera.updateMatrixWorld();
+
+		const view = board.getState();
+		const ease = reducedMotion ? 1 : 1 - Math.exp(-delta * 14);
+		rig.zoom = Math.exp(
+			THREE.MathUtils.lerp(Math.log(rig.zoom), Math.log(view.zoom), ease),
+		);
+		rig.target.lerp(aim.set(...view.target), ease);
+		if (Math.abs(rig.zoom - view.zoom) < 1e-4) rig.zoom = view.zoom;
+		camera.position
+			.set(rig.target.x, 0, rig.target.y)
+			.addScaledVector(toCamera, 1 / rig.zoom);
+		camera.lookAt(rig.target.x, 0, rig.target.y);
+		camera.updateMatrixWorld();
+		rig.eye.copy(camera.position);
+	}, -1);
 	return null;
 };
+
+/**
+ * Zooming: the wheel, or a pinch on a trackpad (a wheel with Ctrl held),
+ * zooms on the point under the pointer; two fingers on a touch screen pinch
+ * to zoom and move together to pan.
+ */
+const BoardGestures = ({
+	board,
+	rig,
+}: {
+	board: TableSceneProps["board"];
+	rig: Rig;
+}) => {
+	const { camera, gl } = useThree();
+	const tableUnder = useTableUnder();
+	useEffect(() => {
+		const element = gl.domElement;
+		const zoom = () => board.getState();
+		const onWheel = (event: WheelEvent) => {
+			event.preventDefault();
+			const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+			const speed = event.ctrlKey ? 0.01 : 0.0015;
+			const anchor = tableUnder(event.clientX, event.clientY, camera);
+			zoom().zoomBy(
+				Math.exp(-event.deltaY * unit * speed),
+				anchor ?? undefined,
+			);
+		};
+
+		const touches = new Map<number, [number, number]>();
+		let pinch: { spread: number; middle: [number, number] } | null = null;
+		const measure = () => {
+			const [a, b] = [...touches.values()];
+			if (!a || !b) return null;
+			return {
+				spread: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])),
+				middle: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as [number, number],
+			};
+		};
+		const down = (event: PointerEvent) => {
+			if (event.pointerType === "mouse") return;
+			touches.set(event.pointerId, [event.clientX, event.clientY]);
+			if (touches.size === 2) {
+				rig.pinching = true;
+				pinch = measure();
+			}
+		};
+		const move = (event: PointerEvent) => {
+			if (!touches.has(event.pointerId)) return;
+			touches.set(event.pointerId, [event.clientX, event.clientY]);
+			const now = measure();
+			if (!pinch || !now) return;
+			const from = tableUnder(...pinch.middle, camera);
+			const to = tableUnder(...now.middle, camera);
+			if (from && to) zoom().panBy(from[0] - to[0], from[1] - to[1]);
+			zoom().zoomBy(now.spread / pinch.spread, to ?? undefined);
+			pinch = now;
+		};
+		const up = (event: PointerEvent) => {
+			touches.delete(event.pointerId);
+			if (touches.size < 2) pinch = null;
+			if (touches.size === 0) rig.pinching = false;
+		};
+		element.addEventListener("wheel", onWheel, { passive: false });
+		element.addEventListener("pointerdown", down);
+		window.addEventListener("pointermove", move);
+		window.addEventListener("pointerup", up);
+		window.addEventListener("pointercancel", up);
+		return () => {
+			element.removeEventListener("wheel", onWheel);
+			element.removeEventListener("pointerdown", down);
+			window.removeEventListener("pointermove", move);
+			window.removeEventListener("pointerup", up);
+			window.removeEventListener("pointercancel", up);
+		};
+	}, [board, camera, gl, rig, tableUnder]);
+	return null;
+};
+
+/**
+ * The table under everything: zoomed in, a drag on it pans the view, and a
+ * tap on it, with nothing else under the pointer, puts an enlarged Card back.
+ */
+const TableSurface = ({
+	onPress,
+	onTap,
+}: {
+	onPress: (event: ThreeEvent<PointerEvent>) => void;
+	onTap: () => void;
+}) => (
+	// A 3D object: the keys zoom and pan the view from the HTML.
+	// biome-ignore lint/a11y/useKeyWithClickEvents: see above
+	<mesh
+		position={[0, -0.01, 0]}
+		rotation={[-Math.PI / 2, 0, 0]}
+		onPointerDown={onPress}
+		onClick={(event) => {
+			if (event.intersections[0]?.object === event.object) onTap();
+		}}
+	>
+		<planeGeometry args={[160, 160]} />
+		<meshBasicMaterial transparent opacity={0} depthWrite={false} />
+	</mesh>
+);
 
 /** An HTML label pinned to a point on the table. */
 type TableLabel = {
@@ -654,6 +995,8 @@ type TableLabel = {
 	align: "centre" | "end" | "start";
 	/** Kept inside the table's width, for a wide label near an edge. */
 	keepInside?: boolean;
+	/** On one of your Hand's Cards: never hidden under your Hand. */
+	overHand?: boolean;
 	/**
 	 * The most room it may take across the table, in world units: a longer
 	 * label wraps onto more lines, so neighbouring labels never overlap.
@@ -672,10 +1015,14 @@ const LabelPins = ({
 	labels,
 	elements,
 	anchors,
+	rig,
+	zones,
 }: {
 	labels: TableLabel[];
 	elements: React.RefObject<Map<string, HTMLElement>>;
 	anchors: Anchors;
+	rig: Rig;
+	zones: TableLayout["zones"];
 }) => {
 	const point = useMemo(() => new THREE.Vector3(), []);
 	const anchor = useMemo(() => new THREE.Vector3(), []);
@@ -692,7 +1039,23 @@ const LabelPins = ({
 		for (const object of followed) point.add(object.getWorldPosition(anchor));
 		return point.divideScalar(followed.length);
 	};
+	const raycaster = useMemo(() => new THREE.Raycaster(), []);
+	const plane = useMemo(
+		() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -dragHeight),
+		[],
+	);
+	const onPlane = useMemo(() => new THREE.Vector3(), []);
+	const onScreen = useMemo(() => new THREE.Vector2(), []);
+	/** True where your Hand shows on screen, which the labels go under. */
+	const underHand = (x: number, y: number) => {
+		raycaster.setFromCamera(onScreen.set(x, y), rig.baseCamera);
+		return (
+			raycaster.ray.intersectPlane(plane, onPlane) !== null &&
+			dropZoneAt([onPlane.x, onPlane.z], zones) === "hand"
+		);
+	};
 	useFrame(({ camera, size }) => {
+		const zoomed = rig.zoom > 1.001;
 		for (const label of labels) {
 			const element = elements.current.get(label.id);
 			if (!element) continue;
@@ -721,7 +1084,10 @@ const LabelPins = ({
 				x = left + shift * width;
 			}
 			element.style.transform = `translate(${x}px, ${y}px) translate(${-shift * 100}%, -50%)`;
-			element.style.visibility = "visible";
+			// Zoomed in, the table's labels can come under your Hand; those on
+			// your Hand's own Cards stay over it.
+			const hidden = zoomed && !label.overHand && underHand(point.x, point.y);
+			element.style.visibility = hidden ? "hidden" : "visible";
 		}
 	});
 	return null;
@@ -758,6 +1124,8 @@ const TableContents = ({
 	labels,
 	labelElements,
 	anchors,
+	rig,
+	board,
 	view,
 	events,
 	selected,
@@ -778,6 +1146,7 @@ const TableContents = ({
 	labels: TableLabel[];
 	labelElements: React.RefObject<Map<string, HTMLElement>>;
 	anchors: Anchors;
+	rig: Rig;
 }) => {
 	// Each Card's first place, kept so it never jumps when it re-renders.
 	const arrivals = useRef(new Map<CardId, Place>());
@@ -785,16 +1154,18 @@ const TableContents = ({
 	// Where the Deck's top Card was let go, for the Card it draws to fly from.
 	const droppedFromDeck = useRef<Place | null>(null);
 
-	const { drag, over, point, press, endedDrag } = useTableDrag({
+	const { drag, over, follow, press, pressTable, endedDrag } = useTableDrag({
 		zones: layout.zones,
+		board,
+		rig,
 		dropTarget,
 		onDrop: (source, zone, at) => {
 			const drew = onDrop(source, zone);
 			if (drew && source.kind === "deck")
 				droppedFromDeck.current = {
-					position: at,
+					position: at.position.toArray(),
 					rotation: faceDown,
-					scale: dragScale,
+					scale: at.scale,
 				};
 		},
 	});
@@ -869,7 +1240,13 @@ const TableContents = ({
 		<>
 			<ambientLight intensity={1.6} />
 			<directionalLight position={[4, 12, 8]} intensity={1.3} />
-			<LabelPins labels={labels} elements={labelElements} anchors={anchors} />
+			<LabelPins
+				labels={labels}
+				elements={labelElements}
+				anchors={anchors}
+				rig={rig}
+				zones={layout.zones}
+			/>
 			{formed?.combinations.map((scored) => (
 				<CombinationLine
 					key={`${formed.id}-${JSON.stringify(scored.combination)}`}
@@ -878,8 +1255,10 @@ const TableContents = ({
 					anchors={anchors}
 				/>
 			))}
+			<BoardGestures board={board} rig={rig} />
+			<TableSurface onPress={pressTable} onTap={() => onEnlarge(null)} />
 			<AreaTarget
-				outline={layout.areas.you}
+				outline={layout.zones.area}
 				active={
 					yourMove && view.step === "play" && selected !== null && !dragging
 				}
@@ -902,7 +1281,7 @@ const TableContents = ({
 						place={deck}
 						from={deck}
 						reducedMotion={reducedMotion}
-						follow={point}
+						follow={follow}
 						glow={landing}
 					/>
 				)}
@@ -922,7 +1301,8 @@ const TableContents = ({
 							from={arrivals.current.get(id) ?? deck}
 							glow={glowOf(id)}
 							reducedMotion={reducedMotion}
-							follow={source && isDragged(source) ? point : null}
+							follow={source && isDragged(source) ? follow : null}
+							rig={view.hand.includes(id) ? rig : null}
 							dragging={dragging}
 							enlarged={id === enlarged}
 							anchors={anchors}
@@ -967,11 +1347,6 @@ const tableLabels = (
 ): TableLabel[] => {
 	const strings = versusStrings[language];
 	const caps = "text-xs uppercase tracking-[0.12em]";
-	const areaLabel = (outline: Outline): Vec3 => [
-		outline.centre[0] - outline.width / 2 - 0.3,
-		0,
-		outline.centre[2] - outline.depth / 2 + 0.55,
-	];
 	const labels: TableLabel[] = [
 		{
 			id: "deck",
@@ -989,15 +1364,15 @@ const tableLabels = (
 		},
 		{
 			id: "your-area",
-			at: areaLabel(layout.areas.you),
-			align: "end",
+			at: labelAnchors.yourArea,
+			align: "centre",
 			className: `${caps} text-accent`,
 			content: strings.yourArea,
 		},
 		{
 			id: "computer-area",
-			at: areaLabel(layout.areas.opponent),
-			align: "end",
+			at: labelAnchors.computerArea,
+			align: "centre",
 			className: `${caps} text-opponent`,
 			content: strings.computerArea,
 		},
@@ -1028,7 +1403,7 @@ const tableLabels = (
 				id: `column-${side}-${column.school}`,
 				at: column.label,
 				align: "centre",
-				width: columnLabelWidth,
+				width: column.labelWidth,
 				className: `whitespace-normal! text-center leading-tight ${
 					side === "you"
 						? "text-[13px] font-medium text-ink-100"
@@ -1053,6 +1428,7 @@ const tableLabels = (
 					id: `badge-${id}`,
 					at: place.position,
 					follow: [cornerOf(id)],
+					overHand: true,
 					align: "centre",
 					className: "",
 					content: <span className={pointsBadge}>+{points}</span>,
@@ -1066,8 +1442,9 @@ const tableLabels = (
 };
 
 /**
- * A Combination just formed: a "+n" floating up beside each gold line, and
- * the banners with their reasons beside the Area it formed in.
+ * The Combinations a play just formed: one "+n" floating up beside the Card
+ * played, with all their points, and the banners with each one's points and
+ * reasons between the two Areas.
  */
 const formedLabels = (
 	language: Language,
@@ -1079,30 +1456,38 @@ const formedLabels = (
 	const motion = (name: string) => (reducedMotion ? "" : name);
 	const side = formed.seat === you ? "you" : "opponent";
 	const area = layout.areas[side];
-	const points = formed.combinations.map((scored): TableLabel => {
-		// The Combination's two Cards.
-		const both = [scored.combination.philosopher, partnerOf(scored)];
-		const [a, b] = both.map(
-			(id) => layout.cards.get(id)?.position ?? area.centre,
-		) as [Vec3, Vec3];
-		return {
-			// A new id for each Combination formed, so the "+n" floats anew.
-			id: `points-${formed.id}-${both.join("-")}`,
-			at: [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2],
-			follow: both.map(markOf),
-			align: "end",
-			className: "",
-			content: (
-				<span className={`${floatingPoints} ${motion("animate-float-up")}`}>
-					+{scored.points}
-				</span>
-			),
-		};
-	});
+	// One "+n" for the play, with the points of every Combination it formed:
+	// one each would stack up beside a Card that formed several.
+	const score = playScore(formed.combinations);
+	const at = score.beside
+		.map((id) => layout.cards.get(id)?.position ?? area.centre)
+		.reduce((sum, [x, , z]): Vec3 => [sum[0] + x, 0, sum[2] + z], [
+			0, 0, 0,
+		] as Vec3)
+		.map((value) => value / Math.max(1, score.beside.length)) as Vec3;
+	const points: TableLabel = {
+		// A new id for each play that forms any, so the "+n" floats anew.
+		id: `points-${formed.id}`,
+		at,
+		follow: score.beside.map(markOf),
+		align: "end",
+		className: "",
+		content: (
+			<span className={`${floatingPoints} ${motion("animate-float-up")}`}>
+				+{score.points}
+			</span>
+		),
+	};
+	// The banners sit in the clear band between the two Areas: the Areas
+	// take the table's width, with the Agora and the Deck at its sides.
+	const gapFar =
+		layout.areas.opponent.centre[2] + layout.areas.opponent.depth / 2;
+	const gapNear = layout.areas.you.centre[2] - layout.areas.you.depth / 2;
 	const banners: TableLabel = {
 		id: `banners-${formed.id}`,
-		at: [area.centre[0] + area.width / 2 + 0.35, 0, area.centre[2]],
-		align: "start",
+		// A little nearer the Computer's side, clear of your columns' titles.
+		at: [0, 0, gapNear - (gapNear - gapFar) * 0.6],
+		align: "centre",
 		keepInside: true,
 		className: "",
 		content: (
@@ -1117,7 +1502,7 @@ const formedLabels = (
 			</div>
 		),
 	};
-	return [...points, banners];
+	return [points, banners];
 };
 
 /**
@@ -1155,19 +1540,24 @@ const TableScene = ({ language, ...props }: TableSceneProps) => {
 	);
 	const labelElements = useRef(new Map<string, HTMLElement>());
 	const anchors = useRef(new Map<string, THREE.Object3D>());
+	const [rig] = useState(createRig);
 	return (
 		<div className="relative w-full h-full">
-			{/* A near plane of 2 keeps a Card's back from showing through its front. */}
 			<Canvas
 				dpr={[1, 2]}
-				camera={{ fov: 42, near: 2, far: 80, position: [0, 14.5, 11.5] }}
+				camera={{ fov, near, far, position: [0, 14.5, 11.5] }}
 				onPointerMissed={() => props.onEnlarge(null)}
 				// A drag on a touch screen moves the Card, not the page.
 				style={{ touchAction: "none" }}
 			>
-				<CameraRig />
+				<CameraRig
+					board={props.board}
+					rig={rig}
+					reducedMotion={props.reducedMotion}
+				/>
 				<TableContents
 					{...props}
+					rig={rig}
 					layout={layout}
 					labels={labels}
 					labelElements={labelElements}
