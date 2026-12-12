@@ -3,6 +3,7 @@ import {
 	Navigate,
 	type RouteObject,
 } from "react-router";
+import type { RoomNetwork } from "../online/network";
 import { AppLayout, type ShellHandle } from "./AppLayout";
 import { StartMenu } from "./StartMenu";
 
@@ -14,12 +15,18 @@ type AppOptions = {
 	 * is plugged in from outside this strict folder.
 	 */
 	historic: LazyRouteFunction<RouteObject>;
+	/**
+	 * Opens a new network for a Room (`#/room/:id`), one per visit: PeerJS in
+	 * the app, loaded only then; an in-memory one in tests.
+	 */
+	roomNetwork: () => Promise<RoomNetwork>;
 };
 
 /** Every screen of the app, each with its own hash URL. */
 const appRoutes = ({
 	showUnfinishedModes,
 	historic,
+	roomNetwork,
 }: AppOptions): RouteObject[] => [
 	{
 		path: "/",
@@ -39,9 +46,13 @@ const appRoutes = ({
 			},
 			{
 				path: "room/:id",
-				lazy: async () => ({
-					Component: (await import("../online/RoomRoute")).RoomRoute,
-				}),
+				lazy: async () => {
+					const { RoomRoute } = await import("../online/RoomRoute");
+					return {
+						Component: () => <RoomRoute openNetwork={roomNetwork} />,
+						handle: { background: null } satisfies ShellHandle,
+					};
+				},
 			},
 			{
 				path: "gallery/:cardId?",

@@ -7,11 +7,8 @@ import {
 } from "../engine";
 import { stacked } from "../engine/scripted";
 import type { Sound } from "../shared/sound";
-import {
-	type ComputerGame,
-	combinationShowTime,
-	createComputerGame,
-} from "./computerGame";
+import { type ComputerGame, createComputerGame } from "./computerGame";
+import { combinationShowTime } from "./tableGame";
 
 // Dropping a dragged Card on the table, through the game store: each drag
 // has one place it can land on each step, and lands only on your move.
@@ -76,7 +73,7 @@ describe("dropping a dragged Card", () => {
 		expect(state().drop({ kind: "hand", card }, "area")).toBe(true);
 
 		expect(state().view.areas[0]).toContain(card);
-		expect(state().computer.busy).toBe(true);
+		expect(state().opponent.busy).toBe(true);
 	});
 
 	it("discards a Hand Card when it is dropped on the discard pile", () => {
@@ -110,7 +107,7 @@ describe("dropping a dragged Card", () => {
 		start(1);
 
 		expect(state().drop({ kind: "deck" }, "hand")).toBe(false);
-		expect(state().computer.busy).toBe(true);
+		expect(state().opponent.busy).toBe(true);
 	});
 
 	it("only takes an Agora Card on a second player's compensation draw", () => {
@@ -330,7 +327,7 @@ describe("the history drawer", () => {
 	it("opens on the Computer's turn too", () => {
 		platoGame();
 		drawAndPlay("thales");
-		expect(state().computer.busy).toBe(true);
+		expect(state().opponent.busy).toBe(true);
 
 		state().pressKey("h");
 

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes } from "../app/routes";
 import { defaultSettings, useSettings } from "../app/settings";
 import { type Seat, createGame, defaultRules } from "../engine";
+import { offlineRoomNetwork } from "../online/fakeRoomNetwork";
 import { axe } from "../test/axe";
 
 // Versus mode against the Computer through the app's routes, played with the
@@ -34,7 +35,11 @@ const renderSetup = async (seed: number) => {
 		return array;
 	});
 	const router = createMemoryRouter(
-		appRoutes({ showUnfinishedModes: true, historic }),
+		appRoutes({
+			showUnfinishedModes: true,
+			historic,
+			roomNetwork: offlineRoomNetwork,
+		}),
 		{ initialEntries: ["/", "/versus"], initialIndex: 1 },
 	);
 	const view = render(<RouterProvider router={router} />);

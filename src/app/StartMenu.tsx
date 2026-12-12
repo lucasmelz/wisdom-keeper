@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useShell } from "./AppLayout";
-import { newRoomId } from "./roomId";
+import { hostNewRoom } from "./roomId";
 import { languages, useSettings } from "./settings";
 import { shellStrings } from "./strings";
 import { focusRing, menuButton, titleFontFamily } from "./styles";
@@ -150,7 +150,7 @@ const StartMenu = ({
 							</Link>
 							<button
 								type="button"
-								onClick={() => navigate(`/room/${newRoomId()}`)}
+								onClick={() => navigate(`/room/${hostNewRoom()}`)}
 								className={menuButton}
 							>
 								{strings.playOnline}

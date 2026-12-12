@@ -1,22 +1,28 @@
 import { useId } from "react";
 import type { Language } from "../cards";
-import type { Difficulty } from "../engine";
 import { pill, roundButton, serifFont } from "../shared/look";
-import { versusStrings } from "./strings";
+import {
+	type Opponent,
+	opponentLine,
+	tableStrings,
+	versusStrings,
+} from "./strings";
 
 type Side = { score: number; combinations: number };
 
 /** Whose turn it is, and for the player, which step they are on. */
 type Turn =
 	| { kind: "yours"; step: "draw" | "play" | "discard" }
-	| { kind: "computer" }
+	/** The opponent's turn, the Computer's or a Room opponent's. */
+	| { kind: "opponent" }
 	| { kind: "over" };
 
 type ScoreBarProps = {
 	language: Language;
 	you: Side;
 	opponent: Side & { hand: number };
-	difficulty: Difficulty;
+	/** Who sits across the table: the Computer, or a Room opponent. */
+	against: Opponent;
 	turn: Turn;
 	onHelp: () => void;
 	onLeave: () => void;
@@ -66,23 +72,23 @@ const StepChips = ({
 
 /**
  * The bar across the top of the table: you on the left, the step chips in
- * the middle, the Computer on the right, then "?" and Leave.
+ * the middle, the opponent on the right, then "?" and Leave.
  */
 const ScoreBar = ({
 	language,
 	you,
 	opponent,
-	difficulty,
+	against: who,
 	turn,
 	onHelp,
 	onLeave,
 }: ScoreBarProps) => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, who.kind);
 	const youId = useId();
 	const computerId = useId();
 	// The side not on its turn dims; neither does once the game is over.
 	const dim = "opacity-45 transition-opacity";
-	const youDim = turn.kind === "computer" ? dim : "transition-opacity";
+	const youDim = turn.kind === "opponent" ? dim : "transition-opacity";
 	const computerDim = turn.kind === "yours" ? dim : "transition-opacity";
 	return (
 		<header className="flex items-center gap-5 h-16 px-5 bg-coal-950 border-b border-coal-800">
@@ -105,7 +111,7 @@ const ScoreBar = ({
 				{turn.kind === "yours" && (
 					<StepChips language={language} step={turn.step} />
 				)}
-				{turn.kind === "computer" && (
+				{turn.kind === "opponent" && (
 					// The table's live region says this already: quiet here, so a
 					// screen reader doesn't read it twice.
 					<output
@@ -135,7 +141,7 @@ const ScoreBar = ({
 						{strings.computer}
 					</span>
 					<span className="text-xs text-ink-500">
-						{strings.difficulties[difficulty]}
+						{opponentLine(language, who)}
 					</span>
 				</span>
 				<span aria-hidden="true" className="size-3 rounded-full bg-opponent" />

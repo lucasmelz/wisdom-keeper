@@ -19,7 +19,34 @@ type SaidMoves = {
 	discard: (card: string) => string;
 };
 
+/**
+ * The words that name the opponent. `VersusStrings` holds the Computer's;
+ * its `online` block holds an online Room opponent's, which `tableStrings`
+ * puts in their place.
+ */
+type OpponentWords = {
+	/** The opponent's name, as in the scoreboard bar and the history. */
+	computer: string;
+	/** The bar's chip while the opponent takes its turn. */
+	thinking: string;
+	title: string;
+	computerArea: string;
+	instructions: Pick<VersusStrings["instructions"], "computer" | "combination">;
+	ledger: Pick<VersusStrings["ledger"], "computerSide">;
+	say: Pick<
+		VersusStrings["say"],
+		"opening" | "computerDrawDeck" | "computer" | "scores"
+	>;
+};
+
 type VersusStrings = {
+	/** An online Room opponent's words, and a Room's own table words. */
+	online: OpponentWords & {
+		/** Under the opponent's name in the bar and the ledger. */
+		room: string;
+		/** The instruction line while your move waits on the Host. */
+		pending: string;
+	};
 	you: string;
 	computer: string;
 	difficulties: Record<Difficulty, string>;
@@ -170,9 +197,14 @@ type VersusStrings = {
 	/** What the live region says, for screen-reader users. */
 	say: {
 		/**
-		 * How to play, said once as the game starts: the goal, a turn and the
-		 * main keys, with the Agora slots, the most Cards a Hand can hold for
-		 * the digit keys, and the Hand limit.
+		 * Who you play, said first as the game starts, such as "Versus the
+		 * Computer."
+		 */
+		opening: string;
+		/**
+		 * How to play, said once as the game starts after the opening: the
+		 * goal, a turn and the main keys, with the Agora slots, the most Cards
+		 * a Hand can hold for the digit keys, and the Hand limit.
 		 */
 		intro: (agora: number, hand: number, limit: number) => string;
 		/** Your draw from the Deck, such as "You draw Zeno of Elea from the Deck." */
@@ -217,6 +249,30 @@ const digitKeys = (count: number) => (count > 1 ? `1–${count}` : "1");
 
 const versusStrings: Record<Language, VersusStrings> = {
 	English: {
+		online: {
+			computer: "Opponent",
+			room: "Online Room",
+			thinking: "Opponent’s turn",
+			title: "Versus an opponent online",
+			computerArea: "Opponent’s Area",
+			pending: "Sending your move…",
+			instructions: {
+				computer: "Your opponent is taking their turn. The table is locked.",
+				combination: "Combination! Your turn passes to your opponent.",
+			},
+			ledger: { computerSide: (room) => `Opponent · ${room}` },
+			say: {
+				opening: "Versus an opponent in an online Room.",
+				computerDrawDeck: "Opponent draws from the Deck.",
+				computer: {
+					drawAgora: (card) => `Opponent draws ${card} from the Agora.`,
+					play: (card) => `Opponent plays ${card}.`,
+					playNothing: "Opponent plays nothing.",
+					discard: (card) => `Opponent discards ${card}.`,
+				},
+				scores: (you, opponent) => `Score: You ${you}, Opponent ${opponent}.`,
+			},
+		},
 		you: "You",
 		computer: "Computer",
 		difficulties: { easy: "Easy", normal: "Normal", hard: "Hard" },
@@ -338,9 +394,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Close history",
 		},
 		say: {
+			opening: "Versus the Computer.",
 			intro: (agora, hand, limit) =>
 				[
-					"Versus the Computer. Score points with Combinations in your Area: a Philosopher with their School, or with an Idea they held.",
+					"Score points with Combinations in your Area: a Philosopher with their School, or with an Idea they held.",
 					"A School with all of its Philosophers earns a bonus at the end.",
 					`Each turn, draw a Card, then play one into your Area or play nothing. If your Hand holds more than ${limit} Cards, discard one.`,
 					"The game ends once there is nothing left to draw.",
@@ -388,6 +445,31 @@ const versusStrings: Record<Language, VersusStrings> = {
 		},
 	},
 	Portuguese: {
+		online: {
+			computer: "Adversário",
+			room: "Sala online",
+			thinking: "Vez do adversário",
+			title: "Contra um adversário online",
+			computerArea: "Área do adversário",
+			pending: "Enviando sua jogada…",
+			instructions: {
+				computer: "Seu adversário está jogando. A mesa está bloqueada.",
+				combination: "Combinação! A vez passa para o seu adversário.",
+			},
+			ledger: { computerSide: (room) => `Adversário · ${room}` },
+			say: {
+				opening: "Contra um adversário em uma Sala online.",
+				computerDrawDeck: "Seu adversário compra do Baralho.",
+				computer: {
+					drawAgora: (card) => `Seu adversário compra ${card} da Ágora.`,
+					play: (card) => `Seu adversário joga ${card}.`,
+					playNothing: "Seu adversário não joga nada.",
+					discard: (card) => `Seu adversário descarta ${card}.`,
+				},
+				scores: (you, opponent) =>
+					`Placar: Você ${you}, Adversário ${opponent}.`,
+			},
+		},
 		you: "Você",
 		computer: "Computador",
 		difficulties: { easy: "Fácil", normal: "Normal", hard: "Difícil" },
@@ -509,9 +591,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Fechar o histórico",
 		},
 		say: {
+			opening: "Contra o Computador.",
 			intro: (agora, hand, limit) =>
 				[
-					"Contra o Computador. Marque pontos com Combinações na sua Área: um Filósofo com a sua Escola, ou com uma Ideia que defendeu.",
+					"Marque pontos com Combinações na sua Área: um Filósofo com a sua Escola, ou com uma Ideia que defendeu.",
 					"Uma Escola com todos os seus Filósofos ganha um bônus no final.",
 					`A cada turno, compre uma Carta e depois jogue uma na sua Área ou não jogue nada. Se a sua Mão tiver mais de ${limit} Cartas, descarte uma.`,
 					"A partida termina quando não houver mais nada para comprar.",
@@ -559,6 +642,30 @@ const versusStrings: Record<Language, VersusStrings> = {
 		},
 	},
 	Spanish: {
+		online: {
+			computer: "Rival",
+			room: "Sala en línea",
+			thinking: "Turno de tu rival",
+			title: "Contra un rival en línea",
+			computerArea: "Área de tu rival",
+			pending: "Enviando tu jugada…",
+			instructions: {
+				computer: "Tu rival está jugando. La mesa está bloqueada.",
+				combination: "¡Combinación! El turno pasa a tu rival.",
+			},
+			ledger: { computerSide: (room) => `Rival · ${room}` },
+			say: {
+				opening: "Contra un rival en una Sala en línea.",
+				computerDrawDeck: "Tu rival roba del Mazo.",
+				computer: {
+					drawAgora: (card) => `Tu rival roba ${card} del Ágora.`,
+					play: (card) => `Tu rival juega ${card}.`,
+					playNothing: "Tu rival no juega nada.",
+					discard: (card) => `Tu rival descarta ${card}.`,
+				},
+				scores: (you, opponent) => `Puntuación: Tú ${you}, Rival ${opponent}.`,
+			},
+		},
 		you: "Tú",
 		computer: "Computadora",
 		difficulties: { easy: "Fácil", normal: "Normal", hard: "Difícil" },
@@ -682,9 +789,10 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Cerrar el historial",
 		},
 		say: {
+			opening: "Contra la Computadora.",
 			intro: (agora, hand, limit) =>
 				[
-					"Contra la Computadora. Suma puntos con Combinaciones en tu Área: un Filósofo con su Escuela, o con una Idea que sostuvo.",
+					"Suma puntos con Combinaciones en tu Área: un Filósofo con su Escuela, o con una Idea que sostuvo.",
 					"Una Escuela con todos sus Filósofos gana un bono al final.",
 					`En cada turno, roba una Carta y luego juega una en tu Área o no juegues nada. Si tu Mano tiene más de ${limit} Cartas, descarta una.`,
 					"La partida termina cuando no queda nada por robar.",
@@ -734,5 +842,47 @@ const versusStrings: Record<Language, VersusStrings> = {
 	},
 };
 
-export { versusStrings };
-export type { VersusStrings };
+/**
+ * Who sits across the table: the Computer at a difficulty, or a player in an
+ * online Room.
+ */
+type Opponent =
+	| { kind: "computer"; difficulty: Difficulty }
+	| { kind: "online" };
+
+/**
+ * Versus mode's text for a table against this kind of opponent: in a Room,
+ * the online opponent's words take the Computer's place.
+ */
+const tableStrings = (
+	language: Language,
+	opponent: Opponent["kind"],
+): VersusStrings => {
+	const strings = versusStrings[language];
+	if (opponent === "computer") return strings;
+	const { online } = strings;
+	return {
+		...strings,
+		computer: online.computer,
+		thinking: online.thinking,
+		title: online.title,
+		computerArea: online.computerArea,
+		instructions: { ...strings.instructions, ...online.instructions },
+		ledger: { ...strings.ledger, ...online.ledger },
+		say: { ...strings.say, ...online.say },
+	};
+};
+
+/**
+ * The line under the opponent's name, such as "Normal" for the Computer or
+ * "Online Room".
+ */
+const opponentLine = (language: Language, opponent: Opponent) => {
+	const strings = versusStrings[language];
+	return opponent.kind === "computer"
+		? strings.difficulties[opponent.difficulty]
+		: strings.online.room;
+};
+
+export { opponentLine, tableStrings, versusStrings };
+export type { Opponent, VersusStrings };

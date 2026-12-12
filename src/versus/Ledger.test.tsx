@@ -103,7 +103,7 @@ const ledger = (
 				language={props.language ?? "English"}
 				result={result}
 				you={0}
-				difficulty="normal"
+				against={{ kind: "computer", difficulty: "normal" }}
 				turnsEach={14}
 				onRematch={props.onRematch ?? (() => {})}
 				onChangeSettings={props.onChangeSettings ?? (() => {})}
@@ -307,7 +307,7 @@ describe("the ledger of a scripted game", () => {
 					language="English"
 					result={state.result}
 					you={0}
-					difficulty="hard"
+					against={{ kind: "computer", difficulty: "hard" }}
 					turnsEach={state.sides[0].turns}
 					onRematch={() => {}}
 					onChangeSettings={() => {}}

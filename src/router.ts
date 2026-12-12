@@ -9,5 +9,8 @@ export const router = createHashRouter(
 		historic: async () => ({
 			Component: (await import("./scenes/HistoricRoute")).HistoricRoute,
 		}),
+		// PeerJS loads with it, so only a Room's page downloads it.
+		roomNetwork: async () =>
+			(await import("./online/peer/peerNetwork")).createPeerNetwork(),
 	}),
 );
