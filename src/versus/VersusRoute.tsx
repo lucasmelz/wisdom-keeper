@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { newRoomId } from "../app/roomId";
+import { hostNewRoom } from "../app/roomId";
 import { useSettings } from "../app/settings";
 import { Setup, type VersusSettings, defaultVersusSettings } from "./Setup";
 import { VersusTable } from "./VersusTable";
@@ -34,7 +34,7 @@ export const VersusRoute = () => {
 				onStart={(chosen) => {
 					setSettings(chosen);
 					if (chosen.opponent === "friend")
-						void navigate(`/room/${newRoomId()}`);
+						void navigate(`/room/${hostNewRoom()}`);
 					else deal();
 				}}
 			/>

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appRoutes } from "../app/routes";
 import { defaultSettings, useSettings } from "../app/settings";
 import { cardTexts } from "../cards";
+import { offlineRoomNetwork } from "../online/fakeRoomNetwork";
 import { axe } from "../test/axe";
 import { studyOrder } from "./study";
 
@@ -15,7 +16,11 @@ const historic = async () => ({ Component: () => <h1>Historic</h1> });
 
 const renderGallery = (path = "/gallery", entries: string[] = []) => {
 	const router = createMemoryRouter(
-		appRoutes({ showUnfinishedModes: true, historic }),
+		appRoutes({
+			showUnfinishedModes: true,
+			historic,
+			roomNetwork: offlineRoomNetwork,
+		}),
 		{ initialEntries: [...entries, path] },
 	);
 	const view = render(<RouterProvider router={router} />);

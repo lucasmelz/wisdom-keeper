@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { offlineRoomNetwork } from "../online/fakeRoomNetwork";
 import { axe } from "../test/axe";
 import { appRoutes } from "./routes";
 import { defaultSettings, useSettings } from "./settings";
@@ -15,7 +16,11 @@ const renderApp = (
 	{ showUnfinishedModes = true }: { showUnfinishedModes?: boolean } = {},
 ) => {
 	const router = createMemoryRouter(
-		appRoutes({ showUnfinishedModes, historic }),
+		appRoutes({
+			showUnfinishedModes,
+			historic,
+			roomNetwork: offlineRoomNetwork,
+		}),
 		{
 			initialEntries: [path],
 		},
@@ -88,7 +93,11 @@ describe("start menu", () => {
 		const path = "/room/wisdomkeeper-abc123";
 		const { router } = renderApp(path, { showUnfinishedModes: false });
 
-		expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+		expect(
+			await screen.findByRole("dialog", {
+				name: "Connecting to the game server…",
+			}),
+		).toBeInTheDocument();
 		expect(router.state.location.pathname).toBe(path);
 	});
 
@@ -146,7 +155,9 @@ describe("routes", () => {
 		expect(
 			await screen.findByRole("heading", { name: "Online Room" }),
 		).toBeInTheDocument();
-		expect(screen.getByText("Coming soon")).toBeInTheDocument();
+		expect(
+			screen.getByRole("dialog", { name: "Connecting to the game server…" }),
+		).toBeInTheDocument();
 	});
 
 	it.each([
@@ -160,10 +171,10 @@ describe("routes", () => {
 		).toBeInTheDocument();
 	});
 
-	it("leads from a placeholder back to the main menu", async () => {
+	it("leads from a Room back to the main menu", async () => {
 		const { router, container } = renderApp("/room/wisdomkeeper-abc123");
 
-		fireEvent.click(await screen.findByRole("link", { name: "Main Menu" }));
+		fireEvent.click(await screen.findByRole("link", { name: "Main menu" }));
 
 		expect(router.state.location.pathname).toBe("/");
 		expect(await axe(container)).toHaveNoViolations();
@@ -220,7 +231,11 @@ describe("settings", () => {
 		vi.resetModules();
 		const { appRoutes: reloadedRoutes } = await import("./routes");
 		const router = createMemoryRouter(
-			reloadedRoutes({ showUnfinishedModes: true, historic }),
+			reloadedRoutes({
+				showUnfinishedModes: true,
+				historic,
+				roomNetwork: offlineRoomNetwork,
+			}),
 			{ initialEntries: [path] },
 		);
 		return render(<RouterProvider router={router} />);
@@ -245,18 +260,30 @@ describe("settings", () => {
 	);
 
 	it.each([
-		["Portuguese", "Sala Online", "Em breve", "Menu Principal"],
-		["Spanish", "Sala en Línea", "Próximamente", "Menú Principal"],
+		[
+			"Portuguese",
+			"Sala Online",
+			"Conectando ao servidor do jogo…",
+			"Menu principal",
+		],
+		[
+			"Spanish",
+			"Sala en Línea",
+			"Conectando con el servidor del juego…",
+			"Menú principal",
+		],
 	] as const)(
-		"shows placeholders in %s",
-		async (language, heading, comingSoon, mainMenu) => {
+		"shows a Room in %s",
+		async (language, heading, connecting, mainMenu) => {
 			useSettings.setState({ language });
 			renderApp("/room/wisdomkeeper-abc123");
 
 			expect(
 				await screen.findByRole("heading", { name: heading }),
 			).toBeInTheDocument();
-			expect(screen.getByText(comingSoon)).toBeInTheDocument();
+			expect(
+				screen.getByRole("dialog", { name: connecting }),
+			).toBeInTheDocument();
 			expect(screen.getByRole("link", { name: mainMenu })).toBeInTheDocument();
 		},
 	);

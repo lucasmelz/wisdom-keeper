@@ -4,6 +4,7 @@ import type {
 	Move,
 	PlayerView,
 	Seat,
+	SeenEvent,
 } from "../../engine";
 
 // The messages a Room's Host and Guest exchange. The Host keeps the game; the
@@ -25,20 +26,6 @@ type Intent = Move extends infer M
 		? Omit<M, "seat">
 		: never
 	: never;
-
-/**
- * A game event as one side may see it: an opponent's draw from the Deck
- * doesn't say which Card it was.
- */
-type SeenEvent =
-	| GameEvent
-	| {
-			kind: "draw";
-			seat: Seat;
-			card: null;
-			from: { kind: "deck" };
-			refill: null;
-	  };
 
 /** What a player does about a rematch on the ledger. */
 type RematchAction = "offer" | "accept" | "decline" | "cancel";

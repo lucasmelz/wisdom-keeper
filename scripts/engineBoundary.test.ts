@@ -169,3 +169,51 @@ describe("the Room sessions' dependencies", () => {
 		expect(outsideImports(file, text, [sessions, engine, cards])).toEqual([]);
 	});
 });
+
+describe("PeerJS stays on the Room's page", () => {
+	// The start menu and `#/versus` load without PeerJS (story 7): only the
+	// PeerJS adapter imports it, and the app reaches the adapter only through
+	// a dynamic `import()`, so the bundler keeps it in a chunk of its own.
+	const src = join(root, "src");
+	const adapter = join(src, "online", "peer", "peerNetwork.ts");
+	const sources = (readdirSync(src, { recursive: true }) as string[])
+		.filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+		.map((path) => join(src, path));
+	const reachesAdapter = (file: string, specifier: string) =>
+		specifier.startsWith(".") &&
+		resolve(dirname(file), specifier).replace(/\.tsx?$/, "") ===
+			adapter.replace(/\.ts$/, "");
+
+	it("is imported by the PeerJS adapter alone", () => {
+		const importers = sources.filter((file) =>
+			importsOf(readFileSync(file, "utf8")).some((specifier) =>
+				/^peerjs(\/|$)/.test(specifier),
+			),
+		);
+		expect(importers.map((file) => relative(root, file))).toEqual([
+			join("src", "online", "peer", "peerNetwork.ts"),
+		]);
+	});
+
+	it("reaches the adapter only through a dynamic import", () => {
+		for (const file of sources) {
+			const text = readFileSync(file, "utf8");
+			const statics = [
+				...text.matchAll(
+					/\bfrom\s*(["'])([^"']+)\1|^\s*import\s*(["'])([^"']+)\3/gm,
+				),
+			]
+				.map((match) => match[2] ?? match[4] ?? "")
+				.filter((specifier) => reachesAdapter(file, specifier));
+			expect(statics, relative(root, file)).toEqual([]);
+		}
+		const dynamic = sources.filter((file) =>
+			[...readFileSync(file, "utf8").matchAll(/import\(\s*(["'])([^"']+)\1/g)]
+				.map((match) => match[2] as string)
+				.some((specifier) => reachesAdapter(file, specifier)),
+		);
+		expect(dynamic.map((file) => relative(root, file))).toEqual([
+			join("src", "router.ts"),
+		]);
+	});
+});

@@ -18,7 +18,7 @@ const scoreBar = (props: Partial<ScoreBarProps> = {}) =>
 			language="English"
 			you={{ score: 9, combinations: 3 }}
 			opponent={{ score: 6, combinations: 2, hand: 6 }}
-			difficulty="normal"
+			against={{ kind: "computer", difficulty: "normal" }}
 			turn={{ kind: "yours", step: "play" }}
 			onHelp={noop}
 			onLeave={noop}
@@ -58,7 +58,7 @@ describe("scoreboard bar", () => {
 	});
 
 	it("shows the Computer thinking in place of the steps on its turn", () => {
-		scoreBar({ turn: { kind: "computer" } });
+		scoreBar({ turn: { kind: "opponent" } });
 
 		expect(screen.queryByRole("list")).not.toBeInTheDocument();
 		expect(screen.getByRole("status")).toHaveTextContent(
@@ -93,8 +93,8 @@ describe("scoreboard bar", () => {
 				language="English"
 				you={{ score: 9, combinations: 3 }}
 				opponent={{ score: 6, combinations: 2, hand: 6 }}
-				difficulty="normal"
-				turn={{ kind: "computer" }}
+				against={{ kind: "computer", difficulty: "normal" }}
+				turn={{ kind: "opponent" }}
 				onHelp={noop}
 				onLeave={noop}
 			/>,
@@ -106,7 +106,7 @@ describe("scoreboard bar", () => {
 				language="English"
 				you={{ score: 9, combinations: 3 }}
 				opponent={{ score: 6, combinations: 2, hand: 6 }}
-				difficulty="normal"
+				against={{ kind: "computer", difficulty: "normal" }}
 				turn={{ kind: "over" }}
 				onHelp={noop}
 				onLeave={noop}

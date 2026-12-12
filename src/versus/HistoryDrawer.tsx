@@ -4,7 +4,7 @@ import type { Language } from "../cards";
 import type { ScoredCombination, Seat } from "../engine";
 import { CloseIcon, roundButton, serifFont } from "../shared/look";
 import { reasonFor } from "./reasons";
-import { versusStrings } from "./strings";
+import { type Opponent, tableStrings, versusStrings } from "./strings";
 
 /** Each side's colour, as Tailwind classes: yellow for you, blue for them. */
 const sideColour = {
@@ -35,6 +35,8 @@ const newestFirst = (
 
 type HistoryDrawerProps = {
 	language: Language;
+	/** Who sits across the table, for the words that name them. */
+	opponent?: Opponent["kind"];
 	/** Each side's Combinations in the order they formed, indexed by Seat. */
 	combinations: [ScoredCombination[], ScoredCombination[]];
 	you: Seat;
@@ -48,11 +50,12 @@ type HistoryDrawerProps = {
  */
 const HistoryDrawer = ({
 	language,
+	opponent = "computer",
 	combinations,
 	you,
 	onClose,
 }: HistoryDrawerProps) => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, opponent);
 	const words = strings.history;
 	const titleId = useId();
 	const close = useRef<HTMLButtonElement>(null);

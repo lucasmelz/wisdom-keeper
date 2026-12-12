@@ -10,9 +10,9 @@ import * as THREE from "three";
 import type { StoreApi } from "zustand/vanilla";
 import { type CardId, type Language, cards, themeOf } from "../cards";
 import {
-	type GameEvent,
 	type PlayerView,
 	type Seat,
+	type SeenEvent,
 	otherSeat,
 	pointsIfPlayed,
 } from "../engine";
@@ -33,7 +33,6 @@ import {
 	playScore,
 } from "./CombinationLine";
 import { type BoardViewStore, home, isZoomed } from "./boardView";
-import { type DragSource, type Formed, discarding } from "./computerGame";
 import {
 	type DropZone,
 	type Outline,
@@ -51,7 +50,8 @@ import {
 } from "./layout";
 import { floatingPoints, keyLabel, pointsBadge } from "./look";
 import { cardName } from "./reasons";
-import { versusStrings } from "./strings";
+import { type Opponent, tableStrings } from "./strings";
+import { type DragSource, type Formed, discarding } from "./tableGame";
 
 // The Versus table in 3D: a perspective camera over the table, the
 // Computer's Hand and Area at the far side, the Deck and the Agora in the
@@ -87,15 +87,17 @@ const dragScale = 0.3;
 
 type TableSceneProps = {
 	language: Language;
+	/** Who sits across the table, for the words that name them. */
+	opponent?: Opponent["kind"];
 	/** How far in you have zoomed, and where you are looking. */
 	board: StoreApi<BoardViewStore>;
 	view: PlayerView;
-	events: GameEvent[];
+	events: SeenEvent[];
 	selected: CardId | null;
 	/** The face-up Card shown enlarged, if any. */
 	enlarged: CardId | null;
-	/** The Agora slot the Computer is taking from, while its Card glows. */
-	computerTakes: number | null;
+	/** The Agora slot the opponent is taking from, while its Card glows. */
+	opponentTakes: number | null;
 	/** The Combinations just formed, by either side, while they are shown. */
 	formed: Formed | null;
 	/** True while your input is taken: your turn, nothing under way. */
@@ -1097,7 +1099,7 @@ const LabelPins = ({
 const arrivesFrom = (
 	id: CardId,
 	view: PlayerView,
-	events: GameEvent[],
+	events: SeenEvent[],
 ): Place => {
 	const opponent = otherSeat(view.seat);
 	const fromOpponent = events.some(
@@ -1110,7 +1112,7 @@ const arrivesFrom = (
 };
 
 /** Where a back newly in the Computer's Hand flies in from. */
-const backArrivesFrom = (events: GameEvent[], view: PlayerView): Place => {
+const backArrivesFrom = (events: SeenEvent[], view: PlayerView): Place => {
 	const draw = events.find(
 		(event) => event.kind === "draw" && event.seat !== view.seat,
 	);
@@ -1130,7 +1132,7 @@ const TableContents = ({
 	events,
 	selected,
 	enlarged,
-	computerTakes,
+	opponentTakes,
 	formed,
 	yourMove,
 	reducedMotion,
@@ -1188,7 +1190,7 @@ const TableContents = ({
 		const source = sourceOf(id);
 		if (source && isDragged(source)) return landing ? "accent" : null;
 		if (id === selected || combined.has(id)) return "accent";
-		if (computerTakes !== null && view.agora[computerTakes] === id)
+		if (opponentTakes !== null && view.agora[opponentTakes] === id)
 			return "opponent";
 		return null;
 	};
@@ -1340,12 +1342,13 @@ const TableContents = ({
 /** The table's HTML labels for one view: the Deck count, the Agora keys… */
 const tableLabels = (
 	language: Language,
+	opponent: Opponent["kind"],
 	view: PlayerView,
 	layout: TableLayout,
 	formed: Formed | null,
 	reducedMotion: boolean,
 ): TableLabel[] => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, opponent);
 	const caps = "text-xs uppercase tracking-[0.12em]";
 	const labels: TableLabel[] = [
 		{
@@ -1520,7 +1523,11 @@ const preloadCardPictures = () => {
 };
 
 /** The 3D table, with its HTML labels over it. */
-const TableScene = ({ language, ...props }: TableSceneProps) => {
+const TableScene = ({
+	language,
+	opponent = "computer",
+	...props
+}: TableSceneProps) => {
 	// After the first Cards have had their turn to load, so the table opens
 	// as fast as before.
 	useEffect(() => {
@@ -1533,6 +1540,7 @@ const TableScene = ({ language, ...props }: TableSceneProps) => {
 	);
 	const labels = tableLabels(
 		language,
+		opponent,
 		props.view,
 		layout,
 		props.formed,

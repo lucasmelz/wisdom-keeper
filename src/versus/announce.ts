@@ -1,14 +1,16 @@
 import type { CardId, Language } from "../cards";
 import {
-	type GameEvent,
 	type PlayerView,
 	type Seat,
+	type SeenEvent,
 	type Step,
 	otherSeat,
 } from "../engine";
-import { discarding } from "./computerGame";
 import { cardName, reasonFor } from "./reasons";
-import { versusStrings } from "./strings";
+import { type Opponent, tableStrings } from "./strings";
+import { discarding } from "./tableGame";
+
+type OpponentKind = Opponent["kind"];
 
 // What the table's live region says, so a screen-reader user can follow and
 // play a game: each move as it happens, and the table read aloud with T.
@@ -17,7 +19,7 @@ import { versusStrings } from "./strings";
 /** One entry of the live region. */
 type Said =
 	/** A move, with what it did and what you may know of the game after it. */
-	| { id: number; kind: "move"; events: GameEvent[]; view: PlayerView }
+	| { id: number; kind: "move"; events: SeenEvent[]; view: PlayerView }
 	/** The table read aloud, as it was when T was pressed. */
 	| { id: number; kind: "table"; view: PlayerView }
 	/** How to play, then whose turn it is, as the game starts. */
@@ -25,7 +27,7 @@ type Said =
 
 /**
  * Whose turn starts: yours with its first step, such as "Your turn: Draw.",
- * or the Computer's, as its chip says. A draw that can't be from the Deck
+ * or the opponent's, as its chip says. A draw that can't be from the Deck
  * says so, as the instruction line does.
  */
 const sayTurn = (
@@ -33,8 +35,9 @@ const sayTurn = (
 	step: Step,
 	view: PlayerView,
 	language: Language,
+	opponent: OpponentKind,
 ): string => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, opponent);
 	if (seat !== view.seat) return strings.thinking;
 	// A turn starts on Draw, or on Play once nothing is left to draw.
 	if (step === "play") return `${strings.yourTurn}: ${strings.steps.play}.`;
@@ -49,11 +52,12 @@ const sayTurn = (
 
 /** What a move did, in words, from your side of the table. */
 const sayMove = (
-	events: GameEvent[],
+	events: SeenEvent[],
 	view: PlayerView,
 	language: Language,
+	opponent: OpponentKind,
 ): string[] => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, opponent);
 	const say = strings.say;
 	const name = (id: CardId) => cardName(id, language);
 	const you = view.seat;
@@ -69,12 +73,14 @@ const sayMove = (
 			case "draw": {
 				const refill =
 					event.refill === null ? [] : [say.refill(name(event.refill))];
-				if (event.from.kind === "agora")
-					return [sideSays.drawAgora(name(event.card)), ...refill];
+				// An opponent's draw from the Deck may come without its Card.
+				const card = event.card === null ? null : name(event.card);
+				if (event.from.kind === "agora" && card !== null)
+					return [sideSays.drawAgora(card), ...refill];
 				// Only you may know the Card drawn from the Deck.
 				return [
-					event.seat === you
-						? say.youDrawDeck(name(event.card))
+					event.seat === you && card !== null
+						? say.youDrawDeck(card)
 						: say.computerDrawDeck,
 				];
 			}
@@ -94,7 +100,7 @@ const sayMove = (
 						: []),
 				];
 			case "turnChange":
-				return [sayTurn(event.seat, event.step, view, language)];
+				return [sayTurn(event.seat, event.step, view, language, opponent)];
 			case "gameOver": {
 				const { winner, sides } = event.result;
 				const outcome =
@@ -115,10 +121,14 @@ const sayMove = (
 
 /**
  * The table read aloud: your Hand and the Agora, each Card with the digit key
- * that takes it, the Deck, then your Area and the Computer's.
+ * that takes it, the Deck, then your Area and the opponent's.
  */
-const sayTable = (view: PlayerView, language: Language): string[] => {
-	const strings = versusStrings[language];
+const sayTable = (
+	view: PlayerView,
+	language: Language,
+	opponent: OpponentKind,
+): string[] => {
+	const strings = tableStrings(language, opponent);
 	const name = (id: CardId) => cardName(id, language);
 	const row = (label: string, cards: string[]) =>
 		`${label}: ${cards.length > 0 ? cards.join(", ") : strings.say.empty}.`;
@@ -136,20 +146,23 @@ const sayTable = (view: PlayerView, language: Language): string[] => {
 };
 
 /** An entry of the live region in words. */
-const sayEntry = (said: Said, language: Language): string => {
+const sayEntry = (
+	said: Said,
+	language: Language,
+	opponent: OpponentKind,
+): string => {
 	const { view } = said;
 	if (said.kind === "start") {
 		const { agoraSize, handLimit } = view.rules;
+		const { say } = tableStrings(language, opponent);
 		// A Hand holds one over the limit at its Discard step.
-		const intro = versusStrings[language].say.intro(
-			agoraSize,
-			handLimit + 1,
-			handLimit,
-		);
-		return `${intro} ${sayTurn(view.toAct, view.step, view, language)}`;
+		const intro = say.intro(agoraSize, handLimit + 1, handLimit);
+		const turn = sayTurn(view.toAct, view.step, view, language, opponent);
+		return `${say.opening} ${intro} ${turn}`;
 	}
-	if (said.kind === "table") return sayTable(view, language).join(" ");
-	return sayMove(said.events, view, language).join(" ");
+	if (said.kind === "table")
+		return sayTable(view, language, opponent).join(" ");
+	return sayMove(said.events, view, language, opponent).join(" ");
 };
 
 export { sayEntry };

@@ -4,7 +4,6 @@ import { leavingGame } from "../app/LeaveGameGuard";
 import { focusRing } from "../app/styles";
 import type { Language } from "../cards";
 import {
-	type Difficulty,
 	type GameResult,
 	type Seat,
 	type SideResult,
@@ -13,7 +12,12 @@ import {
 import { pill, serifFont, uiFont } from "../shared/look";
 import { primaryButton, warmGlow } from "./look";
 import { cardName, reasonFor } from "./reasons";
-import { versusStrings } from "./strings";
+import {
+	type Opponent,
+	opponentLine,
+	tableStrings,
+	versusStrings,
+} from "./strings";
 
 type Row = { what: string; points: string; muted?: boolean };
 
@@ -156,10 +160,12 @@ type LedgerProps = {
 	language: Language;
 	result: GameResult;
 	you: Seat;
-	difficulty: Difficulty;
+	/** Who sits across the table: the Computer, or a Room opponent. */
+	against: Opponent;
 	/** How many turns each side took. */
 	turnsEach: number;
-	onRematch: () => void;
+	/** A new game with the same settings; no Rematch button without it. */
+	onRematch?: () => void;
 	onChangeSettings: () => void;
 	onSeeTable: () => void;
 };
@@ -173,19 +179,20 @@ const Ledger = ({
 	language,
 	result,
 	you,
-	difficulty,
+	against: who,
 	turnsEach,
 	onRematch,
 	onChangeSettings,
 	onSeeTable,
 }: LedgerProps) => {
-	const strings = versusStrings[language];
+	const strings = tableStrings(language, who.kind);
 	const words = strings.ledger;
 	const titleId = useId();
-	const rematch = useRef<HTMLButtonElement>(null);
+	// Rematch has focus, or Change settings when there is no Rematch.
+	const first = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
 		// Without scrolling: a long game opens the ledger at its result, not its buttons.
-		rematch.current?.focus({ preventScroll: true });
+		first.current?.focus({ preventScroll: true });
 	}, []);
 
 	const opponent = otherSeat(you);
@@ -247,7 +254,7 @@ const Ledger = ({
 						language={language}
 					/>
 					<SideColumn
-						name={words.computerSide(strings.difficulties[difficulty])}
+						name={words.computerSide(opponentLine(language, who))}
 						colour="opponent"
 						side={theirs}
 						tieNote={tieNote(opponent)}
@@ -256,15 +263,18 @@ const Ledger = ({
 				</div>
 
 				<div className="flex flex-wrap justify-center items-center gap-3 mt-auto">
+					{onRematch && (
+						<button
+							ref={first}
+							type="button"
+							onClick={onRematch}
+							className={`${primaryButton} h-12.5 px-6.5 text-base`}
+						>
+							{words.rematch}
+						</button>
+					)}
 					<button
-						ref={rematch}
-						type="button"
-						onClick={onRematch}
-						className={`${primaryButton} h-12.5 px-6.5 text-base`}
-					>
-						{words.rematch}
-					</button>
-					<button
+						ref={onRematch ? undefined : first}
 						type="button"
 						onClick={onChangeSettings}
 						className={`${pill} h-12.5 px-5.5`}

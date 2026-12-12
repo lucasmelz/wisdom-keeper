@@ -114,6 +114,20 @@ type GameEvent =
 	| { kind: "turnChange"; seat: Seat; turn: number; step: Step }
 	| { kind: "gameOver"; result: GameResult };
 
+/**
+ * A game event as one side may see it: an opponent's draw from the Deck
+ * doesn't say which Card it was, nor the Card that refilled the Agora.
+ */
+type SeenEvent =
+	| GameEvent
+	| {
+			kind: "draw";
+			seat: Seat;
+			card: null;
+			from: { kind: "deck" };
+			refill: null;
+	  };
+
 /** What one side may know: never the other Hand or the Deck order. */
 type PlayerView = {
 	seat: Seat;
@@ -151,6 +165,7 @@ export type {
 	GameState,
 	Move,
 	PlayerView,
+	SeenEvent,
 	ScoredCombination,
 	Seat,
 	Setup,
