@@ -8,13 +8,29 @@ import {
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { type CardId, type Language, cards, themeOf } from "../cards";
-import { type GameEvent, type PlayerView, otherSeat } from "../engine";
+import {
+	type GameEvent,
+	type PlayerView,
+	type Seat,
+	otherSeat,
+	pointsIfPlayed,
+} from "../engine";
 import { Card } from "../shared/Card";
 import { uiFont } from "../shared/look";
 import { themeColor } from "../shared/themeColor";
 import { useCardDisplay } from "../shared/useCardDisplay";
 import { CardGlow } from "./CardGlow";
-import type { DragSource } from "./computerGame";
+import { CombinationBanner } from "./CombinationBanner";
+import {
+	type Anchors,
+	CombinationLine,
+	cornerAnchor,
+	cornerOf,
+	markAnchor,
+	markOf,
+	partnerOf,
+} from "./CombinationLine";
+import { type DragSource, type Formed, discarding } from "./computerGame";
 import {
 	type DropZone,
 	type Outline,
@@ -30,7 +46,8 @@ import {
 	tableLayout,
 	tableScale,
 } from "./layout";
-import { keyLabel } from "./look";
+import { floatingPoints, keyLabel, pointsBadge } from "./look";
+import { cardName } from "./reasons";
 import { versusStrings } from "./strings";
 
 // The Versus table in 3D: a fixed perspective camera over the table, the
@@ -59,6 +76,9 @@ const dragHeightAt = (z: number) =>
 const dragRotation: Vec3 = [-1.25, 0, 0];
 const dragScale = 0.27;
 
+/** The most room a School column's label takes across the table. */
+const columnLabelWidth = 1.8;
+
 type TableSceneProps = {
 	language: Language;
 	view: PlayerView;
@@ -68,6 +88,8 @@ type TableSceneProps = {
 	enlarged: CardId | null;
 	/** The Agora slot the Computer is taking from, while its Card glows. */
 	computerTakes: number | null;
+	/** The Combinations just formed, by either side, while they are shown. */
+	formed: Formed | null;
 	/** True while your input is taken: your turn, nothing under way. */
 	yourMove: boolean;
 	reducedMotion: boolean;
@@ -285,6 +307,7 @@ type TableCardProps = {
 	dragging: boolean;
 	/** True while this Card is the enlarged one. */
 	enlarged: boolean;
+	anchors: Anchors;
 	/** A tap on it; without one, the tap goes to what is under it (your Area). */
 	onClick?: () => void;
 	/** A press that may become a drag, with what to stop when it does. */
@@ -301,10 +324,15 @@ const TableCard = ({
 	follow,
 	dragging,
 	enlarged,
+	anchors,
 	onClick,
 	onPress,
 	onEnlarge,
 }: TableCardProps) => {
+	const pin = (name: string) => (object: THREE.Object3D | null) => {
+		if (object) anchors.current.set(name, object);
+		else anchors.current.delete(name);
+	};
 	const display = useCardDisplay(id);
 	const group = useFlight(place, from, reducedMotion, follow);
 	const { swallowClick, cancel, ...gestures } = useEnlargeGestures(
@@ -335,6 +363,8 @@ const TableCard = ({
 		>
 			<Card {...display} />
 			{glow && <CardGlow color={glow} reducedMotion={reducedMotion} />}
+			<object3D ref={pin(cornerOf(id))} position={cornerAnchor} />
+			<object3D ref={pin(markOf(id))} position={markAnchor} />
 		</group>
 	);
 };
@@ -612,8 +642,23 @@ const CameraRig = () => {
 type TableLabel = {
 	id: string;
 	at: Vec3;
-	/** Centred on its point, or ending there (a label to the left of a thing). */
-	align: "centre" | "end";
+	/**
+	 * Anchors to follow in place of `at` once they are all on the table: the
+	 * label sits at their middle.
+	 */
+	follow?: string[];
+	/**
+	 * Centred on its point, ending there (a label to the left of a thing) or
+	 * starting there (to the right of a thing).
+	 */
+	align: "centre" | "end" | "start";
+	/** Kept inside the table's width, for a wide label near an edge. */
+	keepInside?: boolean;
+	/**
+	 * The most room it may take across the table, in world units: a longer
+	 * label wraps onto more lines, so neighbouring labels never overlap.
+	 */
+	width?: number;
 	className: string;
 	content: React.ReactNode;
 };
@@ -626,20 +671,56 @@ type TableLabel = {
 const LabelPins = ({
 	labels,
 	elements,
+	anchors,
 }: {
 	labels: TableLabel[];
 	elements: React.RefObject<Map<string, HTMLElement>>;
+	anchors: Anchors;
 }) => {
 	const point = useMemo(() => new THREE.Vector3(), []);
+	const anchor = useMemo(() => new THREE.Vector3(), []);
+	const edge = useMemo(() => new THREE.Vector3(), []);
+	/** Where a label sits on the table now: its anchors' middle, or `at`. */
+	const placeOf = (label: TableLabel) => {
+		const followed = (label.follow ?? []).flatMap((name) => {
+			const object = anchors.current.get(name);
+			return object ? [object] : [];
+		});
+		if (!label.follow || followed.length < label.follow.length)
+			return point.set(...label.at);
+		point.set(0, 0, 0);
+		for (const object of followed) point.add(object.getWorldPosition(anchor));
+		return point.divideScalar(followed.length);
+	};
 	useFrame(({ camera, size }) => {
 		for (const label of labels) {
 			const element = elements.current.get(label.id);
 			if (!element) continue;
-			point.set(...label.at).project(camera);
-			const x = ((point.x + 1) / 2) * size.width;
+			placeOf(label);
+			if (label.width !== undefined)
+				edge
+					.copy(point)
+					.setX(point.x + label.width)
+					.project(camera);
+			point.project(camera);
+			if (label.width !== undefined) {
+				const across = ((edge.x - point.x) / 2) * size.width;
+				element.style.maxWidth = `${Math.abs(across)}px`;
+			}
+			let x = ((point.x + 1) / 2) * size.width;
 			const y = ((1 - point.y) / 2) * size.height;
-			const shift = label.align === "end" ? "-100%" : "-50%";
-			element.style.transform = `translate(${x}px, ${y}px) translate(${shift}, -50%)`;
+			const shift = { centre: 0.5, end: 1, start: 0 }[label.align];
+			if (label.keepInside) {
+				const width = element.offsetWidth;
+				const margin = 16;
+				const left = THREE.MathUtils.clamp(
+					x - shift * width,
+					margin,
+					Math.max(margin, size.width - width - margin),
+				);
+				x = left + shift * width;
+			}
+			element.style.transform = `translate(${x}px, ${y}px) translate(${-shift * 100}%, -50%)`;
 			element.style.visibility = "visible";
 		}
 	});
@@ -676,11 +757,13 @@ const TableContents = ({
 	layout,
 	labels,
 	labelElements,
+	anchors,
 	view,
 	events,
 	selected,
 	enlarged,
 	computerTakes,
+	formed,
 	yourMove,
 	reducedMotion,
 	onDeck,
@@ -694,6 +777,7 @@ const TableContents = ({
 	layout: TableLayout;
 	labels: TableLabel[];
 	labelElements: React.RefObject<Map<string, HTMLElement>>;
+	anchors: Anchors;
 }) => {
 	// Each Card's first place, kept so it never jumps when it re-renders.
 	const arrivals = useRef(new Map<CardId, Place>());
@@ -721,11 +805,18 @@ const TableContents = ({
 	/** True while the drag is over the place it can land. */
 	const landing = drag !== null && over === drag.target;
 
+	/** Both Cards of each Combination just formed glow gold, on either side. */
+	const combined = new Set(
+		(formed?.combinations ?? []).flatMap((scored) => [
+			scored.combination.philosopher,
+			partnerOf(scored),
+		]),
+	);
 	const glowOf = (id: CardId): TableCardProps["glow"] => {
 		// A dragged Card glows only over where it can land.
 		const source = sourceOf(id);
 		if (source && isDragged(source)) return landing ? "accent" : null;
-		if (id === selected) return "accent";
+		if (id === selected || combined.has(id)) return "accent";
 		if (computerTakes !== null && view.agora[computerTakes] === id)
 			return "opponent";
 		return null;
@@ -778,7 +869,15 @@ const TableContents = ({
 		<>
 			<ambientLight intensity={1.6} />
 			<directionalLight position={[4, 12, 8]} intensity={1.3} />
-			<LabelPins labels={labels} elements={labelElements} />
+			<LabelPins labels={labels} elements={labelElements} anchors={anchors} />
+			{formed?.combinations.map((scored) => (
+				<CombinationLine
+					key={`${formed.id}-${JSON.stringify(scored.combination)}`}
+					from={markOf(scored.combination.philosopher)}
+					to={markOf(partnerOf(scored))}
+					anchors={anchors}
+				/>
+			))}
 			<AreaTarget
 				outline={layout.areas.you}
 				active={
@@ -826,6 +925,7 @@ const TableContents = ({
 							follow={source && isDragged(source) ? point : null}
 							dragging={dragging}
 							enlarged={id === enlarged}
+							anchors={anchors}
 							onEnlarge={onEnlarge}
 							{...(onClick ? { onClick } : {})}
 							{...(source
@@ -862,6 +962,8 @@ const tableLabels = (
 	language: Language,
 	view: PlayerView,
 	layout: TableLayout,
+	formed: Formed | null,
+	reducedMotion: boolean,
 ): TableLabel[] => {
 	const strings = versusStrings[language];
 	const caps = "text-xs uppercase tracking-[0.12em]";
@@ -919,7 +1021,103 @@ const tableLabels = (
 			className: "text-[13px] text-ink-300",
 			content: strings.discards,
 		});
+	// Under each School column: how close it is to a Complete School.
+	for (const side of ["you", "opponent"] as const) {
+		for (const column of layout.columns[side])
+			labels.push({
+				id: `column-${side}-${column.school}`,
+				at: column.label,
+				align: "centre",
+				width: columnLabelWidth,
+				className: `whitespace-normal! text-center leading-tight ${
+					side === "you"
+						? "text-[13px] font-medium text-ink-100"
+						: "text-xs text-ink-300"
+				}`,
+				content: strings.columnLabel(
+					cardName(column.school, language),
+					column.hasSchool,
+					column.philosophers,
+					column.of,
+				),
+			});
+	}
+	// A "+n" on each Hand Card that would score now, but not while you pick
+	// one to discard.
+	if (!discarding(view) && view.step !== "over")
+		for (const id of view.hand) {
+			const points = pointsIfPlayed(view, id);
+			const place = layout.cards.get(id);
+			if (points > 0 && place)
+				labels.push({
+					id: `badge-${id}`,
+					at: place.position,
+					follow: [cornerOf(id)],
+					align: "centre",
+					className: "",
+					content: <span className={pointsBadge}>+{points}</span>,
+				});
+		}
+	if (formed)
+		labels.push(
+			...formedLabels(language, view.seat, layout, formed, reducedMotion),
+		);
 	return labels;
+};
+
+/**
+ * A Combination just formed: a "+n" floating up beside each gold line, and
+ * the banners with their reasons beside the Area it formed in.
+ */
+const formedLabels = (
+	language: Language,
+	you: Seat,
+	layout: TableLayout,
+	formed: Formed,
+	reducedMotion: boolean,
+): TableLabel[] => {
+	const motion = (name: string) => (reducedMotion ? "" : name);
+	const side = formed.seat === you ? "you" : "opponent";
+	const area = layout.areas[side];
+	const points = formed.combinations.map((scored): TableLabel => {
+		// The Combination's two Cards.
+		const both = [scored.combination.philosopher, partnerOf(scored)];
+		const [a, b] = both.map(
+			(id) => layout.cards.get(id)?.position ?? area.centre,
+		) as [Vec3, Vec3];
+		return {
+			// A new id for each Combination formed, so the "+n" floats anew.
+			id: `points-${formed.id}-${both.join("-")}`,
+			at: [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2],
+			follow: both.map(markOf),
+			align: "end",
+			className: "",
+			content: (
+				<span className={`${floatingPoints} ${motion("animate-float-up")}`}>
+					+{scored.points}
+				</span>
+			),
+		};
+	});
+	const banners: TableLabel = {
+		id: `banners-${formed.id}`,
+		at: [area.centre[0] + area.width / 2 + 0.35, 0, area.centre[2]],
+		align: "start",
+		keepInside: true,
+		className: "",
+		content: (
+			<div className={`flex flex-col gap-2 ${motion("animate-fade-in")}`}>
+				{formed.combinations.map((scored) => (
+					<CombinationBanner
+						key={JSON.stringify(scored.combination)}
+						language={language}
+						scored={scored}
+					/>
+				))}
+			</div>
+		),
+	};
+	return [...points, banners];
 };
 
 /**
@@ -948,8 +1146,15 @@ const TableScene = ({ language, ...props }: TableSceneProps) => {
 		() => tableLayout(props.view, props.selected),
 		[props.view, props.selected],
 	);
-	const labels = tableLabels(language, props.view, layout);
+	const labels = tableLabels(
+		language,
+		props.view,
+		layout,
+		props.formed,
+		props.reducedMotion,
+	);
 	const labelElements = useRef(new Map<string, HTMLElement>());
+	const anchors = useRef(new Map<string, THREE.Object3D>());
 	return (
 		<div className="relative w-full h-full">
 			{/* A near plane of 2 keeps a Card's back from showing through its front. */}
@@ -966,6 +1171,7 @@ const TableScene = ({ language, ...props }: TableSceneProps) => {
 					layout={layout}
 					labels={labels}
 					labelElements={labelElements}
+					anchors={anchors}
 				/>
 			</Canvas>
 			{labels.map((label) => (

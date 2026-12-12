@@ -275,14 +275,15 @@ const done = (state: GameState, events: GameEvent[]) => ({
 });
 
 /**
- * The Combinations a Card forms with the Cards already in its Area. Every
- * Combination scores on its own, so an Idea scores with each of its Philosophers.
+ * The Combinations a Card forms with the Cards already in an Area, and their
+ * points. Every Combination scores on its own, so an Idea scores with each of
+ * its Philosophers.
  */
-const newCombinations = (
-	state: GameState,
-	area: CardId[],
+const combinationsWith = (
+	area: readonly CardId[],
 	played: CardId,
-): ScoredCombination[] =>
+	rules: RulesConfig,
+): Omit<ScoredCombination, "turn">[] =>
 	combinationsOf(played)
 		.filter((combination) => {
 			const partner =
@@ -295,12 +296,34 @@ const newCombinations = (
 		})
 		.map((combination) => ({
 			combination,
-			points: combinationPoints(combination, { getCard }, state.rules),
+			points: combinationPoints(combination, { getCard }, rules),
 			founder:
 				combination.kind === "school" &&
 				isFounder(combination.school, combination.philosopher, { getCard }),
-			turn: state.turn,
 		}));
+
+/** The Combinations the Card just played into an Area forms, on this turn. */
+const newCombinations = (
+	state: GameState,
+	area: CardId[],
+	played: CardId,
+): ScoredCombination[] =>
+	combinationsWith(
+		area.filter((id) => id !== played),
+		played,
+		state.rules,
+	).map((scored) => ({ ...scored, turn: state.turn }));
+
+/**
+ * The points a Card from the Hand would score now if this side played it,
+ * exactly as `applyMove` would award them. 0 for a Card that forms no
+ * Combination.
+ */
+const pointsIfPlayed = (view: PlayerView, card: CardId): number =>
+	combinationsWith(view.areas[view.seat], card, view.rules).reduce(
+		(sum, { points }) => sum + points,
+		0,
+	);
 
 /** True while the Deck or the Agora still holds a Card. */
 const canDraw = (state: GameState) =>
@@ -342,5 +365,6 @@ export {
 	legalMoves,
 	movesFrom,
 	otherSeat,
+	pointsIfPlayed,
 };
 export type { IllegalMoveReason };

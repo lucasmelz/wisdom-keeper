@@ -1,4 +1,4 @@
-import { type CardId, cards, getCard } from "../cards";
+import { type CardId, cards, getCard, membersOf } from "../cards";
 import { type PlayerView, type Seat, otherSeat } from "../engine";
 
 // Where every Card sits on the Versus table, in world units: the table is
@@ -12,6 +12,21 @@ type Place = { position: Vec3; rotation: Vec3; scale: number };
 
 /** A rectangle on the table, such as the one around an Area's columns. */
 type Outline = { centre: Vec3; width: number; depth: number };
+
+/**
+ * One School column of an Area, with its progress towards a Complete School
+ * for the label under it, such as "Ionian ◆ 1/3".
+ */
+type Column = {
+	school: CardId;
+	/** True when the School Card itself is in the Area. */
+	hasSchool: boolean;
+	/** The School's Philosophers in the Area, out of all of them. */
+	philosophers: number;
+	of: number;
+	/** Where its label sits: under the column's last Card. */
+	label: Vec3;
+};
 
 /** Where a dragged Card can be dropped. */
 type DropZone = "hand" | "area" | "discards";
@@ -29,6 +44,10 @@ const handScale = 0.25;
 const opponentHandScale = 0.17;
 /** How far each Card in a School column sits below the one before. */
 const columnStep = 0.38;
+/** How far a column's label sits below the near edge of its last Card. */
+const columnLabelGap = 0.22;
+/** The room a column's label takes inside its Area's outline. */
+const columnLabelDepth = 0.35;
 const columnGap = 1.9;
 
 const middleZ = -0.9;
@@ -100,7 +119,7 @@ const schoolOf = (id: CardId): CardId => {
 const areaPlaces = (
 	area: CardId[],
 	side: "you" | "opponent",
-): { places: Map<CardId, Place>; outline: Outline } => {
+): { places: Map<CardId, Place>; outline: Outline; columns: Column[] } => {
 	const places = new Map<CardId, Place>();
 	const columns = schoolOrder
 		.map((school) =>
@@ -113,7 +132,7 @@ const areaPlaces = (
 				}),
 		)
 		.filter((column) => column.length > 0);
-	columns.forEach((column, index) => {
+	const labelled = columns.map((column, index): Column => {
 		const x = (index - (columns.length - 1) / 2) * columnGap;
 		column.forEach((id, row) => {
 			places.set(id, {
@@ -122,17 +141,37 @@ const areaPlaces = (
 				scale: tableScale,
 			});
 		});
+		const school = schoolOf(column[0] as CardId);
+		const members = membersOf(school);
+		return {
+			school,
+			hasSchool: column.includes(school),
+			philosophers: members.filter((id) => column.includes(id)).length,
+			of: members.length,
+			label: [
+				x,
+				0,
+				areaTop[side] +
+					(column.length - 1) * columnStep +
+					cardDepth / 2 +
+					columnLabelGap,
+			],
+		};
 	});
 	const rows = Math.max(1, ...columns.map((column) => column.length));
 	const width = Math.max(2, columns.length) * columnGap + 0.6;
-	const depth = (rows - 1) * columnStep + cardDepth + 0.5;
+	const depth =
+		(rows - 1) * columnStep +
+		cardDepth +
+		0.5 +
+		(columns.length > 0 ? columnLabelDepth : 0);
 	/** The Area's outline around its columns, at least two columns wide. */
 	const outline: Outline = {
 		centre: [0, 0, areaTop[side] - cardDepth / 2 - 0.25 + depth / 2],
 		width,
 		depth,
 	};
-	return { places, outline };
+	return { places, outline, columns: labelled };
 };
 
 /** Your Hand, fanned near the bottom of the view and turned to face you. */
@@ -172,6 +211,8 @@ type TableLayout = {
 	opponentHand: Place[];
 	/** Each Area's outline: yours is where a lifted Card can be played. */
 	areas: Record<"you" | "opponent", Outline>;
+	/** Each Area's School columns, in the order they are laid out. */
+	columns: Record<"you" | "opponent", Column[]>;
 	/** Where a dragged Card can land, a little wider than what it lands on. */
 	zones: Record<DropZone, Outline>;
 };
@@ -261,6 +302,7 @@ const tableLayout = (
 			opponentHandPlace(index, view.opponentHandSize),
 		),
 		areas: { you: yours.outline, opponent: theirs.outline },
+		columns: { you: yours.columns, opponent: theirs.columns },
 		zones: dropZones(yours.outline),
 	};
 };
@@ -277,4 +319,4 @@ export {
 	tableLayout,
 	tableScale,
 };
-export type { DropZone, Outline, Place, TableLayout, Vec3 };
+export type { Column, DropZone, Outline, Place, TableLayout, Vec3 };

@@ -12,6 +12,7 @@ import {
 	defaultRules,
 	legalMoves,
 	playerView,
+	pointsIfPlayed,
 } from "./index";
 import { run, stacked } from "./scripted";
 
@@ -943,5 +944,86 @@ describe("seeds", () => {
 	it("accepts every 32-bit whole number", () => {
 		expect(() => createGame(0, defaultRules)).not.toThrow();
 		expect(() => createGame(2 ** 32 - 1, defaultRules)).not.toThrow();
+	});
+});
+
+describe("pointsIfPlayed", () => {
+	// Seat 0 plays the Platonic School and the Theory of Forms first, then
+	// holds Plato, an Idea of his and Cards that score nothing with them.
+	const hand = [
+		"platonic-school",
+		"theory-of-forms",
+		"plato",
+		"allegory-of-the-cave",
+		"thales",
+	];
+	const otherHand = ["anaximenes", "cratylus", "melissus", "strato", "zeno"];
+	const ready = () =>
+		run(
+			createGame(
+				1,
+				defaultRules,
+				stacked({
+					hands: [hand, otherHand],
+					agora: ["air", "numbers", "atom"],
+					deck: [
+						"apeiron",
+						"homoeomeria",
+						"golden-mean",
+						"four-causes",
+						"categories-of-being",
+					],
+				}),
+			),
+			[
+				{ seat: 0, kind: "drawDeck" },
+				{ seat: 0, kind: "play", card: "platonic-school" },
+				{ seat: 1, kind: "drawDeck" },
+				{ seat: 1, kind: "playNothing" },
+				{ seat: 0, kind: "drawDeck" },
+				{ seat: 0, kind: "play", card: "theory-of-forms" },
+				{ seat: 1, kind: "drawDeck" },
+				{ seat: 1, kind: "playNothing" },
+				{ seat: 0, kind: "drawDeck" },
+			],
+		).state;
+
+	it("tells what each Hand Card would score now: Plato with his School and Idea 3 + 3", () => {
+		const view = playerView(ready(), 0);
+		expect(view.hand.map((card) => [card, pointsIfPlayed(view, card)])).toEqual(
+			[
+				["plato", 6],
+				["allegory-of-the-cave", 0],
+				["thales", 0],
+				["apeiron", 0],
+				["golden-mean", 0],
+				["categories-of-being", 0],
+			],
+		);
+	});
+
+	it("matches what the engine awards when the Card is played", () => {
+		for (let seed = 1; seed <= 20; seed++) {
+			let state = createGame(seed, defaultRules);
+			for (let move = 0; move < 120 && state.step !== "over"; move++) {
+				const view = playerView(state, state.toAct);
+				if (state.step === "play") {
+					for (const card of view.hand) {
+						const { state: after } = applyMove(state, {
+							seat: state.toAct,
+							kind: "play",
+							card,
+						});
+						const gained =
+							playerView(after, state.toAct).scores[state.toAct] -
+							view.scores[state.toAct];
+						expect(pointsIfPlayed(view, card)).toBe(gained);
+					}
+				}
+				const [next] = legalMoves(state);
+				if (!next) break;
+				state = applyMove(state, next).state;
+			}
+		}
 	});
 });

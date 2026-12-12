@@ -9,6 +9,7 @@ import { type Difficulty, otherSeat } from "../engine";
 import { pill, uiFont } from "../shared/look";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
+import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
 import { LeavePrompt } from "./LeavePrompt";
 import { Ledger } from "./Ledger";
 import { ScoreBar, type Turn } from "./ScoreBar";
@@ -137,14 +138,18 @@ const VersusTable = ({
 		return () => window.removeEventListener("keydown", onKey);
 	}, [store]);
 
-	const { view, you, selected, enlarged, help, computer } = state;
+	const { view, you, selected, enlarged, help, history, formed, computer } =
+		state;
 	const opponent = otherSeat(you);
 	const turn = turnOf(state);
 	const canMove = yourMove(state);
 	const nameOf = (id: string) => cardTexts[language][id]?.name ?? id;
 
 	const instruction = (() => {
-		if (turn.kind === "computer") return strings.instructions.computer;
+		if (turn.kind === "computer")
+			return formed?.seat === you
+				? strings.instructions.combination
+				: strings.instructions.computer;
 		if (turn.kind !== "yours") return "";
 		if (turn.step === "draw") {
 			const agora = view.rules.agoraSize;
@@ -178,6 +183,7 @@ const VersusTable = ({
 						selected={selected}
 						enlarged={enlarged}
 						computerTakes={computer.takes}
+						formed={formed}
 						yourMove={canMove}
 						reducedMotion={reducedMotion}
 						onDeck={state.drawDeck}
@@ -253,6 +259,22 @@ const VersusTable = ({
 							onDiscard={state.confirm}
 						/>
 					</div>
+				)}
+
+				{/* The tab gives way to the drawer, and to the Discard card. */}
+				{!history && !(turn.kind === "yours" && turn.step === "discard") && (
+					<HistoryTab
+						language={language}
+						onOpen={() => state.setHistory(true)}
+					/>
+				)}
+				{history && !ledgerOpen && (
+					<HistoryDrawer
+						language={language}
+						combinations={view.combinations}
+						you={you}
+						onClose={() => state.setHistory(false)}
+					/>
 				)}
 
 				{/* Neither shows over the ledger, should the game end under them. */}

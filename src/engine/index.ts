@@ -7,6 +7,7 @@ export {
 	createGame,
 	legalMoves,
 	otherSeat,
+	pointsIfPlayed,
 } from "./game";
 export type { IllegalMoveReason } from "./game";
 export { nextRandom } from "./random";

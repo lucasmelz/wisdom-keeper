@@ -24,6 +24,10 @@
 	--color-seal: #e2b93a;
 	--color-seal-dark: #a9821c;
 	--color-on-seal: #2a1f05;
+	/* The reason banner of a Combination just formed: a dark gold card
+	   and its border. */
+	--color-combination: #1c1a12;
+	--color-combination-border: #6b5a22;
 	/* Light blue is the opponent, always beside their name. */
 	--color-opponent: #8fb4ff;
 
@@ -48,10 +52,13 @@
 
 	/* Near-black surfaces, lines and borders, darkest first. */
 	--color-coal-950: #0e0e0e;
+	--color-coal-925: #121212;
 	--color-coal-900: #151515;
 	--color-coal-850: #1a1a1a;
 	--color-coal-800: #1f1f1f;
+	--color-coal-750: #222222;
 	--color-coal-700: #262626;
+	--color-coal-675: #2a2a2a;
 	--color-coal-650: #2c2c2c;
 	--color-coal-600: #333333;
 	--color-coal-550: #3a3a3a;
@@ -67,4 +74,27 @@
 	   uses the app's title font (titleFontFamily in src/app/styles.ts). */
 	--font-ui: "DM Sans Variable", system-ui, sans-serif;
 	--font-heading: "Source Serif 4 Variable", Georgia, serif;
+
+	/* A Combination's "+n" rises into place and fades in as it forms. */
+	--animate-float-up: float-up 0.9s ease-out both;
+	@keyframes float-up {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	/* The reason banner fades in beside the Area. */
+	--animate-fade-in: fade-in 0.35s ease-out both;
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
 }
