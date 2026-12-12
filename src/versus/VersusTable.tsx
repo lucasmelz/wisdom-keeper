@@ -7,6 +7,7 @@ import { useReducedMotion } from "../app/useReducedMotion";
 import { cardTexts } from "../cards";
 import { type Difficulty, otherSeat } from "../engine";
 import { pill, roundButton, uiFont } from "../shared/look";
+import { Announcer } from "./Announcer";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
 import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
@@ -266,6 +267,8 @@ const VersusTable = ({
 		>
 			<LeaveGameGuard when={!over} Prompt={LeavePrompt} />
 			<h1 className="sr-only">{strings.title}</h1>
+			{/* Outside the inert table, so the game's end is read with the ledger. */}
+			<Announcer language={language} said={state.said} />
 			{/* The whole table, put out of reach while the ledger covers it. */}
 			<div inert={ledgerOpen} className="absolute inset-0">
 				<div className="absolute inset-0">

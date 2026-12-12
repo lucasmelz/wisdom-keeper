@@ -77,8 +77,10 @@ const computerTakesItsTurn = () =>
 		}
 	});
 
+/** True while the bar's chip shows the Computer thinking. */
 const computerThinking = () =>
-	screen.queryByText("Computer is thinking…") !== null;
+	within(screen.getByRole("banner")).queryByText("Computer is thinking…") !==
+	null;
 
 const currentStep = () =>
 	screen
@@ -294,6 +296,61 @@ describe("a game against the Computer", () => {
 		expect(
 			screen.getByRole("dialog", { name: "Keyboard shortcuts" }),
 		).toBeInTheDocument();
+	});
+});
+
+describe("screen-reader play", () => {
+	/** The live region's newest entry. */
+	const lastSaid = () =>
+		Array.from(
+			screen.getByRole("log").querySelectorAll("p"),
+			(p) => p.textContent,
+		).at(-1);
+
+	it.each<[Seat, string]>([
+		[0, "Your turn: Draw."],
+		[1, "Computer is thinking…"],
+	])("says who starts, Seat %i going first", async (first, said) => {
+		await renderVersus(seedWhereFirst(first));
+
+		expect(lastSaid()).toBe(said);
+	});
+
+	it("announces each move and whose turn it is", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("d");
+		expect(lastSaid()).toMatch(/^You draw .+ from the Deck\.$/);
+
+		press("1");
+		press("Enter");
+		expect(lastSaid()).toMatch(/^You play .+\. Computer is thinking…$/);
+
+		computerTakesItsTurn();
+		expect(lastSaid()).toMatch(/^Computer plays? .+\. Your turn: Draw\.$/);
+	});
+
+	it("reads the table aloud with T, even on the Computer's turn", async () => {
+		await renderVersus(seedWhereFirst(1));
+		expect(computerThinking()).toBe(true);
+
+		press("t");
+
+		expect(lastSaid()).toMatch(
+			/^Your Hand: 1 .+, 5 .+\. Agora: 1 .+\. Deck · \d+ left\. Your Area: empty\. Computer’s Area: .+\.$/,
+		);
+	});
+
+	it("reads the table again on each press", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		press("t");
+		const table = lastSaid();
+		press("T");
+
+		const entries = screen.getByRole("log").querySelectorAll("p");
+		expect(entries).toHaveLength(3);
+		expect(entries[2]?.textContent).toBe(table);
 	});
 });
 

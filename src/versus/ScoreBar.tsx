@@ -106,7 +106,12 @@ const ScoreBar = ({
 					<StepChips language={language} step={turn.step} />
 				)}
 				{turn.kind === "computer" && (
-					<output className="flex items-center gap-2 whitespace-nowrap text-sm font-medium px-4 py-[7px] rounded-full bg-opponent/10 text-opponent border border-opponent/30">
+					// The table's live region says this already: quiet here, so a
+					// screen reader doesn't read it twice.
+					<output
+						aria-live="off"
+						className="flex items-center gap-2 whitespace-nowrap text-sm font-medium px-4 py-[7px] rounded-full bg-opponent/10 text-opponent border border-opponent/30"
+					>
 						<span
 							aria-hidden="true"
 							className="size-2 rounded-full bg-opponent"
