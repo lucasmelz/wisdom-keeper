@@ -256,6 +256,63 @@ describe("the live region", () => {
 		);
 	});
 
+	it.each<[Language, string]>([
+		[
+			"English",
+			"Versus the Computer. Score points with Combinations in your Area: a Philosopher with their School, or with an Idea they held. " +
+				"A School with all of its Philosophers earns a bonus at the end. " +
+				"Each turn, draw a Card, then play one into your Area or play nothing. If your Hand holds more than 7 Cards, discard one. " +
+				"The game ends once there is nothing left to draw. " +
+				"Keys: D draws from the Deck and 1–3 from the Agora. 1–8 picks a Card in your Hand, Enter plays it and P plays nothing. " +
+				"T reads the table aloud, and ? lists every key. " +
+				"Your turn: Draw.",
+		],
+		[
+			"Portuguese",
+			"Contra o Computador. Marque pontos com Combinações na sua Área: um Filósofo com a sua Escola, ou com uma Ideia que defendeu. " +
+				"Uma Escola com todos os seus Filósofos ganha um bônus no final. " +
+				"A cada turno, compre uma Carta e depois jogue uma na sua Área ou não jogue nada. Se a sua Mão tiver mais de 7 Cartas, descarte uma. " +
+				"A partida termina quando não houver mais nada para comprar. " +
+				"Teclas: D compra do Baralho e 1–3 da Ágora. 1–8 escolhe uma Carta da sua Mão, Enter a joga e P não joga nada. " +
+				"T lê a mesa em voz alta, e ? lista todas as teclas. " +
+				"Sua vez: Comprar.",
+		],
+		[
+			"Spanish",
+			"Contra la Computadora. Suma puntos con Combinaciones en tu Área: un Filósofo con su Escuela, o con una Idea que sostuvo. " +
+				"Una Escuela con todos sus Filósofos gana un bono al final. " +
+				"En cada turno, roba una Carta y luego juega una en tu Área o no juegues nada. Si tu Mano tiene más de 7 Cartas, descarta una. " +
+				"La partida termina cuando no queda nada por robar. " +
+				"Teclas: D roba del Mazo y 1–3 del Ágora. 1–8 elige una Carta de tu Mano, Enter la juega y P no juega nada. " +
+				"T lee la mesa en voz alta, y ? lista todas las teclas. " +
+				"Tu turno: Robar.",
+		],
+	])("explains the game as it starts, in %s", (language, text) => {
+		const view = playerView(deal(), 0);
+
+		render(
+			<Announcer language={language} said={[{ id: 1, kind: "start", view }]} />,
+		);
+
+		expect(lines()).toEqual([text]);
+	});
+
+	it("gives the keys and the Hand limit from the rules", () => {
+		const rules = { ...defaultRules, agoraSize: 2, handLimit: 5 };
+		const view = playerView(createGame(1, rules), 0);
+
+		render(
+			<Announcer language="English" said={[{ id: 1, kind: "start", view }]} />,
+		);
+
+		expect(lines()[0]).toContain(
+			"If your Hand holds more than 5 Cards, discard one.",
+		);
+		expect(lines()[0]).toContain(
+			"D draws from the Deck and 1–2 from the Agora. 1–6 picks a Card",
+		);
+	});
+
 	it("says whose turn starts the game, with your compensation draw", () => {
 		const rules = {
 			...defaultRules,
@@ -268,9 +325,9 @@ describe("the live region", () => {
 			<Announcer language="English" said={[{ id: 1, kind: "start", view }]} />,
 		);
 
-		expect(lines()).toEqual([
-			"Your turn: Draw. You play second: draw your first Card from the Agora (1–3).",
-		]);
+		expect(lines()[0]).toMatch(
+			/ Your turn: Draw\. You play second: draw your first Card from the Agora \(1–3\)\.$/,
+		);
 	});
 });
 

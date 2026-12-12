@@ -310,11 +310,21 @@ describe("screen-reader play", () => {
 	it.each<[Seat, string]>([
 		[0, "Your turn: Draw."],
 		[1, "Computer is thinking…"],
-	])("says who starts, Seat %i going first", async (first, said) => {
-		await renderVersus(seedWhereFirst(first));
+	])(
+		"explains the game, then says who starts, Seat %i going first",
+		async (first, turn) => {
+			await renderVersus(seedWhereFirst(first));
 
-		expect(lastSaid()).toBe(said);
-	});
+			const [start] = Array.from(
+				screen.getByRole("log").querySelectorAll("p"),
+				(p) => p.textContent,
+			);
+			expect(start).toMatch(
+				/^Versus the Computer\. Score points with Combinations/,
+			);
+			expect(start).toMatch(new RegExp(` ${turn}$`));
+		},
+	);
 
 	it("announces each move and whose turn it is", async () => {
 		await renderVersus(seedWhereFirst(0));

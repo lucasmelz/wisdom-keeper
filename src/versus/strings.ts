@@ -169,6 +169,12 @@ type VersusStrings = {
 	};
 	/** What the live region says, for screen-reader users. */
 	say: {
+		/**
+		 * How to play, said once as the game starts: the goal, a turn and the
+		 * main keys, with the Agora slots, the most Cards a Hand can hold for
+		 * the digit keys, and the Hand limit.
+		 */
+		intro: (agora: number, hand: number, limit: number) => string;
 		/** Your draw from the Deck, such as "You draw Zeno of Elea from the Deck." */
 		youDrawDeck: (card: string) => string;
 		/** The Computer's draw from the Deck, whose Card you may not know. */
@@ -332,6 +338,15 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Close history",
 		},
 		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Versus the Computer. Score points with Combinations in your Area: a Philosopher with their School, or with an Idea they held.",
+					"A School with all of its Philosophers earns a bonus at the end.",
+					`Each turn, draw a Card, then play one into your Area or play nothing. If your Hand holds more than ${limit} Cards, discard one.`,
+					"The game ends once there is nothing left to draw.",
+					`Keys: D draws from the Deck and ${digitKeys(agora)} from the Agora. ${digitKeys(hand)} picks a Card in your Hand, Enter plays it and P plays nothing.`,
+					"T reads the table aloud, and ? lists every key.",
+				].join(" "),
 			youDrawDeck: (card) => `You draw ${card} from the Deck.`,
 			computerDrawDeck: "Computer draws from the Deck.",
 			you: {
@@ -494,6 +509,15 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Fechar o histórico",
 		},
 		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Contra o Computador. Marque pontos com Combinações na sua Área: um Filósofo com a sua Escola, ou com uma Ideia que defendeu.",
+					"Uma Escola com todos os seus Filósofos ganha um bônus no final.",
+					`A cada turno, compre uma Carta e depois jogue uma na sua Área ou não jogue nada. Se a sua Mão tiver mais de ${limit} Cartas, descarte uma.`,
+					"A partida termina quando não houver mais nada para comprar.",
+					`Teclas: D compra do Baralho e ${digitKeys(agora)} da Ágora. ${digitKeys(hand)} escolhe uma Carta da sua Mão, Enter a joga e P não joga nada.`,
+					"T lê a mesa em voz alta, e ? lista todas as teclas.",
+				].join(" "),
 			youDrawDeck: (card) => `Você compra ${card} do Baralho.`,
 			computerDrawDeck: "O Computador compra do Baralho.",
 			you: {
@@ -658,6 +682,15 @@ const versusStrings: Record<Language, VersusStrings> = {
 			close: "Cerrar el historial",
 		},
 		say: {
+			intro: (agora, hand, limit) =>
+				[
+					"Contra la Computadora. Suma puntos con Combinaciones en tu Área: un Filósofo con su Escuela, o con una Idea que sostuvo.",
+					"Una Escuela con todos sus Filósofos gana un bono al final.",
+					`En cada turno, roba una Carta y luego juega una en tu Área o no juegues nada. Si tu Mano tiene más de ${limit} Cartas, descarta una.`,
+					"La partida termina cuando no queda nada por robar.",
+					`Teclas: D roba del Mazo y ${digitKeys(agora)} del Ágora. ${digitKeys(hand)} elige una Carta de tu Mano, Enter la juega y P no juega nada.`,
+					"T lee la mesa en voz alta, y ? lista todas las teclas.",
+				].join(" "),
 			youDrawDeck: (card) => `Robas ${card} del Mazo.`,
 			computerDrawDeck: "La Computadora roba del Mazo.",
 			you: {

@@ -20,7 +20,7 @@ type Said =
 	| { id: number; kind: "move"; events: GameEvent[]; view: PlayerView }
 	/** The table read aloud, as it was when T was pressed. */
 	| { id: number; kind: "table"; view: PlayerView }
-	/** Whose turn it is as the game starts. */
+	/** How to play, then whose turn it is, as the game starts. */
 	| { id: number; kind: "start"; view: PlayerView };
 
 /**
@@ -138,8 +138,16 @@ const sayTable = (view: PlayerView, language: Language): string[] => {
 /** An entry of the live region in words. */
 const sayEntry = (said: Said, language: Language): string => {
 	const { view } = said;
-	if (said.kind === "start")
-		return sayTurn(view.toAct, view.step, view, language);
+	if (said.kind === "start") {
+		const { agoraSize, handLimit } = view.rules;
+		// A Hand holds one over the limit at its Discard step.
+		const intro = versusStrings[language].say.intro(
+			agoraSize,
+			handLimit + 1,
+			handLimit,
+		);
+		return `${intro} ${sayTurn(view.toAct, view.step, view, language)}`;
+	}
 	if (said.kind === "table") return sayTable(view, language).join(" ");
 	return sayMove(said.events, view, language).join(" ");
 };
