@@ -61,6 +61,41 @@
 					}
 				}
 			}
+		},
+		{
+			"include": ["src/online/session/**"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"react": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react-dom": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react-dom/client": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react/jsx-runtime": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react-router": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react-spring": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"@react-spring/three": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"@react-spring/web": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"@use-gesture/react": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"react-hot-toast": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"leva": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"zustand": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"zustand/react": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"three": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"three/webgpu": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"three/tsl": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"@react-three/fiber": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"@react-three/drei": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it).",
+									"peerjs": "Room sessions are pure TypeScript: keep React, Three.js and PeerJS out of src/online/session (the PeerJS adapter lives outside it)."
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	]
 }
