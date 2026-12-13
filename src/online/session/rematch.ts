@@ -5,12 +5,14 @@ import type { RematchAction } from "./protocol";
 // that only the Host starts the new game once both agree.
 //
 // When answers cross on the wire, the Host's side decides: a Guest that
-// cancels while the Host's accept is on its way still gets the new game, and
-// an accept that arrives after the Host cancelled starts nothing.
+// cancels while the Host's accept is on its way still gets the new game. An
+// accept that finds no offer, because the offer was withdrawn on the way, is
+// an offer of its own: the other side is asked, and the accepter waits.
 
 /**
  * - `none`: no offer stands.
- * - `offered`: this side offered and waits for an answer.
+ * - `offered`: this side offered, or accepted, and waits: for an answer, or
+ *   for the new game.
  * - `received`: the opponent offered; this side may accept or decline.
  * - `declined`: the opponent declined this side's offer. It may offer again.
  * - `left`: the opponent left the Room. No rematch any more.
@@ -52,7 +54,11 @@ type Rematch = {
 	act: (action: RematchAction) => void;
 	/** Something the opponent did, as it arrived. */
 	heard: (action: RematchAction) => void;
-	/** The opponent left the Room. */
+	/**
+	 * The opponent left the Room. Their leave counts whenever it arrives, even
+	 * mid-game: it is meant. A closed connection counts only on the ledger,
+	 * where no rejoin is coming; mid-game it may be a refresh (#40).
+	 */
 	left: () => void;
 	/** A new game started: no offer stands. */
 	reset: () => void;
@@ -71,8 +77,12 @@ const createRematch = ({
 		changed();
 	};
 
+	/**
+	 * Both sides want the rematch. Waits as `offered` until the new game: the
+	 * Host deals it at once, and the Guest's comes with the Host's snapshot.
+	 */
 	const agree = () => {
-		status = "none";
+		status = "offered";
 		agreed();
 		changed();
 	};
@@ -121,6 +131,8 @@ const createRematch = ({
 					return;
 				case "accept":
 					if (status === "offered") agree();
+					// The offer it answers was withdrawn on the way: it is an offer now.
+					else if (status !== "received") become("received");
 					return;
 				case "decline":
 					if (status === "offered") become("declined");

@@ -558,6 +558,75 @@ describe("a rematch on the ledger", () => {
 		expect(host.game).toBe(1);
 	});
 
+	it("sends the Guest no snapshot for a rematch's offers and answers, and one for the new game", () => {
+		const snapshots: number[] = [];
+		const network = createFakeNetwork({
+			watch: (message, direction) => {
+				const sent = message as { type?: string; game?: number };
+				if (direction.to === "visitor" && sent.type === "snapshot")
+					snapshots.push(sent.game ?? 0);
+			},
+		});
+		const host = createHostSession({
+			transport: network.host,
+			createSeed: () => 20261212,
+		});
+		const guest = createGuestSession({ transport: network.visitor() });
+		network.deliver();
+		playToTheEnd(host, guest, network.deliver);
+		snapshots.length = 0;
+
+		host.offerRematch();
+		network.deliver();
+		guest.declineRematch();
+		network.deliver();
+		host.offerRematch();
+		network.deliver();
+		host.cancelRematch();
+		network.deliver();
+		expect(snapshots).toEqual([]);
+
+		guest.offerRematch();
+		network.deliver();
+		host.acceptRematch();
+		network.deliver();
+		expect(snapshots).toEqual([2]);
+	});
+
+	it("waits for the new game after accepting, rather than showing Rematch again", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+
+		guest.acceptRematch();
+		expect(guest.rematch).toBe("offered");
+		network.deliver();
+
+		expect(guest.game).toBe(2);
+		expect(guest.rematch).toBe("none");
+	});
+
+	it("turns an accept that crosses a cancel into an offer", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+
+		// Both at once: the Host withdraws as the Guest accepts.
+		host.cancelRematch();
+		guest.acceptRematch();
+		network.deliver();
+
+		// No new game, and each side says where things stand.
+		expect(host.game).toBe(1);
+		expect(guest.rematch).toBe("offered");
+		expect(host.rematch).toBe("received");
+
+		host.acceptRematch();
+		network.deliver();
+		expect(host.game).toBe(2);
+		expect(guest.game).toBe(2);
+	});
+
 	it.each(["host", "guest"] as const)(
 		"tells the other side when the %s leaves the Room, and ends any offer",
 		(leaver) => {

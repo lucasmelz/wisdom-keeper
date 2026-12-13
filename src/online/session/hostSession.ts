@@ -84,6 +84,11 @@ const createHostSession = ({
 	let guest: Connection | null = null;
 	const listeners = new Set<(events: SeenEvent[]) => void>();
 
+	/** Tells the Host's own listeners about a change. */
+	const notify = (events: SeenEvent[]) => {
+		for (const listener of listeners) listener(events);
+	};
+
 	const send = (connection: Connection, message: HostMessage) =>
 		connection.send(message);
 
@@ -103,8 +108,7 @@ const createHostSession = ({
 				answers,
 			});
 		}
-		const hostEvents = seenBy(events, hostSeat);
-		for (const listener of listeners) listener(hostEvents);
+		notify(seenBy(events, hostSeat));
 	};
 
 	const start = () => {
@@ -121,7 +125,9 @@ const createHostSession = ({
 		},
 		over: () => state?.result != null,
 		agreed: start,
-		changed: () => changed([]),
+		// The game didn't change: the Guest hears of a rematch from its
+		// messages, and only the Host's own screen needs telling.
+		changed: () => notify([]),
 	});
 
 	/** Applies a move for one seat; throws if it isn't legal. */
