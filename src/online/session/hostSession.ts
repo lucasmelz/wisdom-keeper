@@ -13,6 +13,7 @@ import {
 import {
 	type HostMessage,
 	type Intent,
+	type RematchAction,
 	type SeenEvent,
 	guestSeat,
 	hostSeat,
@@ -20,6 +21,7 @@ import {
 	readGuestMessage,
 	seenBy,
 } from "./protocol";
+import { type RematchControls, createRematch } from "./rematch";
 import type { Connection, HostTransport } from "./transport";
 
 // The Host's side of a Room. It keeps the whole game, takes one Guest, checks
@@ -62,7 +64,7 @@ type HostSession = {
 	 * Host may see them (none for a change of status). Returns an unsubscribe.
 	 */
 	subscribe: (listener: (events: SeenEvent[]) => void) => () => void;
-};
+} & RematchControls;
 
 /** A fresh seed from the browser's cryptographic random numbers. */
 const randomSeed = (): number =>
@@ -77,9 +79,15 @@ const createHostSession = ({
 	let status: HostStatus = "waiting";
 	let state: GameState | null = null;
 	let sequence = 0;
+	let game = 0;
 	/** The connection that came first: the Room's Guest. */
 	let guest: Connection | null = null;
 	const listeners = new Set<(events: SeenEvent[]) => void>();
+
+	/** Tells the Host's own listeners about a change. */
+	const notify = (events: SeenEvent[]) => {
+		for (const listener of listeners) listener(events);
+	};
 
 	const send = (connection: Connection, message: HostMessage) =>
 		connection.send(message);
@@ -94,20 +102,33 @@ const createHostSession = ({
 			send(guest, {
 				type: "snapshot",
 				sequence,
+				game,
 				view: playerView(state, guestSeat),
 				events: seenBy(events, guestSeat),
 				answers,
 			});
 		}
-		const hostEvents = seenBy(events, hostSeat);
-		for (const listener of listeners) listener(hostEvents);
+		notify(seenBy(events, hostSeat));
 	};
 
 	const start = () => {
 		state = createGame(createSeed(), rules);
+		game += 1;
 		status = "playing";
+		rematch.reset();
 		changed([]);
 	};
+
+	const rematch = createRematch({
+		send: (action: RematchAction) => {
+			if (guest) send(guest, { type: "rematch", action });
+		},
+		over: () => state?.result != null,
+		agreed: start,
+		// The game didn't change: the Guest hears of a rematch from its
+		// messages, and only the Host's own screen needs telling.
+		changed: () => notify([]),
+	});
 
 	/** Applies a move for one seat; throws if it isn't legal. */
 	const apply = (seat: Seat, intent: Intent, answers: number | null) => {
@@ -143,6 +164,12 @@ const createHostSession = ({
 					});
 				}
 				return;
+			case "rematch":
+				if (status === "playing") rematch.heard(message.action);
+				return;
+			case "leave":
+				if (status === "playing") rematch.left();
+				return;
 		}
 	};
 
@@ -161,10 +188,14 @@ const createHostSession = ({
 			if (connection === guest) fromGuest(connection, data);
 		},
 		close: () => {
+			if (connection !== guest) return;
+			// On the ledger, a Guest whose connection closed has left the Room,
+			// even if its leave never arrived.
+			if (state?.result != null) rematch.left();
 			// A Guest that leaves before the game starts frees the Room, even one
 			// with another version: it may come back refreshed. Once the game is
 			// on, its seat stays taken (rejoining comes with #40).
-			if (connection !== guest || state !== null) return;
+			if (state !== null) return;
 			guest = null;
 			if (status === "waiting") return;
 			status = "waiting";
@@ -184,6 +215,12 @@ const createHostSession = ({
 		get state() {
 			return state;
 		},
+		get game() {
+			return game;
+		},
+		get rematch() {
+			return rematch.status;
+		},
 		move: (intent) => {
 			if (status !== "playing") throw new Error("The game isn't on");
 			apply(hostSeat, intent, null);
@@ -191,6 +228,14 @@ const createHostSession = ({
 		subscribe: (listener) => {
 			listeners.add(listener);
 			return () => listeners.delete(listener);
+		},
+		offerRematch: () => rematch.act("offer"),
+		acceptRematch: () => rematch.act("accept"),
+		declineRematch: () => rematch.act("decline"),
+		cancelRematch: () => rematch.act("cancel"),
+		leave: () => {
+			if (guest) send(guest, { type: "leave" });
+			transport.close();
 		},
 	};
 };

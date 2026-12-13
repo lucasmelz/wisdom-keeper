@@ -123,6 +123,43 @@ const currentStep = () =>
 const result = () =>
 	screen.queryByRole("heading", { name: /^(You win!|You lose|Draw)$/ });
 
+/** Plays the Guest's page and the Host to the end of the game: the ledger. */
+const playToTheLedger = async (network: FakeRoomNetwork, host: HostSession) => {
+	await deliver(network);
+	await table();
+	await wait(1);
+	let rng = computerRng(1, 0);
+
+	for (let move = 0; move < 400 && !result(); move++) {
+		const view = host.view ?? fail();
+		if (view.toAct === 0 && view.step !== "over") {
+			// The Host plays as the Computer would.
+			const choice = chooseComputerMove(view, "normal", rng);
+			rng = choice.rng;
+			const { seat: _, ...intent } = choice.move;
+			host.move(intent as Parameters<HostSession["move"]>[0]);
+			await deliver(network);
+			// A Card the Host takes from the Agora glows first.
+			await wait(500);
+		} else if (screen.queryByRole("dialog", { name: "Discard 1 Card" })) {
+			press("1");
+			press("Enter");
+			await deliver(network);
+		} else if (currentStep() === "Draw") {
+			// The Deck while it lasts, then the Agora.
+			for (const key of ["d", "1", "2", "3"]) {
+				press(key);
+				await deliver(network);
+				if (currentStep() !== "Draw") break;
+			}
+		} else {
+			press("1");
+			press("Enter");
+			await deliver(network);
+		}
+	}
+};
+
 beforeEach(() => {
 	localStorage.clear();
 	useSettings.setState(defaultSettings);
@@ -266,51 +303,81 @@ describe("the Guest's page", () => {
 
 	it("plays a whole game with the Host, to the ledger", async () => {
 		const { network, host } = await renderGuestPage();
-		await deliver(network);
-		await table();
-		await wait(1);
-		let rng = computerRng(1, 0);
-
-		for (let move = 0; move < 400 && !result(); move++) {
-			const view = host.view ?? fail();
-			if (view.toAct === 0 && view.step !== "over") {
-				// The Host plays as the Computer would.
-				const choice = chooseComputerMove(view, "normal", rng);
-				rng = choice.rng;
-				const { seat: _, ...intent } = choice.move;
-				host.move(intent as Parameters<HostSession["move"]>[0]);
-				await deliver(network);
-				// A Card the Host takes from the Agora glows first.
-				await wait(500);
-			} else if (screen.queryByRole("dialog", { name: "Discard 1 Card" })) {
-				press("1");
-				press("Enter");
-				await deliver(network);
-			} else if (currentStep() === "Draw") {
-				// The Deck while it lasts, then the Agora.
-				for (const key of ["d", "1", "2", "3"]) {
-					press(key);
-					await deliver(network);
-					if (currentStep() !== "Draw") break;
-				}
-			} else {
-				press("1");
-				press("Enter");
-				await deliver(network);
-			}
-		}
+		await playToTheLedger(network, host);
 
 		expect(result()).toBeInTheDocument();
 		expect(
 			screen.getByRole("region", { name: "Opponent · Online Room" }),
 		).toBeInTheDocument();
-		// Rematch in a Room is an offer, and comes later (#41).
-		expect(
-			screen.queryByRole("button", { name: "Rematch" }),
-		).not.toBeInTheDocument();
-		expect(
-			screen.getByRole("button", { name: "Change settings" }),
-		).toHaveFocus();
+		expect(screen.getByRole("button", { name: "Rematch" })).toHaveFocus();
+	});
+});
+
+describe("a rematch in a Room", () => {
+	/** What the ledger says of the rematch. */
+	const status = () =>
+		within(screen.getByRole("group", { name: "Rematch" })).getByRole("status")
+			.textContent;
+
+	it("offers a rematch the Host accepts, and a new game starts", async () => {
+		const { network, host } = await renderGuestPage();
+		await playToTheLedger(network, host);
+
+		fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+		expect(status()).toBe("Rematch offered. Waiting for your opponent…");
+		expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+		await deliver(network);
+		expect(host.rematch).toBe("received");
+
+		host.acceptRematch();
+		await deliver(network);
+
+		expect(result()).not.toBeInTheDocument();
+		expect(await table()).toBeInTheDocument();
+		expect(host.game).toBe(2);
+	});
+
+	it("accepts the Host's offer from the ledger", async () => {
+		const { network, host } = await renderGuestPage();
+		await playToTheLedger(network, host);
+
+		host.offerRematch();
+		await deliver(network);
+		expect(status()).toBe("Your opponent wants a rematch");
+		fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+		await deliver(network);
+
+		expect(result()).not.toBeInTheDocument();
+		expect(await table()).toBeInTheDocument();
+		expect(host.game).toBe(2);
+	});
+
+	it("says when the Host declines, then when it leaves the Room", async () => {
+		const { network, host } = await renderGuestPage();
+		await playToTheLedger(network, host);
+		fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+		await deliver(network);
+
+		host.declineRematch();
+		await deliver(network);
+		expect(status()).toBe("Your opponent declined the rematch.");
+		expect(screen.getByRole("button", { name: "Rematch" })).toBeEnabled();
+
+		host.leave();
+		await deliver(network);
+		expect(status()).toBe("Your opponent left the Room.");
+		expect(screen.getByRole("button", { name: "Rematch" })).toBeDisabled();
+	});
+
+	it("tells the Host when the Guest leaves for the start menu", async () => {
+		const { network, host, router } = await renderGuestPage();
+		await playToTheLedger(network, host);
+
+		fireEvent.click(screen.getByRole("link", { name: "Main menu" }));
+		await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+		await deliver(network);
+
+		expect(host.rematch).toBe("left");
 	});
 });
 

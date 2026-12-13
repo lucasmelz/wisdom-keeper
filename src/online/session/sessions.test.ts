@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type PlayerView, chooseComputerMove, computerRng } from "../../engine";
 import { createFakeNetwork } from "./fakeNetwork";
-import { createGuestSession } from "./guestSession";
-import { createHostSession } from "./hostSession";
+import { type GuestSession, createGuestSession } from "./guestSession";
+import { type HostSession, createHostSession } from "./hostSession";
 import type { Intent, SeenEvent } from "./protocol";
 
 // A Room's Host and Guest sessions, joined by an in-memory network. Nothing
@@ -61,6 +61,32 @@ const viewOf = (view: PlayerView | null): PlayerView => {
 	return view;
 };
 
+/** Plays both sides as the Computer would, until the game is over. */
+const playToTheEnd = (
+	host: HostSession,
+	guest: GuestSession,
+	deliver: () => void,
+) => {
+	const rngs = [computerRng(7, 0), computerRng(7, 1)];
+	repeatUntil(
+		() => viewOf(host.view).result !== null,
+		() => {
+			const seat = viewOf(host.view).toAct;
+			const view = viewOf(seat === 0 ? host.view : guest.view);
+			const { move, rng } = chooseComputerMove(
+				view,
+				"normal",
+				rngs[seat] as number,
+			);
+			rngs[seat] = rng;
+			const { seat: _, ...intent } = move;
+			if (seat === 0) host.move(intent);
+			else guest.move(intent);
+			deliver();
+		},
+	);
+};
+
 describe("starting a Room", () => {
 	it("waits for a friend, then starts by itself once the Guest joins", () => {
 		const { network, host } = openRoom();
@@ -111,7 +137,7 @@ describe("starting a Room", () => {
 		expect(host.status).toBe("versionsDiffer");
 
 		// The Guest refreshes onto the Host's version.
-		stale.close();
+		stale.leave();
 		network.deliver();
 		expect(host.status).toBe("waiting");
 		const refreshed = createGuestSession({ transport: network.visitor() });
@@ -406,4 +432,241 @@ describe("what the Guest may know", () => {
 		expect(draw?.card).not.toBeNull();
 		expect(viewOf(guest.view).hand).toContain(draw?.card);
 	});
+});
+
+describe("a rematch on the ledger", () => {
+	/** A joined Room whose game both sides played to the end. */
+	const finishedRoom = () => {
+		const room = joinedRoom();
+		playToTheEnd(room.host, room.guest, room.network.deliver);
+		return room;
+	};
+
+	it("starts a new game on both sides when the offer is accepted", () => {
+		const { network, host, guest } = finishedRoom();
+		expect(host.game).toBe(1);
+		expect(guest.game).toBe(1);
+
+		guest.offerRematch();
+		expect(guest.rematch).toBe("offered");
+		network.deliver();
+		expect(host.rematch).toBe("received");
+
+		host.acceptRematch();
+		network.deliver();
+
+		expect(host.game).toBe(2);
+		expect(guest.game).toBe(2);
+		expect(host.rematch).toBe("none");
+		expect(guest.rematch).toBe("none");
+		expect(viewOf(host.view).result).toBeNull();
+		expect(viewOf(guest.view).result).toBeNull();
+		expect(viewOf(guest.view).hand).toHaveLength(
+			viewOf(host.view).opponentHandSize,
+		);
+	});
+
+	it("tells the offerer when the offer is declined, and lets them offer again", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+		expect(guest.rematch).toBe("received");
+
+		guest.declineRematch();
+		network.deliver();
+		expect(guest.rematch).toBe("none");
+		expect(host.rematch).toBe("declined");
+		expect(host.game).toBe(1);
+
+		host.offerRematch();
+		network.deliver();
+		expect(host.rematch).toBe("offered");
+		expect(guest.rematch).toBe("received");
+	});
+
+	it("withdraws an offer the offerer cancels", () => {
+		const { network, host, guest } = finishedRoom();
+		guest.offerRematch();
+		network.deliver();
+		expect(host.rematch).toBe("received");
+
+		guest.cancelRematch();
+		network.deliver();
+		expect(guest.rematch).toBe("none");
+		expect(host.rematch).toBe("none");
+		// An answer to the withdrawn offer starts nothing.
+		host.acceptRematch();
+		network.deliver();
+		expect(host.game).toBe(1);
+		expect(guest.game).toBe(1);
+	});
+
+	it("starts one rematch when both offer at once", () => {
+		const { network, host, guest } = finishedRoom();
+		const games: number[] = [];
+		guest.subscribe(() => games.push(guest.game));
+
+		host.offerRematch();
+		guest.offerRematch();
+		network.deliver();
+
+		expect(host.game).toBe(2);
+		expect(guest.game).toBe(2);
+		expect(new Set(games)).toEqual(new Set([1, 2]));
+		expect(host.rematch).toBe("none");
+		expect(guest.rematch).toBe("none");
+		expect(viewOf(guest.view).result).toBeNull();
+	});
+
+	it("lets either side accept by offering too, once the other's offer arrived", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+
+		guest.offerRematch();
+		network.deliver();
+
+		expect(host.game).toBe(2);
+		expect(guest.game).toBe(2);
+	});
+
+	it("plays the rematch like any game", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+		guest.acceptRematch();
+		network.deliver();
+
+		const seat = viewOf(host.view).toAct;
+		const before = guest.sequence;
+		if (seat === 0) host.move(anyMove(viewOf(host.view)));
+		else guest.move(anyMove(viewOf(guest.view)));
+		network.deliver();
+
+		expect(guest.sequence).toBe(before + 1);
+		expect(viewOf(guest.view).toAct).toBe(viewOf(host.view).toAct);
+	});
+
+	it("isn't offered while the game is on", () => {
+		const { network, host, guest } = joinedRoom();
+		host.offerRematch();
+		guest.offerRematch();
+		network.deliver();
+
+		expect(host.rematch).toBe("none");
+		expect(guest.rematch).toBe("none");
+		expect(host.game).toBe(1);
+	});
+
+	it("sends the Guest no snapshot for a rematch's offers and answers, and one for the new game", () => {
+		const snapshots: number[] = [];
+		const network = createFakeNetwork({
+			watch: (message, direction) => {
+				const sent = message as { type?: string; game?: number };
+				if (direction.to === "visitor" && sent.type === "snapshot")
+					snapshots.push(sent.game ?? 0);
+			},
+		});
+		const host = createHostSession({
+			transport: network.host,
+			createSeed: () => 20261212,
+		});
+		const guest = createGuestSession({ transport: network.visitor() });
+		network.deliver();
+		playToTheEnd(host, guest, network.deliver);
+		snapshots.length = 0;
+
+		host.offerRematch();
+		network.deliver();
+		guest.declineRematch();
+		network.deliver();
+		host.offerRematch();
+		network.deliver();
+		host.cancelRematch();
+		network.deliver();
+		expect(snapshots).toEqual([]);
+
+		guest.offerRematch();
+		network.deliver();
+		host.acceptRematch();
+		network.deliver();
+		expect(snapshots).toEqual([2]);
+	});
+
+	it("waits for the new game after accepting, rather than showing Rematch again", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+
+		guest.acceptRematch();
+		expect(guest.rematch).toBe("offered");
+		network.deliver();
+
+		expect(guest.game).toBe(2);
+		expect(guest.rematch).toBe("none");
+	});
+
+	it("turns an accept that crosses a cancel into an offer", () => {
+		const { network, host, guest } = finishedRoom();
+		host.offerRematch();
+		network.deliver();
+
+		// Both at once: the Host withdraws as the Guest accepts.
+		host.cancelRematch();
+		guest.acceptRematch();
+		network.deliver();
+
+		// No new game, and each side says where things stand.
+		expect(host.game).toBe(1);
+		expect(guest.rematch).toBe("offered");
+		expect(host.rematch).toBe("received");
+
+		host.acceptRematch();
+		network.deliver();
+		expect(host.game).toBe(2);
+		expect(guest.game).toBe(2);
+	});
+
+	it.each(["host", "guest"] as const)(
+		"tells the other side when the %s leaves the Room, and ends any offer",
+		(leaver) => {
+			const { network, host, guest } = finishedRoom();
+			const [leaving, staying] =
+				leaver === "host" ? [host, guest] : [guest, host];
+			staying.offerRematch();
+			network.deliver();
+
+			leaving.leave();
+			network.deliver();
+
+			expect(staying.rematch).toBe("left");
+			// No rematch with someone who left.
+			staying.offerRematch();
+			network.deliver();
+			expect(staying.rematch).toBe("left");
+			expect(staying.game).toBe(1);
+		},
+	);
+
+	it.each(["host", "guest"] as const)(
+		"counts the %s as gone when its connection closes on the ledger, leave or not",
+		(leaver) => {
+			const network = createFakeNetwork({
+				// The leave is lost: only the closed connection arrives.
+				lose: (message) => (message as { type?: string }).type === "leave",
+			});
+			const host = createHostSession({
+				transport: network.host,
+				createSeed: () => 20261212,
+			});
+			const guest = createGuestSession({ transport: network.visitor() });
+			network.deliver();
+			playToTheEnd(host, guest, network.deliver);
+
+			(leaver === "host" ? host : guest).leave();
+			network.deliver();
+
+			expect((leaver === "host" ? guest : host).rematch).toBe("left");
+		},
+	);
 });

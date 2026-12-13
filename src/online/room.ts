@@ -18,7 +18,13 @@ import {
 import type { RoomNetwork } from "./network";
 import { type GuestSession, createGuestSession } from "./session/guestSession";
 import { type HostSession, createHostSession } from "./session/hostSession";
-import { type Intent, guestSeat, hostSeat } from "./session/protocol";
+import {
+	type Intent,
+	type RematchAction,
+	guestSeat,
+	hostSeat,
+} from "./session/protocol";
+import type { RematchStatus } from "./session/rematch";
 
 // One Room as a browser tab's page drives it: it reaches the network, runs
 // the Host's or the Guest's session over it, and once the game is on, shows
@@ -48,11 +54,17 @@ type RoomState = {
 	phase: RoomPhase;
 	/** The game as the table shows it, from the moment it starts. */
 	table: StoreApi<TableGame> | null;
+	/** Counts the Room's games from 1: a rematch puts up a new table. */
+	game: number;
+	/** Where a rematch stands, on the ledger. */
+	rematch: RematchStatus;
 };
 
 type Room = {
 	store: StoreApi<RoomState>;
-	/** Leaves the Room: closes the session and the network. */
+	/** What this side does about a rematch on the ledger. */
+	rematch: (action: RematchAction) => void;
+	/** Leaves the Room: tells the opponent, then closes the network. */
 	close: () => void;
 };
 
@@ -124,16 +136,32 @@ const pacer = (table: TableControl, you: Seat, take: number) => {
 	};
 };
 
-// The drivers stay subscribed to their session as long as it lives: the
-// table is put away and started again (React does so in development), and
-// it must not miss a change meanwhile. The session ends with the Room.
+// The drivers stay subscribed to their session for as long as their game
+// lasts: the table is put away and started again (React does so in
+// development), and it must not miss a change meanwhile. A rematch deals a
+// new game on a new table, and the old table's driver stops.
+
+/**
+ * Calls `listener` after each change of the session's game, and stops once a
+ * rematch deals the next game: that one has a table of its own.
+ */
+const followGame = (
+	session: HostSession | GuestSession,
+	listener: (events: SeenEvent[]) => void,
+) => {
+	const { game } = session;
+	const stop = session.subscribe((events) => {
+		if (session.game !== game) stop();
+		else listener(events);
+	});
+};
 
 /** The Host's table: its moves are made at once, by its own session. */
 const hostDriver =
 	(session: HostSession, take: number) =>
 	(table: TableControl): TableDriver => {
 		const { arrive, resume } = pacer(table, hostSeat, take);
-		session.subscribe((events) => {
+		followGame(session, (events) => {
 			const { view } = session;
 			if (view && events.length > 0) arrive(view, events);
 		});
@@ -161,7 +189,7 @@ const guestDriver =
 	(table: TableControl): TableDriver => {
 		const { arrive, resume } = pacer(table, guestSeat, take);
 		let shown = session.sequence;
-		session.subscribe((events) => {
+		followGame(session, (events) => {
 			table.setPending(session.pending !== null);
 			const { view } = session;
 			if (view && session.sequence !== shown) {
@@ -192,52 +220,58 @@ const createRoom = ({
 		role,
 		phase: "connecting",
 		table: null,
+		game: 0,
+		rematch: "none",
 	}));
 	let closed = false;
-	let closeSession = () => {};
+	/** The session, once there is one: the Host's or the Guest's. */
+	let session: (HostSession | GuestSession) | null = null;
 
-	/** Puts the game on a table, the first time the session sees it. */
-	const showTable = (
+	/**
+	 * Follows the session: its phase and rematch, and each game on a table of
+	 * its own, put up the first time the session sees that game.
+	 */
+	const showSession = (
 		you: Seat,
-		view: PlayerView | null,
 		drive: (table: TableControl) => TableDriver,
 	) => {
-		if (store.getState().table || !view) return;
-		store.setState({
-			table: createTableGame({ you, view, drive, playSound }),
-		});
+		if (!session) return;
+		const { status, view, game, rematch } = session;
+		const shown = store.getState();
+		if (status === "playing" && view && game !== shown.game) {
+			shown.table?.getState().dispose();
+			store.setState({
+				table: createTableGame({ you, view, drive, playSound }),
+				game,
+			});
+		}
+		store.setState({ phase: status, rematch });
 	};
 
 	const host = async () => {
 		const transport = await network.openHost(roomId);
 		if (closed) return;
-		const session = createHostSession({
+		const hosting = createHostSession({
 			transport,
 			createSeed,
 			rules,
 			version,
 		});
-		const update = () => {
-			store.setState({ phase: session.status });
-			if (session.status === "playing")
-				showTable(hostSeat, session.view, hostDriver(session, take));
-		};
-		session.subscribe(update);
-		update();
+		session = hosting;
+		// Each game's table has a driver of its own, subscribed to the session.
+		const follow = () => showSession(hostSeat, hostDriver(hosting, take));
+		hosting.subscribe(follow);
+		follow();
 	};
 
 	const guest = async () => {
 		const transport = await network.openGuest(roomId);
 		if (closed) return;
-		const session = createGuestSession({ transport, version });
-		closeSession = session.close;
-		const update = () => {
-			store.setState({ phase: session.status });
-			if (session.status === "playing")
-				showTable(guestSeat, session.view, guestDriver(session, take));
-		};
-		session.subscribe(update);
-		update();
+		const joining = createGuestSession({ transport, version });
+		session = joining;
+		const follow = () => showSession(guestSeat, guestDriver(joining, take));
+		joining.subscribe(follow);
+		follow();
 	};
 
 	(role === "host" ? host() : guest()).catch(() => {
@@ -245,13 +279,23 @@ const createRoom = ({
 		// Connecting. Couldn't connect and its timeouts come with #40.
 	});
 
+	const rematchActions = {
+		offer: (room) => room.offerRematch(),
+		accept: (room) => room.acceptRematch(),
+		decline: (room) => room.declineRematch(),
+		cancel: (room) => room.cancelRematch(),
+	} satisfies Record<RematchAction, (room: HostSession | GuestSession) => void>;
+
 	return {
 		store,
+		rematch: (action) => {
+			if (session) rematchActions[action](session);
+		},
 		close: () => {
 			if (closed) return;
 			closed = true;
 			store.getState().table?.getState().dispose();
-			closeSession();
+			session?.leave();
 			network.close();
 		},
 	};

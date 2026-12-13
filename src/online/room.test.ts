@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Seat, createGame, defaultRules } from "../engine";
+import {
+	type Move,
+	type Seat,
+	chooseComputerMove,
+	computerRng,
+	createGame,
+	defaultRules,
+} from "../engine";
 import type { TableGame } from "../versus/tableGame";
 import { createFakeRoomNetwork } from "./fakeRoomNetwork";
 import { type Room, type RoomOptions, createRoom } from "./room";
@@ -209,4 +216,100 @@ describe("playing in a Room", () => {
 		const [draw] = tableOf(guest).events;
 		expect(draw).toMatchObject({ kind: "draw", seat: 0, card: null });
 	});
+});
+
+describe("after the game, on the ledger", () => {
+	/** Makes a move on a table, as a player would tap it. */
+	const play = (table: TableGame, move: Move) => {
+		switch (move.kind) {
+			case "drawDeck":
+				return table.drawDeck();
+			case "drawAgora":
+				return table.drawAgora(move.slot);
+			case "playNothing":
+				return table.playNothing();
+			case "play":
+				table.tapHand(move.card);
+				return table.tapArea();
+			case "discard":
+				table.tapHand(move.card);
+				return table.tapHand(move.card);
+		}
+	};
+
+	/** Two Rooms whose game both played to the end, as the Computer would. */
+	const finishedRooms = async () => {
+		const network = createFakeRoomNetwork();
+		const host = open({
+			role: "host",
+			network: network.browser(),
+			createSeed: () => 20261212,
+			take: 0,
+		});
+		await settle(network);
+		const guest = open({ role: "guest", network: network.browser(), take: 0 });
+		await settle(network);
+		const rngs = [computerRng(3, 0), computerRng(3, 1)];
+		for (let moves = 0; tableOf(host).view.result === null; moves++) {
+			if (moves > 500) throw new Error("Still going after 500 moves");
+			const seat = tableOf(host).view.toAct;
+			const room = seat === 0 ? host : guest;
+			const choice = chooseComputerMove(
+				tableOf(room).view,
+				"normal",
+				rngs[seat] as number,
+			);
+			rngs[seat] = choice.rng;
+			play(tableOf(room), choice.move);
+			network.deliver();
+			// Combinations formed show for a while before the next move.
+			await vi.advanceTimersByTimeAsync(5_000);
+		}
+		return { network, host, guest };
+	};
+
+	it("deals a rematch on a new table on both sides once it is accepted", async () => {
+		const { network, host, guest } = await finishedRooms();
+		const oldHostTable = host.store.getState().table;
+		const oldGuestTable = guest.store.getState().table;
+		expect(host.store.getState().game).toBe(1);
+
+		guest.rematch("offer");
+		expect(guest.store.getState().rematch).toBe("offered");
+		network.deliver();
+		expect(host.store.getState().rematch).toBe("received");
+		host.rematch("accept");
+		network.deliver();
+
+		for (const room of [host, guest]) {
+			expect(room.store.getState().game).toBe(2);
+			expect(room.store.getState().rematch).toBe("none");
+			expect(tableOf(room).view.result).toBeNull();
+		}
+		expect(host.store.getState().table).not.toBe(oldHostTable);
+		expect(guest.store.getState().table).not.toBe(oldGuestTable);
+		// The finished game's tables hear nothing of the new one.
+		expect(oldGuestTable?.getState().view.result).not.toBeNull();
+
+		// And the new game plays.
+		const seat = tableOf(host).view.toAct;
+		const mover = seat === 0 ? host : guest;
+		tableOf(mover).drawDeck();
+		network.deliver();
+		expect(tableOf(host).view.step).toBe("play");
+		expect(tableOf(guest).view.step).toBe("play");
+	});
+
+	it.each(["host", "guest"] as const)(
+		"tells the other side when the %s closes its Room",
+		async (leaver) => {
+			const { network, host, guest } = await finishedRooms();
+
+			(leaver === "host" ? host : guest).close();
+			network.deliver();
+
+			const staying = leaver === "host" ? guest : host;
+			expect(staying.store.getState().rematch).toBe("left");
+		},
+	);
 });

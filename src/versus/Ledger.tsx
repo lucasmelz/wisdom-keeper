@@ -156,6 +156,110 @@ const SideColumn = ({
 	);
 };
 
+/**
+ * A Room's rematch: an offer the opponent accepts or declines, rather than a
+ * new game at once. Spelled out here rather than imported, so Versus mode
+ * doesn't depend on the Room's sessions; the Room's own status fits it.
+ */
+type RoomRematch = {
+	/**
+	 * - `none`: no offer stands.
+	 * - `offered`: you offered and wait.
+	 * - `received`: your opponent offered.
+	 * - `declined`: your opponent declined your offer.
+	 * - `left`: your opponent left the Room.
+	 */
+	status: "none" | "offered" | "received" | "declined" | "left";
+	act: (action: "offer" | "accept" | "decline" | "cancel") => void;
+};
+
+/**
+ * Where Rematch stands in a Room's ledger: what the rematch is at, said in a
+ * live region, then the buttons that answer it.
+ */
+const RoomRematchButtons = ({
+	language,
+	rematch: { status, act },
+}: {
+	language: Language;
+	rematch: RoomRematch;
+}) => {
+	const words = versusStrings[language].online.rematch;
+	const saidId = useId();
+	const said = {
+		none: "",
+		offered: words.offered,
+		received: words.received,
+		declined: words.declined,
+		left: words.left,
+	}[status];
+
+	return (
+		<fieldset
+			aria-label={words.label}
+			// Read with the button that takes focus, as the offer may be there
+			// before the ledger opens, when the live region says nothing.
+			aria-describedby={said ? saidId : undefined}
+			className="flex flex-wrap justify-center items-center gap-3 m-0 p-0 border-0 min-w-0"
+		>
+			{/* Always there, so a screen reader hears each change of it. */}
+			<output id={saidId} className="text-[15px] text-ink-200 empty:sr-only">
+				{said}
+			</output>
+			{status === "offered" ? (
+				<button
+					type="button"
+					onClick={() => act("cancel")}
+					className={`${pill} h-12.5 px-5.5`}
+				>
+					{words.cancel}
+				</button>
+			) : status === "received" ? (
+				<>
+					<button
+						type="button"
+						onClick={() => act("accept")}
+						className={`${primaryButton} h-12.5 px-6.5 text-base`}
+					>
+						{words.accept}
+					</button>
+					<button
+						type="button"
+						onClick={() => act("decline")}
+						className={`${pill} h-12.5 px-5.5`}
+					>
+						{words.decline}
+					</button>
+				</>
+			) : (
+				<button
+					type="button"
+					disabled={status === "left"}
+					onClick={() => act("offer")}
+					// Yellow means "act here": once the opponent left, it is grey.
+					className={
+						status === "left"
+							? `${pill} h-12.5 px-5.5 disabled:opacity-40 disabled:cursor-default`
+							: `${primaryButton} h-12.5 px-6.5 text-base`
+					}
+				>
+					{versusStrings[language].ledger.rematch}
+				</button>
+			)}
+		</fieldset>
+	);
+};
+
+/**
+ * Focuses the first of the ledger's buttons that takes focus: Rematch, or
+ * what stands in its place. Without scrolling: a long game opens the ledger
+ * at its result, not its buttons.
+ */
+const focusFirstIn = (buttons: HTMLElement | null) =>
+	buttons
+		?.querySelector<HTMLElement>("button:not(:disabled), a")
+		?.focus({ preventScroll: true });
+
 type LedgerProps = {
 	language: Language;
 	result: GameResult;
@@ -166,6 +270,8 @@ type LedgerProps = {
 	turnsEach: number;
 	/** A new game with the same settings; no Rematch button without it. */
 	onRematch?: () => void;
+	/** In a Room, Rematch is an offer instead, and this is where it stands. */
+	roomRematch?: RoomRematch;
 	onChangeSettings: () => void;
 	onSeeTable: () => void;
 };
@@ -182,18 +288,27 @@ const Ledger = ({
 	against: who,
 	turnsEach,
 	onRematch,
+	roomRematch,
 	onChangeSettings,
 	onSeeTable,
 }: LedgerProps) => {
 	const strings = tableStrings(language, who.kind);
 	const words = strings.ledger;
 	const titleId = useId();
-	// Rematch has focus, or Change settings when there is no Rematch.
-	const first = useRef<HTMLButtonElement>(null);
+	const buttonRow = useRef<HTMLDivElement>(null);
+	useEffect(() => focusFirstIn(buttonRow.current), []);
+	// A Room's rematch changes its buttons, and the one with focus may be gone:
+	// the first button takes focus then, unless focus is elsewhere.
+	const status = roomRematch?.status;
+	const shownStatus = useRef(status);
 	useEffect(() => {
-		// Without scrolling: a long game opens the ledger at its result, not its buttons.
-		first.current?.focus({ preventScroll: true });
-	}, []);
+		if (shownStatus.current === status) return;
+		shownStatus.current = status;
+		const focused = document.activeElement;
+		const lost = focused === null || focused === document.body;
+		const rematch = buttonRow.current?.querySelector("fieldset");
+		if (lost || rematch?.contains(focused)) focusFirstIn(buttonRow.current);
+	}, [status]);
 
 	const opponent = otherSeat(you);
 	const mine = result.sides[you];
@@ -262,19 +377,24 @@ const Ledger = ({
 					/>
 				</div>
 
-				<div className="flex flex-wrap justify-center items-center gap-3 mt-auto">
-					{onRematch && (
-						<button
-							ref={first}
-							type="button"
-							onClick={onRematch}
-							className={`${primaryButton} h-12.5 px-6.5 text-base`}
-						>
-							{words.rematch}
-						</button>
+				<div
+					ref={buttonRow}
+					className="flex flex-wrap justify-center items-center gap-3 mt-auto"
+				>
+					{roomRematch ? (
+						<RoomRematchButtons language={language} rematch={roomRematch} />
+					) : (
+						onRematch && (
+							<button
+								type="button"
+								onClick={onRematch}
+								className={`${primaryButton} h-12.5 px-6.5 text-base`}
+							>
+								{words.rematch}
+							</button>
+						)
 					)}
 					<button
-						ref={onRematch ? undefined : first}
 						type="button"
 						onClick={onChangeSettings}
 						className={`${pill} h-12.5 px-5.5`}
@@ -298,4 +418,4 @@ const Ledger = ({
 };
 
 export { Ledger };
-export type { LedgerProps };
+export type { LedgerProps, RoomRematch };

@@ -16,7 +16,7 @@ import {
 } from "../engine";
 import { stacked } from "../engine/scripted";
 import { axe } from "../test/axe";
-import { Ledger } from "./Ledger";
+import { Ledger, type RoomRematch } from "./Ledger";
 
 // The end-of-game ledger, rendered from a game's result.
 
@@ -411,4 +411,187 @@ describe("the ledger in other languages", () => {
 			expect(await axe(container)).toHaveNoViolations();
 		},
 	);
+});
+
+describe("a Room's rematch on the ledger", () => {
+	type Status = RoomRematch["status"];
+
+	/** The ledger of a Room game, its rematch where `status` says. */
+	const roomLedger = (
+		status: Status,
+		language: Language = "English",
+		act: RoomRematch["act"] = () => {},
+	) => {
+		const page = (next: Status) => (
+			<MemoryRouter>
+				<Ledger
+					language={language}
+					result={win}
+					you={0}
+					against={{ kind: "online" }}
+					turnsEach={14}
+					roomRematch={{ status: next, act }}
+					onChangeSettings={() => {}}
+					onSeeTable={() => {}}
+				/>
+			</MemoryRouter>
+		);
+		const view = render(page(status));
+		return { ...view, update: (next: Status) => view.rerender(page(next)) };
+	};
+
+	const rematchGroup = () => screen.getByRole("group", { name: "Rematch" });
+	const said = () => screen.getByRole("status").textContent;
+
+	it("offers a rematch from Rematch, focused first", () => {
+		const act = vi.fn();
+		roomLedger("none", "English", act);
+
+		const rematch = screen.getByRole("button", { name: "Rematch" });
+		expect(rematch).toHaveFocus();
+		fireEvent.click(rematch);
+		expect(act).toHaveBeenCalledWith("offer");
+		expect(said()).toBe("");
+	});
+
+	it("waits on an offer made, which Cancel withdraws", () => {
+		const act = vi.fn();
+		roomLedger("offered", "English", act);
+
+		expect(said()).toBe("Rematch offered. Waiting for your opponent…");
+		expect(buttonsInOrder()).toEqual([
+			"Cancel",
+			"Change settings",
+			"Main menu",
+			"See the table",
+		]);
+		fireEvent.click(
+			within(rematchGroup()).getByRole("button", { name: "Cancel" }),
+		);
+		expect(act).toHaveBeenCalledWith("cancel");
+	});
+
+	it("answers an offer received with Accept or Decline", () => {
+		const act = vi.fn();
+		roomLedger("received", "English", act);
+
+		expect(said()).toBe("Your opponent wants a rematch");
+		// Read on focus too: the offer may be there before the ledger opens.
+		expect(rematchGroup()).toHaveAccessibleDescription(
+			"Your opponent wants a rematch",
+		);
+		expect(buttonsInOrder()).toEqual([
+			"Accept",
+			"Decline",
+			"Change settings",
+			"Main menu",
+			"See the table",
+		]);
+		expect(screen.getByRole("button", { name: "Accept" })).toHaveFocus();
+		fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+		expect(act).toHaveBeenLastCalledWith("accept");
+		fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+		expect(act).toHaveBeenLastCalledWith("decline");
+	});
+
+	it("says the opponent declined, and Rematch offers again", () => {
+		const act = vi.fn();
+		roomLedger("declined", "English", act);
+
+		expect(said()).toBe("Your opponent declined the rematch.");
+		const rematch = screen.getByRole("button", { name: "Rematch" });
+		expect(rematch).toBeEnabled();
+		fireEvent.click(rematch);
+		expect(act).toHaveBeenCalledWith("offer");
+	});
+
+	it("says the opponent left the Room, and Rematch is disabled", () => {
+		roomLedger("left");
+
+		expect(said()).toBe("Your opponent left the Room.");
+		expect(screen.getByRole("button", { name: "Rematch" })).toBeDisabled();
+		expect(
+			screen.getByRole("button", { name: "Change settings" }),
+		).toHaveFocus();
+	});
+
+	it("moves focus to what replaced the button it was on", () => {
+		const { update } = roomLedger("none");
+		fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+
+		update("offered");
+		expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+		update("received");
+		expect(screen.getByRole("button", { name: "Accept" })).toHaveFocus();
+
+		// Rematch can't take focus once the opponent left: the next button does.
+		update("left");
+		expect(
+			screen.getByRole("button", { name: "Change settings" }),
+		).toHaveFocus();
+	});
+
+	it("leaves focus where it is when it isn't on the rematch", () => {
+		const { update } = roomLedger("none");
+		const seeTable = screen.getByRole("button", { name: "See the table" });
+		seeTable.focus();
+
+		update("received");
+
+		expect(seeTable).toHaveFocus();
+		expect(said()).toBe("Your opponent wants a rematch");
+	});
+
+	it.each([
+		[
+			"English",
+			[
+				["offered", "Rematch offered. Waiting for your opponent…", ["Cancel"]],
+				["received", "Your opponent wants a rematch", ["Accept", "Decline"]],
+				["declined", "Your opponent declined the rematch.", ["Rematch"]],
+				["left", "Your opponent left the Room.", ["Rematch"]],
+			],
+		],
+		[
+			"Portuguese",
+			[
+				["offered", "Revanche proposta. Aguardando resposta…", ["Cancelar"]],
+				[
+					"received",
+					"Seu adversário quer uma revanche",
+					["Aceitar", "Recusar"],
+				],
+				["declined", "Seu adversário recusou a revanche.", ["Revanche"]],
+				["left", "Seu adversário saiu da Sala.", ["Revanche"]],
+			],
+		],
+		[
+			"Spanish",
+			[
+				["offered", "Revancha propuesta. Esperando respuesta…", ["Cancelar"]],
+				["received", "Tu rival quiere la revancha", ["Aceptar", "Rechazar"]],
+				["declined", "Tu rival rechazó la revancha.", ["Revancha"]],
+				["left", "Tu rival salió de la Sala.", ["Revancha"]],
+			],
+		],
+	] as const)("speaks %s, with no axe violations", async (language, states) => {
+		const label = {
+			English: "Rematch",
+			Portuguese: "Revanche",
+			Spanish: "Revancha",
+		}[language];
+		for (const [status, text, buttons] of states) {
+			const { container, unmount } = roomLedger(status, language);
+			const group = screen.getByRole("group", { name: label });
+			expect(said()).toBe(text);
+			expect(
+				within(group)
+					.getAllByRole("button")
+					.map((button) => button.textContent),
+			).toEqual(buttons);
+			expect(await axe(container)).toHaveNoViolations();
+			unmount();
+		}
+	});
 });

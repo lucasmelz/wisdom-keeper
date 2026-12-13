@@ -19,6 +19,8 @@ type Direction =
 type FakeNetworkOptions = {
 	/** Called with each message as it is sent, before it is delivered. */
 	watch?: (message: unknown, direction: Direction) => void;
+	/** True for a message lost on the way: it is never delivered. */
+	lose?: (message: unknown, direction: Direction) => boolean;
 };
 
 type FakeNetwork = {
@@ -33,7 +35,10 @@ type FakeNetwork = {
 /** One end of a connection, as the fake sees it. */
 type End = { handlers: ConnectionHandlers | null; closed: boolean };
 
-const createFakeNetwork = ({ watch }: FakeNetworkOptions = {}): FakeNetwork => {
+const createFakeNetwork = ({
+	watch,
+	lose,
+}: FakeNetworkOptions = {}): FakeNetwork => {
 	const queue: (() => void)[] = [];
 	let accept: ((connection: Connection) => ConnectionHandlers) | null = null;
 	let visitors = 0;
@@ -45,6 +50,7 @@ const createFakeNetwork = ({ watch }: FakeNetworkOptions = {}): FakeNetwork => {
 		send: (message) => {
 			if (self.closed) return;
 			watch?.(message, direction);
+			if (lose?.(message, direction)) return;
 			const copy = JSON.parse(JSON.stringify(message)) as unknown;
 			queue.push(() => {
 				if (!to.closed) to.handlers?.receive(copy);

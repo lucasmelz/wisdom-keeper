@@ -46,6 +46,22 @@ type VersusStrings = {
 		room: string;
 		/** The instruction line while your move waits on the Host. */
 		pending: string;
+		/** A rematch on the ledger: an offer the other player answers. */
+		rematch: {
+			/** Names the rematch's place among the ledger's buttons. */
+			label: string;
+			/** You offered, and wait for an answer. */
+			offered: string;
+			cancel: string;
+			/** Your opponent offered. */
+			received: string;
+			accept: string;
+			decline: string;
+			/** Your opponent declined your offer: you may offer again. */
+			declined: string;
+			/** Your opponent left the Room: no rematch. */
+			left: string;
+		};
 	};
 	you: string;
 	computer: string;
@@ -256,6 +272,16 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Versus an opponent online",
 			computerArea: "Opponent’s Area",
 			pending: "Sending your move…",
+			rematch: {
+				label: "Rematch",
+				offered: "Rematch offered. Waiting for your opponent…",
+				cancel: "Cancel",
+				received: "Your opponent wants a rematch",
+				accept: "Accept",
+				decline: "Decline",
+				declined: "Your opponent declined the rematch.",
+				left: "Your opponent left the Room.",
+			},
 			instructions: {
 				computer: "Your opponent is taking their turn. The table is locked.",
 				combination: "Combination! Your turn passes to your opponent.",
@@ -452,6 +478,16 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Contra um adversário online",
 			computerArea: "Área do adversário",
 			pending: "Enviando sua jogada…",
+			rematch: {
+				label: "Revanche",
+				offered: "Revanche proposta. Aguardando resposta…",
+				cancel: "Cancelar",
+				received: "Seu adversário quer uma revanche",
+				accept: "Aceitar",
+				decline: "Recusar",
+				declined: "Seu adversário recusou a revanche.",
+				left: "Seu adversário saiu da Sala.",
+			},
 			instructions: {
 				computer: "Seu adversário está jogando. A mesa está bloqueada.",
 				combination: "Combinação! A vez passa para o seu adversário.",
@@ -649,6 +685,16 @@ const versusStrings: Record<Language, VersusStrings> = {
 			title: "Contra un rival en línea",
 			computerArea: "Área de tu rival",
 			pending: "Enviando tu jugada…",
+			rematch: {
+				label: "Revancha",
+				offered: "Revancha propuesta. Esperando respuesta…",
+				cancel: "Cancelar",
+				received: "Tu rival quiere la revancha",
+				accept: "Aceptar",
+				decline: "Rechazar",
+				declined: "Tu rival rechazó la revancha.",
+				left: "Tu rival salió de la Sala.",
+			},
 			instructions: {
 				computer: "Tu rival está jugando. La mesa está bloqueada.",
 				combination: "¡Combinación! El turno pasa a tu rival.",
