@@ -14,7 +14,7 @@ import type {
  * Bump this whenever a message changes shape. Both sides say theirs in their
  * hello; when they differ, the game doesn't start.
  */
-const protocolVersion = 1;
+const protocolVersion = 2;
 
 /** The Host always sits in Seat 0 and the Guest in Seat 1. */
 const hostSeat: Seat = 0;
@@ -34,10 +34,11 @@ type RematchAction = "offer" | "accept" | "decline" | "cancel";
 type Hello = { type: "hello"; version: number };
 
 /**
- * Rematch offers, ending the game and leaving the Room. Part of the protocol
- * now so its version covers them; the sessions handle them in later slices.
+ * Either side may send these. A rematch is offered, accepted, declined or
+ * cancelled on the ledger; leaving says this side is gone from the Room.
+ * Ending the game is handled with the reconnect states (#40).
  */
-type LaterMessage =
+type SharedMessage =
 	| { type: "rematch"; action: RematchAction }
 	| { type: "endGame" }
 	| { type: "leave" };
@@ -49,11 +50,12 @@ type HostMessage =
 	 * After every change: the Guest's whole player view, what changed it
 	 * (empty for the start of a game) and a number that counts up by one.
 	 * `answers` is the id of the Guest's intent that made the change, if it was
-	 * one.
+	 * one. `game` counts the Room's games from 1: a rematch deals the next.
 	 */
 	| {
 			type: "snapshot";
 			sequence: number;
+			game: number;
 			view: PlayerView;
 			events: SeenEvent[];
 			answers: number | null;
@@ -62,14 +64,14 @@ type HostMessage =
 	| { type: "rejected"; answers: number; reason: IllegalMoveReason }
 	/** The Room already has its Guest. The connection closes next. */
 	| { type: "roomFull" }
-	| LaterMessage;
+	| SharedMessage;
 
 /** From the Guest to the Host. */
 type GuestMessage =
 	| Hello
 	/** A move the Guest would like to make, with an id the answer repeats. */
 	| { type: "intent"; id: number; intent: Intent }
-	| LaterMessage;
+	| SharedMessage;
 
 const isRecord = (data: unknown): data is Record<string, unknown> =>
 	typeof data === "object" && data !== null;
@@ -149,4 +151,4 @@ const seenBy = (events: GameEvent[], seat: Seat): SeenEvent[] =>
 	);
 
 export { guestSeat, hostSeat, protocolVersion, readGuestMessage, seenBy };
-export type { GuestMessage, HostMessage, Intent, SeenEvent };
+export type { GuestMessage, HostMessage, Intent, RematchAction, SeenEvent };

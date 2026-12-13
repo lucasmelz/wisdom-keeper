@@ -12,7 +12,7 @@ import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
 import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
 import { LeavePrompt } from "./LeavePrompt";
-import { Ledger } from "./Ledger";
+import { Ledger, type RoomRematch } from "./Ledger";
 import { ScoreBar, type Turn } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 import { TableScene } from "./TableScene";
@@ -57,6 +57,8 @@ type GameTableProps = {
 	against: Opponent;
 	/** A new game with the same settings; the ledger has no Rematch without it. */
 	onRematch?: () => void;
+	/** In a Room, Rematch is an offer instead, and this is where it stands. */
+	roomRematch?: RoomRematch;
 	/** Back to the setup page. */
 	onChangeSettings: () => void;
 };
@@ -172,6 +174,7 @@ const GameTable = ({
 	store,
 	against,
 	onRematch,
+	roomRematch,
 	onChangeSettings,
 }: GameTableProps) => {
 	const state = useStore(store);
@@ -409,6 +412,7 @@ const GameTable = ({
 					against={against}
 					turnsEach={Math.ceil(view.turn / 2)}
 					onRematch={onRematch}
+					roomRematch={roomRematch}
 					onChangeSettings={onChangeSettings}
 					onSeeTable={() => setLedgerShown(false)}
 				/>

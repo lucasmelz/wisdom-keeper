@@ -6,6 +6,7 @@ import {
 	type SeenEvent,
 	protocolVersion,
 } from "./protocol";
+import { type RematchControls, createRematch } from "./rematch";
 import type { GuestTransport } from "./transport";
 
 // The Guest's side of a Room. It never holds the game: it shows the last
@@ -46,9 +47,7 @@ type GuestSession = {
 	 * for a change that wasn't a move). Returns an unsubscribe.
 	 */
 	subscribe: (listener: (events: SeenEvent[]) => void) => () => void;
-	/** Leaves the Room: closes the connection to the Host. */
-	close: () => void;
-};
+} & RematchControls;
 
 const createGuestSession = ({
 	transport,
@@ -57,6 +56,7 @@ const createGuestSession = ({
 	let status: GuestStatus = "joining";
 	let view: PlayerView | null = null;
 	let sequence = 0;
+	let game = 0;
 	let pending: Intent | null = null;
 	/** The id of the pending intent; each intent gets the next one. */
 	let pendingId = 0;
@@ -66,6 +66,14 @@ const createGuestSession = ({
 	const changed = (events: SeenEvent[]) => {
 		for (const listener of listeners) listener(events);
 	};
+
+	const rematch = createRematch({
+		send: (action) => send({ type: "rematch", action }),
+		over: () => view?.result != null,
+		// The Host deals the new game; its snapshot follows.
+		agreed: () => {},
+		changed: () => changed([]),
+	});
 
 	const fromHost = (message: HostMessage) => {
 		switch (message.type) {
@@ -78,6 +86,10 @@ const createGuestSession = ({
 				if (status === "versionsDiffer") return;
 				view = message.view;
 				sequence = message.sequence;
+				if (message.game !== game) {
+					game = message.game;
+					rematch.reset();
+				}
 				// A snapshot from the Host's own move doesn't answer the intent.
 				if (message.answers === pendingId) pending = null;
 				status = "playing";
@@ -93,15 +105,29 @@ const createGuestSession = ({
 				status = "roomFull";
 				changed([]);
 				return;
+			case "rematch":
+				rematch.heard(message.action);
+				return;
+			case "leave":
+				rematch.left();
+				return;
 		}
 	};
 
+	/** True once the connection opened: nothing can be sent before. */
+	let opened = false;
 	const connection = transport.connect({
-		open: () => send({ type: "hello", version }),
+		open: () => {
+			opened = true;
+			send({ type: "hello", version });
+		},
 		// The Host keeps the game, and is trusted with the shape of its messages.
 		receive: (data) => fromHost(data as HostMessage),
-		// A lost Host and connection problems come with #40.
-		close: () => {},
+		// On the ledger, a Host whose connection closed has left the Room, even
+		// if its leave never arrived. A Host lost mid-game comes with #40.
+		close: () => {
+			if (view?.result != null) rematch.left();
+		},
 		error: () => {},
 	});
 
@@ -116,6 +142,12 @@ const createGuestSession = ({
 		},
 		get sequence() {
 			return sequence;
+		},
+		get game() {
+			return game;
+		},
+		get rematch() {
+			return rematch.status;
 		},
 		get pending() {
 			return pending;
@@ -135,7 +167,14 @@ const createGuestSession = ({
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
-		close: () => connection.close(),
+		offerRematch: () => rematch.act("offer"),
+		acceptRematch: () => rematch.act("accept"),
+		declineRematch: () => rematch.act("decline"),
+		cancelRematch: () => rematch.act("cancel"),
+		leave: () => {
+			if (opened) send({ type: "leave" });
+			connection.close();
+		},
 	};
 };
 

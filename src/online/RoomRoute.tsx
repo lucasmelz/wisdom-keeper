@@ -20,6 +20,8 @@ const beforeNetwork = createStore<RoomState>()(() => ({
 	role: "guest",
 	phase: "connecting",
 	table: null,
+	game: 0,
+	rematch: "none",
 }));
 
 /**
@@ -61,7 +63,9 @@ const RoomRoute = ({
 		};
 	}, [id, openNetwork]);
 
-	const { phase, table } = useStore(room?.store ?? beforeNetwork);
+	const { phase, table, game, rematch } = useStore(
+		room?.store ?? beforeNetwork,
+	);
 	const strings = roomStrings[language];
 	const mainMenu = { label: strings.menu, to: "/" };
 
@@ -126,8 +130,13 @@ const RoomRoute = ({
 			return (
 				table && (
 					<GameTable
+						// A rematch is a new game on a new table, from its start.
+						key={game}
 						store={table}
 						against={online}
+						roomRematch={
+							room ? { status: rematch, act: room.rematch } : undefined
+						}
 						onChangeSettings={() =>
 							void navigate("/versus", { state: leavingGame })
 						}
