@@ -62,6 +62,22 @@ type VersusStrings = {
 			/** Your opponent left the Room: no rematch. */
 			left: string;
 		};
+		/** While the other side of the Room is out of reach. */
+		heldUp: {
+			/** The bar's chip, and the instruction line, while you reconnect. */
+			reconnecting: string;
+			connectionLost: string;
+			/** The bar's chip while the opponent does, and the line under it. */
+			opponentReconnecting: string;
+			waiting: string;
+			/** The card once the opponent stays away. */
+			title: string;
+			body: string;
+			keepWaiting: string;
+			endGame: string;
+			/** The bar's chip once you chose to keep waiting. */
+			opponentAwaited: string;
+		};
 	};
 	you: string;
 	computer: string;
@@ -282,6 +298,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 				declined: "Your opponent declined the rematch.",
 				left: "Your opponent left the Room.",
 			},
+			heldUp: {
+				reconnecting: "Reconnecting…",
+				connectionLost:
+					"Connection lost. The table is locked until you’re back.",
+				opponentReconnecting: "Opponent reconnecting…",
+				waiting: "Waiting for your opponent.",
+				title: "Your opponent disconnected",
+				body: "They may be on their way back. The game is saved, so you can wait as long as you like.",
+				keepWaiting: "Keep waiting",
+				endGame: "End game",
+				opponentAwaited: "Waiting for your opponent to reconnect…",
+			},
 			instructions: {
 				computer: "Your opponent is taking their turn. The table is locked.",
 				combination: "Combination! Your turn passes to your opponent.",
@@ -487,6 +515,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 				decline: "Recusar",
 				declined: "Seu adversário recusou a revanche.",
 				left: "Seu adversário saiu da Sala.",
+			},
+			heldUp: {
+				reconnecting: "Reconectando…",
+				connectionLost:
+					"Conexão perdida. A mesa fica bloqueada até você voltar.",
+				opponentReconnecting: "Adversário reconectando…",
+				waiting: "Aguardando seu adversário.",
+				title: "Seu adversário se desconectou",
+				body: "Talvez a conexão volte logo. O jogo está salvo, então você pode esperar o quanto quiser.",
+				keepWaiting: "Continuar esperando",
+				endGame: "Encerrar jogo",
+				opponentAwaited: "Aguardando a reconexão do adversário…",
 			},
 			instructions: {
 				computer: "Seu adversário está jogando. A mesa está bloqueada.",
@@ -694,6 +734,18 @@ const versusStrings: Record<Language, VersusStrings> = {
 				decline: "Rechazar",
 				declined: "Tu rival rechazó la revancha.",
 				left: "Tu rival salió de la Sala.",
+			},
+			heldUp: {
+				reconnecting: "Reconectando…",
+				connectionLost:
+					"Conexión perdida. La mesa queda bloqueada hasta que vuelvas.",
+				opponentReconnecting: "Tu rival se está reconectando…",
+				waiting: "Esperando a tu rival.",
+				title: "Tu rival se desconectó",
+				body: "Quizá vuelva enseguida. La partida está guardada, así que puedes esperar todo lo que quieras.",
+				keepWaiting: "Seguir esperando",
+				endGame: "Terminar partida",
+				opponentAwaited: "Esperando a que tu rival se reconecte…",
 			},
 			instructions: {
 				computer: "Tu rival está jugando. La mesa está bloqueada.",

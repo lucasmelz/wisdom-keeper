@@ -14,7 +14,7 @@ import type {
  * Bump this whenever a message changes shape. Both sides say theirs in their
  * hello; when they differ, the game doesn't start.
  */
-const protocolVersion = 2;
+const protocolVersion = 3;
 
 /** The Host always sits in Seat 0 and the Guest in Seat 1. */
 const hostSeat: Seat = 0;
@@ -30,25 +30,23 @@ type Intent = Move extends infer M
 /** What a player does about a rematch on the ledger. */
 type RematchAction = "offer" | "accept" | "decline" | "cancel";
 
-/** Every message starts by saying which protocol it speaks. */
-type Hello = { type: "hello"; version: number };
-
 /**
  * Either side may send these. A rematch is offered, accepted, declined or
- * cancelled on the ledger; leaving says this side is gone from the Room.
- * Ending the game is handled with the reconnect states (#40).
+ * cancelled on the ledger. Leaving says this side is gone from the Room for
+ * good, which ends a game still on; a connection that just closes doesn't.
  */
 type SharedMessage =
 	| { type: "rematch"; action: RematchAction }
-	| { type: "endGame" }
 	| { type: "leave" };
 
 /** From the Host to a visitor. */
 type HostMessage =
-	| Hello
+	/** The answer to a visitor's hello, unless the Room is full. */
+	| { type: "hello"; version: number }
 	/**
-	 * After every change: the Guest's whole player view, what changed it
-	 * (empty for the start of a game) and a number that counts up by one.
+	 * After every change, and whenever the Guest is (back) in the Room: the
+	 * Guest's whole player view, what changed it
+	 * (empty when no move did) and a number that counts up by one.
 	 * `answers` is the id of the Guest's intent that made the change, if it was
 	 * one. `game` counts the Room's games from 1: a rematch deals the next.
 	 */
@@ -68,7 +66,12 @@ type HostMessage =
 
 /** From the Guest to the Host. */
 type GuestMessage =
-	| Hello
+	/**
+	 * Always first. The token is random and the Guest's own: whoever says it
+	 * again later is the same Guest, back in the Room. A hello over a
+	 * connection already in use asks for a fresh snapshot.
+	 */
+	| { type: "hello"; version: number; token: string }
 	/** A move the Guest would like to make, with an id the answer repeats. */
 	| { type: "intent"; id: number; intent: Intent }
 	| SharedMessage;
@@ -120,6 +123,7 @@ const readGuestMessage = (data: unknown): GuestMessage | null => {
 			return {
 				type: "hello",
 				version: typeof data.version === "number" ? data.version : Number.NaN,
+				token: typeof data.token === "string" ? data.token : "",
 			};
 		case "intent": {
 			const intent = readIntent(data.intent);
@@ -131,9 +135,8 @@ const readGuestMessage = (data: unknown): GuestMessage | null => {
 			return isRematchAction(data.action)
 				? { type: "rematch", action: data.action }
 				: null;
-		case "endGame":
 		case "leave":
-			return { type: data.type };
+			return { type: "leave" };
 		default:
 			return null;
 	}

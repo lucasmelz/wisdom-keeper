@@ -25,3 +25,22 @@ npm run balance    # Computer-vs-Computer balance gates, by hand (not in CI)
 ```
 
 `npm run balance` plays 2,000 seeded games for each pairing of Computer difficulties and checks them against the six balance gates. It prints the report and saves it to `docs/balance/<date>.md` (and `.json`) with the seeds and rules config it ran with. `npm run balance -- --help` lists its options, such as `--games 200` for a quick run.
+
+## Online Rooms and the TURN relay
+
+Rooms run from browser to browser over PeerJS, with no server of our own. Two browsers find each other through the public PeerJS server and free STUN servers. Some networks block direct connections; those Rooms go through [Metered](https://www.metered.ca)'s free TURN relay when it is set up, and fail with "We couldn't reach your friend" when it isn't.
+
+The relay is set by two values at build time:
+
+| GitHub repository variable | Locally, in `.env.local` | What it is |
+|---|---|---|
+| `METERED_DOMAIN` | `VITE_METERED_DOMAIN` | The Metered app's domain, such as `example.metered.live` |
+| `METERED_API_KEY` | `VITE_METERED_API_KEY` | The **API key of one TURN credential** |
+
+**Both values are public.** They are built into the site's JavaScript, where anyone can read them. The credential's API key only opens that one relay: the worst anyone can do with it is use up its free quota, and then Rooms fall back to STUN. To revoke it, delete the credential in Metered and make a new one.
+
+- Never use the account's **Secret key** here, or any other secret: every `VITE_` variable is published with the site.
+- Keep the Metered account on the free plan with no payment method, so running out of quota can never cost anything.
+- `.env*` files are ignored by git. Don't commit the values.
+
+Every timeout of a Room's connection is in `src/online/peer/config.ts`.

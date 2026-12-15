@@ -1,100 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { type PlayerView, chooseComputerMove, computerRng } from "../../engine";
+import { chooseComputerMove, computerRng } from "../../engine";
+import {
+	anyMove,
+	createTestRoom,
+	playUntil,
+	repeatUntil,
+	viewOf,
+} from "../testRoom";
 import { createFakeNetwork } from "./fakeNetwork";
-import { type GuestSession, createGuestSession } from "./guestSession";
-import { type HostSession, createHostSession } from "./hostSession";
-import type { Intent, SeenEvent } from "./protocol";
+import type { SeenEvent } from "./protocol";
 
 // A Room's Host and Guest sessions, joined by an in-memory network. Nothing
 // reaches the other side until `network.deliver()`.
 
-/** A Host waiting in its Room, with a fixed seed so every run is the same. */
+/** A Host waiting in its Room. */
 const openRoom = () => {
-	const network = createFakeNetwork();
-	const host = createHostSession({
-		transport: network.host,
-		createSeed: () => 20261212,
-	});
-	return { network, host };
+	const room = createTestRoom();
+	const host = room.openHost();
+	room.network.deliver();
+	return { ...room, host };
 };
 
 /** A Room whose Guest has joined. */
 const joinedRoom = () => {
-	const { network, host } = openRoom();
-	const guest = createGuestSession({ transport: network.visitor() });
-	network.deliver();
-	return { network, host, guest };
-};
-
-/** A move the side whose view this is may make now. */
-const anyMove = (view: PlayerView): Intent => {
-	switch (view.step) {
-		case "draw": {
-			if (!view.compensationDraw && view.deckSize > 0)
-				return { kind: "drawDeck" };
-			const slot = view.agora.findIndex((card) => card !== null);
-			return { kind: "drawAgora", slot };
-		}
-		case "play":
-			return { kind: "playNothing" };
-		case "discard":
-			return { kind: "discard", card: view.hand[0] as string };
-		case "over":
-			throw new Error("The game is over");
-	}
-};
-
-/**
- * Runs `step` until `done`, failing instead of hanging if that takes longer
- * than any game could.
- */
-const repeatUntil = (done: () => boolean, step: () => void) => {
-	for (let steps = 0; !done(); steps++) {
-		if (steps > 500) throw new Error("Still going after 500 steps");
-		step();
-	}
-};
-
-/** The view, or a failed test if there is none yet. */
-const viewOf = (view: PlayerView | null): PlayerView => {
-	if (!view) throw new Error("No view of the table yet");
-	return view;
-};
-
-/** Plays both sides as the Computer would, until the game is over. */
-const playToTheEnd = (
-	host: HostSession,
-	guest: GuestSession,
-	deliver: () => void,
-) => {
-	const rngs = [computerRng(7, 0), computerRng(7, 1)];
-	repeatUntil(
-		() => viewOf(host.view).result !== null,
-		() => {
-			const seat = viewOf(host.view).toAct;
-			const view = viewOf(seat === 0 ? host.view : guest.view);
-			const { move, rng } = chooseComputerMove(
-				view,
-				"normal",
-				rngs[seat] as number,
-			);
-			rngs[seat] = rng;
-			const { seat: _, ...intent } = move;
-			if (seat === 0) host.move(intent);
-			else guest.move(intent);
-			deliver();
-		},
-	);
+	const room = openRoom();
+	const guest = room.openGuest();
+	room.network.deliver();
+	return { ...room, guest };
 };
 
 describe("starting a Room", () => {
 	it("waits for a friend, then starts by itself once the Guest joins", () => {
-		const { network, host } = openRoom();
+		const { network, host, openGuest } = openRoom();
 		expect(host.status).toBe("waiting");
 		expect(host.view).toBeNull();
 
-		const guest = createGuestSession({ transport: network.visitor() });
-		expect(guest.status).toBe("joining");
+		const guest = openGuest();
+		expect(guest.status).toBe("connecting");
 		network.deliver();
 
 		expect(host.status).toBe("playing");
@@ -114,11 +56,8 @@ describe("starting a Room", () => {
 	});
 
 	it("shows Versions differ on both sides when the protocols don't match, and doesn't start", () => {
-		const { network, host } = openRoom();
-		const guest = createGuestSession({
-			transport: network.visitor(),
-			version: 999,
-		});
+		const { network, host, openGuest } = openRoom();
+		const guest = openGuest({ version: 999 });
 		network.deliver();
 
 		expect(host.status).toBe("versionsDiffer");
@@ -128,11 +67,8 @@ describe("starting a Room", () => {
 	});
 
 	it("opens the Room again when the Guest with the other version leaves, so a refreshed Guest can join", () => {
-		const { network, host } = openRoom();
-		const stale = createGuestSession({
-			transport: network.visitor(),
-			version: 999,
-		});
+		const { network, host, openGuest } = openRoom();
+		const stale = openGuest({ version: 999 });
 		network.deliver();
 		expect(host.status).toBe("versionsDiffer");
 
@@ -140,7 +76,7 @@ describe("starting a Room", () => {
 		stale.leave();
 		network.deliver();
 		expect(host.status).toBe("waiting");
-		const refreshed = createGuestSession({ transport: network.visitor() });
+		const refreshed = openGuest();
 		network.deliver();
 
 		expect(refreshed.status).toBe("playing");
@@ -148,10 +84,10 @@ describe("starting a Room", () => {
 	});
 
 	it("tells anyone else who opens the link that the Room is full", () => {
-		const { network, host, guest } = joinedRoom();
+		const { network, host, guest, openGuest } = joinedRoom();
 		const stateBefore = host.state;
 
-		const third = createGuestSession({ transport: network.visitor() });
+		const third = openGuest();
 		network.deliver();
 
 		expect(third.status).toBe("roomFull");
@@ -165,7 +101,7 @@ describe("starting a Room", () => {
 	});
 
 	it("frees the Room when a visitor leaves before the game starts", () => {
-		const { network, host } = openRoom();
+		const { network, host, openGuest } = openRoom();
 		// A visitor whose hello never comes, then who closes the tab.
 		const silent = network.visitor().connect({
 			open: () => {},
@@ -178,7 +114,7 @@ describe("starting a Room", () => {
 		network.deliver();
 		expect(host.status).toBe("waiting");
 
-		const guest = createGuestSession({ transport: network.visitor() });
+		const guest = openGuest();
 		network.deliver();
 		expect(guest.status).toBe("playing");
 		expect(host.status).toBe("playing");
@@ -288,11 +224,10 @@ describe("moves in a Room", () => {
 				if (direction.to === "visitor") received.push(message);
 			},
 		});
-		const host = createHostSession({
-			transport: network.host,
-			createSeed: () => 7,
-		});
-		const guest = createGuestSession({ transport: network.visitor() });
+		const { openHost, openGuest } = createTestRoom(network);
+		const host = openHost({ createSeed: () => 7 });
+		network.deliver();
+		const guest = openGuest();
 		network.deliver();
 
 		let changes = 1; // The start of the game.
@@ -380,11 +315,9 @@ describe("what the Guest may know", () => {
 						if (event.kind === "draw" && event.card === null) hiddenDraws += 1;
 				},
 			});
-			const host = createHostSession({
-				transport: network.host,
-				createSeed: () => seed,
-			});
-			const guest = createGuestSession({ transport: network.visitor() });
+			const { openHost, openGuest } = createTestRoom(network);
+			const host = openHost({ createSeed: () => seed });
+			const guest = openGuest();
 			network.deliver();
 
 			// Both sides play as the Computer would, so Cards go everywhere.
@@ -438,7 +371,7 @@ describe("a rematch on the ledger", () => {
 	/** A joined Room whose game both sides played to the end. */
 	const finishedRoom = () => {
 		const room = joinedRoom();
-		playToTheEnd(room.host, room.guest, room.network.deliver);
+		playUntil(room.host, room.guest, room.network.deliver);
 		return room;
 	};
 
@@ -567,13 +500,11 @@ describe("a rematch on the ledger", () => {
 					snapshots.push(sent.game ?? 0);
 			},
 		});
-		const host = createHostSession({
-			transport: network.host,
-			createSeed: () => 20261212,
-		});
-		const guest = createGuestSession({ transport: network.visitor() });
+		const { openHost, openGuest } = createTestRoom(network);
+		const host = openHost();
+		const guest = openGuest();
 		network.deliver();
-		playToTheEnd(host, guest, network.deliver);
+		playUntil(host, guest, network.deliver);
 		snapshots.length = 0;
 
 		host.offerRematch();
@@ -655,13 +586,11 @@ describe("a rematch on the ledger", () => {
 				// The leave is lost: only the closed connection arrives.
 				lose: (message) => (message as { type?: string }).type === "leave",
 			});
-			const host = createHostSession({
-				transport: network.host,
-				createSeed: () => 20261212,
-			});
-			const guest = createGuestSession({ transport: network.visitor() });
+			const { openHost, openGuest } = createTestRoom(network);
+			const host = openHost();
+			const guest = openGuest();
 			network.deliver();
-			playToTheEnd(host, guest, network.deliver);
+			playUntil(host, guest, network.deliver);
 
 			(leaver === "host" ? host : guest).leave();
 			network.deliver();

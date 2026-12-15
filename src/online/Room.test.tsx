@@ -20,13 +20,16 @@ import {
 	defaultRules,
 } from "../engine";
 import { axe } from "../test/axe";
+import { browserClock } from "./browserClock";
 import {
 	type FakeRoomNetwork,
 	createFakeRoomNetwork,
 	offlineRoomNetwork,
 } from "./fakeRoomNetwork";
+import { roomTimeouts } from "./peer/config";
 import { createGuestSession } from "./session/guestSession";
 import { type HostSession, createHostSession } from "./session/hostSession";
+import { memoryKeep } from "./testRoom";
 
 // A Room's page through the app's routes, over an in-memory network. The
 // page is one browser; the other side of the Room is a bare session on the
@@ -80,13 +83,33 @@ const renderHostPage = async (language: Language = "English") => {
 	return { ...page, id };
 };
 
+/** What the bare sessions run on: the timers the tests fake. */
+const shared = { clock: browserClock, timeouts: roomTimeouts };
+
+/** A bare Guest that opens the Room's link in a browser of its own. */
+const openGuest = (
+	network: FakeRoomNetwork,
+	options: {
+		version?: number;
+		keep?: ReturnType<typeof memoryKeep<string>>;
+	} = {},
+) =>
+	createGuestSession({
+		...shared,
+		transport: network.channel.visitor(),
+		keep: memoryKeep(),
+		...options,
+	});
+
 /** A Host waiting in the Room for the page to join it as its Guest. */
 const openHost = (
 	network: FakeRoomNetwork,
 	options: { seed?: number; version?: number } = {},
 ): HostSession =>
 	createHostSession({
+		...shared,
 		transport: network.channel.host,
+		keep: memoryKeep(),
 		createSeed: () => options.seed ?? seedWhereFirst(0),
 		version: options.version,
 	});
@@ -203,7 +226,8 @@ describe("the Host's page", () => {
 	it("starts the game by itself once the friend opens the link", async () => {
 		const { network } = await renderHostPage();
 
-		createGuestSession({ transport: network?.channel.visitor() ?? fail() });
+		openGuest(network ?? fail());
+		await wait(0);
 		await deliver(network ?? fail());
 
 		await table();
@@ -450,7 +474,9 @@ describe("the Room's state cards", () => {
 			useSettings.setState({ language });
 			const network = createFakeRoomNetwork();
 			openHost(network);
-			createGuestSession({ transport: network.channel.visitor() });
+			await wait(0);
+			openGuest(network);
+			await wait(0);
 			network.deliver();
 			const { container, router } = renderRoom(roomPath, network);
 			await screen.findByRole("dialog", { name: joining }, { timeout: 10_000 });
@@ -509,10 +535,8 @@ describe("the Room's state cards", () => {
 	it("shows Versions differ to the Host too, and the game doesn't start", async () => {
 		const { network } = await renderHostPage();
 
-		createGuestSession({
-			transport: network?.channel.visitor() ?? fail(),
-			version: 0,
-		});
+		openGuest(network ?? fail(), { version: 0 });
+		await wait(0);
 		await deliver(network ?? fail());
 
 		expect(
@@ -521,6 +545,444 @@ describe("the Room's state cards", () => {
 		expect(
 			screen.queryByRole("group", { name: "You" }),
 		).not.toBeInTheDocument();
+	});
+});
+
+describe("a Room whose connection drops", () => {
+	/** The Host's page with a game on, and the Guest it plays. */
+	const renderHostGame = async (language: Language = "English") => {
+		const page = await renderHostPage(language);
+		const network = page.network ?? fail();
+		const keep = memoryKeep<string>();
+		const transport = network.channel.visitor();
+		createGuestSession({ ...shared, keep, transport });
+		await wait(0);
+		await deliver(network);
+		await screen.findByTestId("instruction", {}, { timeout: 10_000 });
+		return {
+			...page,
+			network,
+			/** The Guest's page goes away without a word. */
+			dropGuest: async () => {
+				network.channel.vanish(transport);
+				await deliver(network);
+			},
+			/** The Guest is back, as after a refresh. */
+			returnGuest: async () => {
+				openGuest(network, { keep });
+				await wait(0);
+				await deliver(network);
+			},
+		};
+	};
+
+	/** The Guest's page with a game on, then without its Host. */
+	const renderLostGuest = async (language: Language = "English") => {
+		useSettings.setState({ language });
+		const page = await renderGuestPage({ seed: seedWhereFirst(1) });
+		await deliver(page.network);
+		await screen.findByTestId("instruction", {}, { timeout: 10_000 });
+		await wait(1);
+		const scores = screen.getByRole("banner").textContent;
+		page.network.channel.vanish(page.network.channel.host);
+		await deliver(page.network);
+		return { ...page, scores };
+	};
+
+	const chip = () => within(screen.getByRole("banner")).getByRole("status");
+
+	it.each([
+		[
+			"English",
+			"Reconnecting…",
+			"Connection lost. The table is locked until you’re back.",
+		],
+		[
+			"Portuguese",
+			"Reconectando…",
+			"Conexão perdida. A mesa fica bloqueada até você voltar.",
+		],
+		[
+			"Spanish",
+			"Reconectando…",
+			"Conexión perdida. La mesa queda bloqueada hasta que vuelvas.",
+		],
+	] as const)(
+		"shows the Reconnecting chip over a locked table in %s",
+		async (language, reconnecting, line) => {
+			const { container } = await renderLostGuest(language);
+
+			expect(chip()).toHaveTextContent(reconnecting);
+			expect(instruction()).toBe(line);
+			// It was this side's Draw step: no step shows, and no key plays.
+			expect(
+				within(screen.getByRole("banner")).queryByRole("list"),
+			).not.toBeInTheDocument();
+			press("d");
+			expect(instruction()).toBe(line);
+			expect(await axe(container)).toHaveNoViolations();
+		},
+	);
+
+	it.each([
+		[
+			"English",
+			"The game has ended",
+			"Your opponent couldn’t reconnect in time.",
+			"New game",
+			"Main menu",
+		],
+		[
+			"Portuguese",
+			"O jogo terminou",
+			"Seu adversário não conseguiu reconectar a tempo.",
+			"Novo jogo",
+			"Menu principal",
+		],
+		[
+			"Spanish",
+			"La partida terminó",
+			"Tu rival no pudo reconectarse a tiempo.",
+			"Nueva partida",
+			"Menú principal",
+		],
+	] as const)(
+		"says the Room ended when nobody is back in 2 min, in %s",
+		async (language, title, reason, newGame, mainMenu) => {
+			const { container, network, router } = await renderLostGuest(language);
+			for (let passed = 0; passed < 122; passed += 1) {
+				await wait(1_000);
+				await deliver(network);
+			}
+
+			const card = await screen.findByRole("dialog", { name: title });
+			expect(card).toHaveAccessibleDescription(reason);
+			const button = within(card).getByRole("link", { name: newGame });
+			await waitFor(() => expect(button).toHaveFocus());
+			expect(
+				within(card).getByRole("link", { name: mainMenu }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+
+			// The game is over: nothing asks before leaving.
+			fireEvent.click(button);
+			await waitFor(() =>
+				expect(router.state.location.pathname).toBe("/versus"),
+			);
+		},
+	);
+
+	it.each([
+		[
+			"English",
+			"Opponent reconnecting…",
+			"Waiting for your opponent.",
+			"Your opponent disconnected",
+			"They may be on their way back. The game is saved, so you can wait as long as you like.",
+			"Keep waiting",
+			"End game",
+			"Waiting for your opponent to reconnect…",
+		],
+		[
+			"Portuguese",
+			"Adversário reconectando…",
+			"Aguardando seu adversário.",
+			"Seu adversário se desconectou",
+			"Talvez a conexão volte logo. O jogo está salvo, então você pode esperar o quanto quiser.",
+			"Continuar esperando",
+			"Encerrar jogo",
+			"Aguardando a reconexão do adversário…",
+		],
+		[
+			"Spanish",
+			"Tu rival se está reconectando…",
+			"Esperando a tu rival.",
+			"Tu rival se desconectó",
+			"Quizá vuelva enseguida. La partida está guardada, así que puedes esperar todo lo que quieras.",
+			"Seguir esperando",
+			"Terminar partida",
+			"Esperando a que tu rival se reconecte…",
+		],
+	] as const)(
+		"asks the Host to keep waiting or end the game in %s",
+		async (
+			language,
+			reconnecting,
+			line,
+			title,
+			body,
+			keepWaiting,
+			endGame,
+			awaited,
+		) => {
+			const { container, dropGuest, returnGuest } =
+				await renderHostGame(language);
+			await dropGuest();
+			expect(chip()).toHaveTextContent(reconnecting);
+			expect(instruction()).toBe(line);
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+			await wait(5_000);
+			const card = screen.getByRole("dialog", { name: title });
+			expect(card).toHaveAccessibleDescription(body);
+			const keep = within(card).getByRole("button", { name: keepWaiting });
+			expect(keep).toHaveFocus();
+			expect(
+				within(card).getByRole("button", { name: endGame }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+
+			fireEvent.click(keep);
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+			expect(chip()).toHaveTextContent(awaited);
+			// Focus stays by the chip, not on End game: a second Enter is safe.
+			expect(chip()).toHaveFocus();
+			expect(screen.getByRole("button", { name: endGame })).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+
+			await returnGuest();
+			expect(screen.queryByText(awaited)).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: endGame }),
+			).not.toBeInTheDocument();
+		},
+	);
+
+	it.each(["the card", "the chip"])(
+		"ends the game from %s without asking again",
+		async (place) => {
+			const { router, dropGuest } = await renderHostGame();
+			await dropGuest();
+			await wait(5_000);
+			if (place === "the chip")
+				fireEvent.click(screen.getByRole("button", { name: "Keep waiting" }));
+
+			fireEvent.click(screen.getByRole("button", { name: "End game" }));
+
+			await waitFor(() =>
+				expect(router.state.location.pathname).toBe("/versus"),
+			);
+		},
+	);
+
+	it("tells the Guest when the Host leaves in the middle of the game", async () => {
+		const { network, host } = await renderGuestPage();
+		await deliver(network);
+		await table();
+
+		host.leave();
+		await deliver(network);
+
+		expect(
+			await screen.findByRole("dialog", { name: "The game has ended" }),
+		).toHaveAccessibleDescription("Your opponent ended the game.");
+	});
+
+	it("resumes the Host's game after a refresh, on the same link", async () => {
+		const { network, id, unmount } = await renderHostGame();
+		const kept = { ...localStorage };
+		const hand = () =>
+			within(screen.getByRole("banner")).getByRole("group", {
+				name: "Opponent",
+			}).textContent;
+		const before = hand();
+		// A refresh takes the page away without leaving the Room.
+		network.channel.vanish(network.channel.host);
+		unmount();
+		for (const [key, value] of Object.entries(kept))
+			localStorage.setItem(key, value as string);
+
+		renderRoom(`/room/${id}`, network);
+		await table();
+		expect(hand()).toBe(before);
+	});
+
+	it("shows Reconnecting to a Guest that refreshed, until its table is back", async () => {
+		const { container, network, host, unmount } = await renderGuestPage();
+		await deliver(network);
+		await table();
+		const kept = { ...localStorage };
+		unmount();
+		for (const [key, value] of Object.entries(kept))
+			localStorage.setItem(key, value as string);
+		expect(host.game).toBe(1);
+
+		renderRoom(roomPath, network);
+		const card = await screen.findByRole("dialog", { name: "Reconnecting…" });
+		expect(
+			within(card).getByRole("link", { name: "Main menu" }),
+		).toBeInTheDocument();
+		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("checks on its connection when the page comes back into view", async () => {
+		const { network } = await renderGuestPage();
+		await deliver(network);
+		await table();
+		// The connection is dead, but nothing has said so: no message arrives.
+		document.dispatchEvent(new Event("visibilitychange"));
+		await wait(3_000);
+
+		expect(chip()).toHaveTextContent("Reconnecting…");
+	});
+});
+
+describe("a Room that can't be reached", () => {
+	it.each([
+		[
+			"English",
+			"Room not found",
+			"This link doesn’t lead to an open Room. It may have ended, or the link may be incomplete.",
+			"Start my own game",
+			"Main menu",
+		],
+		[
+			"Portuguese",
+			"Sala não encontrada",
+			"Este link não leva a uma Sala aberta. Ela pode ter terminado, ou o link pode estar incompleto.",
+			"Começar meu jogo",
+			"Menu principal",
+		],
+		[
+			"Spanish",
+			"Sala no encontrada",
+			"Este enlace no lleva a una Sala abierta. Puede que haya terminado, o que el enlace esté incompleto.",
+			"Empezar mi partida",
+			"Menú principal",
+		],
+	] as const)(
+		"shows Room not found in %s",
+		async (language, title, body, startOwn, mainMenu) => {
+			useSettings.setState({ language });
+			const network = createFakeRoomNetwork();
+			const { container, router } = renderRoom(roomPath, network);
+			await screen.findByRole("dialog", {}, { timeout: 10_000 });
+			for (let passed = 0; passed < 16; passed += 1) {
+				await wait(1_000);
+				await deliver(network);
+			}
+
+			const card = await screen.findByRole("dialog", { name: title });
+			expect(card).toHaveAccessibleDescription(body);
+			const start = within(card).getByRole("link", { name: startOwn });
+			await waitFor(() => expect(start).toHaveFocus());
+			expect(
+				within(card).getByRole("link", { name: mainMenu }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+			fireEvent.click(start);
+			await waitFor(() =>
+				expect(router.state.location.pathname).toBe("/versus"),
+			);
+		},
+	);
+
+	it.each([
+		[
+			"English",
+			"We couldn’t reach your friend",
+			"Some networks block direct connections. Try another network, such as mobile data, or play the Computer meanwhile.",
+			"Play the Computer",
+			"Try again",
+		],
+		[
+			"Portuguese",
+			"Não conseguimos conectar vocês",
+			"Algumas redes bloqueiam conexões diretas. Tente outra rede, como os dados móveis, ou jogue contra o Computador enquanto isso.",
+			"Jogar contra o Computador",
+			"Tentar de novo",
+		],
+		[
+			"Spanish",
+			"No pudimos conectarlos",
+			"Algunas redes bloquean las conexiones directas. Prueba con otra red, como los datos móviles, o juega contra la Computadora mientras tanto.",
+			"Jugar contra la Computadora",
+			"Reintentar",
+		],
+	] as const)(
+		"offers the Computer, or another try, when the friend can't be reached in %s",
+		async (language, title, body, computer, again) => {
+			useSettings.setState({ language });
+			const network = createFakeRoomNetwork();
+			openHost(network);
+			network.channel.blocked = true;
+			const { container, router } = renderRoom(roomPath, network);
+			await screen.findByRole("dialog", {}, { timeout: 10_000 });
+			await deliver(network);
+			await wait(20_000);
+
+			const card = await screen.findByRole("dialog", { name: title });
+			expect(card).toHaveAccessibleDescription(body);
+			const play = within(card).getByRole("link", { name: computer });
+			await waitFor(() => expect(play).toHaveFocus());
+			expect(await axe(container)).toHaveNoViolations();
+
+			// Another network: this time it opens.
+			network.channel.blocked = false;
+			fireEvent.click(within(card).getByRole("button", { name: again }));
+			await wait(0);
+			await deliver(network);
+			expect(await screen.findByTestId("instruction")).toBeInTheDocument();
+			expect(router.state.location.pathname).toBe(roomPath);
+		},
+	);
+
+	it.each([
+		[
+			"English",
+			"Still trying. The server can be slow to answer.",
+			"We couldn’t reach the game server",
+		],
+		[
+			"Portuguese",
+			"Ainda tentando. O servidor pode demorar para responder.",
+			"Não conseguimos acessar o servidor do jogo",
+		],
+		[
+			"Spanish",
+			"Seguimos intentándolo. El servidor puede tardar en responder.",
+			"No pudimos acceder al servidor del juego",
+		],
+	] as const)(
+		"says it is still trying the server, then gives up, in %s",
+		async (language, stillTrying, title) => {
+			useSettings.setState({ language });
+			const network = createFakeRoomNetwork();
+			network.channel.signalling = "silent";
+			const { container } = renderRoom(roomPath, network);
+			await screen.findByRole("dialog", {}, { timeout: 10_000 });
+
+			await wait(10_000);
+			expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+				stillTrying,
+			);
+			expect(await axe(container)).toHaveNoViolations();
+
+			await wait(50_000);
+			expect(
+				await screen.findByRole("dialog", { name: title }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+		},
+	);
+
+	it("says so when the Room's network code doesn't load", async () => {
+		const router = createMemoryRouter(
+			appRoutes({
+				showUnfinishedModes: true,
+				historic,
+				roomNetwork: () => Promise.reject(new Error("offline")),
+			}),
+			{ initialEntries: [roomPath] },
+		);
+		render(<RouterProvider router={router} />);
+		expect(
+			await screen.findByRole(
+				"dialog",
+				{ name: "We couldn’t reach the game server" },
+				{ timeout: 10_000 },
+			),
+		).toBeInTheDocument();
 	});
 });
 

@@ -15,7 +15,8 @@ import type { RematchAction } from "./protocol";
  *   for the new game.
  * - `received`: the opponent offered; this side may accept or decline.
  * - `declined`: the opponent declined this side's offer. It may offer again.
- * - `left`: the opponent left the Room. No rematch any more.
+ * - `left`: the opponent left the Room, or lost it. No rematch, unless a
+ *   lost opponent comes back.
  */
 type RematchStatus = "none" | "offered" | "received" | "declined" | "left";
 
@@ -54,13 +55,9 @@ type Rematch = {
 	act: (action: RematchAction) => void;
 	/** Something the opponent did, as it arrived. */
 	heard: (action: RematchAction) => void;
-	/**
-	 * The opponent left the Room. Their leave counts whenever it arrives, even
-	 * mid-game: it is meant. A closed connection counts only on the ledger,
-	 * where no rejoin is coming; mid-game it may be a refresh (#40).
-	 */
+	/** The opponent left the Room, or its connection closed on the ledger. */
 	left: () => void;
-	/** A new game started: no offer stands. */
+	/** A new game started, or the opponent is back: no offer stands. */
 	reset: () => void;
 };
 

@@ -10,6 +10,8 @@ import {
 	defaultRules,
 	playerView,
 } from "../../engine";
+import { type Clock, type RoomTimeouts, createTimer } from "./clock";
+import type { Keep } from "./keep";
 import {
 	type HostMessage,
 	type Intent,
@@ -22,22 +24,60 @@ import {
 	seenBy,
 } from "./protocol";
 import { type RematchControls, createRematch } from "./rematch";
+import { createSignalling } from "./signalling";
+import type { ConnectionReport, EndReason } from "./status";
 import type { Connection, HostTransport } from "./transport";
 
 // The Host's side of a Room. It keeps the whole game, takes one Guest, checks
 // each of the Guest's intents with the engine, and after every change sends
-// the Guest what its seat may see.
+// the Guest what its seat may see. It also keeps the game where a refresh
+// doesn't lose it, and waits for a Guest that drops.
 
 /**
+ * - `connecting`: reaching the signalling server for the first time.
+ * - `couldNotConnect`: it never answered.
  * - `waiting`: the Room is open and no Guest has joined yet.
- * - `playing`: the Guest joined and the game is on.
+ * - `playing`: the Guest is here and the game is on, or over.
  * - `versionsDiffer`: the Guest speaks another protocol version, so the game
  *   doesn't start.
+ * - `reconnecting`: the Guest is away because this side is: it refreshed, or
+ *   lost the signalling server too.
+ * - `opponentReconnecting`: the Guest is away, for a moment so far.
+ * - `opponentDisconnected`: it stayed away. Keep waiting, or end the game?
+ * - `opponentAwaited`: the Host keeps waiting, for as long as it likes.
+ * - `ended`: the Guest ended the game, or the Room couldn't be reclaimed.
  */
-type HostStatus = "waiting" | "playing" | "versionsDiffer";
+type HostStatus =
+	| "connecting"
+	| "couldNotConnect"
+	| "waiting"
+	| "playing"
+	| "versionsDiffer"
+	| "reconnecting"
+	| "opponentReconnecting"
+	| "opponentDisconnected"
+	| "opponentAwaited"
+	| "ended";
+
+/** Everything a refreshed Host needs to carry on with its game. */
+type HostedGame = {
+	/** The seed the game was dealt from, to deal it again when looking into it. */
+	seed: number;
+	state: GameState;
+	/** The last snapshot's number. */
+	sequence: number;
+	/** The Room's games so far, this one included. */
+	game: number;
+	/** The token of the one Guest who may come back. */
+	guestToken: string;
+};
 
 type HostSessionOptions = {
 	transport: HostTransport;
+	clock: Clock;
+	timeouts: RoomTimeouts;
+	/** Where the game is kept across a refresh: one kept there is resumed. */
+	keep: Keep<HostedGame>;
 	/** The game's seed. Never sent: only the Host may know the Deck order. */
 	createSeed?: () => number;
 	rules?: RulesConfig;
@@ -59,12 +99,15 @@ type HostSession = {
 	 * move the Host may not make now.
 	 */
 	move: (intent: Intent) => void;
+	/** Waits on for an opponent that disconnected, with no limit. */
+	keepWaiting: () => void;
 	/**
 	 * Calls `listener` after every change, with the events behind it as the
 	 * Host may see them (none for a change of status). Returns an unsubscribe.
 	 */
 	subscribe: (listener: (events: SeenEvent[]) => void) => () => void;
-} & RematchControls;
+} & ConnectionReport &
+	RematchControls;
 
 /** A fresh seed from the browser's cryptographic random numbers. */
 const randomSeed = (): number =>
@@ -72,59 +115,98 @@ const randomSeed = (): number =>
 
 const createHostSession = ({
 	transport,
+	clock,
+	timeouts,
+	keep,
 	createSeed = randomSeed,
 	rules = defaultRules,
 	version = protocolVersion,
 }: HostSessionOptions): HostSession => {
-	let status: HostStatus = "waiting";
-	let state: GameState | null = null;
-	let sequence = 0;
-	let game = 0;
-	/** The connection that came first: the Room's Guest. */
+	/** The game and everything kept with it, once one is on. */
+	let hosted = keep.load();
+	const over = () => hosted?.state.result != null;
+	let status: HostStatus =
+		hosted === null ? "connecting" : over() ? "playing" : "reconnecting";
+	let stillTrying = false;
+	let endReason: EndReason | null = null;
+	/** The Guest's connection, while it is in the Room. */
 	let guest: Connection | null = null;
+	/** A visitor with another version, while its connection lasts. */
+	let mismatched: Connection | null = null;
+	/** The Host chose to keep waiting for the Guest that is away now. */
+	let keepsWaiting = false;
 	const listeners = new Set<(events: SeenEvent[]) => void>();
+
+	const slow = createTimer(clock);
+	const giveUp = createTimer(clock);
+	const grace = createTimer(clock);
 
 	/** Tells the Host's own listeners about a change. */
 	const notify = (events: SeenEvent[]) => {
 		for (const listener of listeners) listener(events);
+	};
+	const become = (next: HostStatus) => {
+		if (status === next) return;
+		status = next;
+		notify([]);
 	};
 
 	const send = (connection: Connection, message: HostMessage) =>
 		connection.send(message);
 
 	/**
-	 * Tells both sides about a change, each as it may see it. `answers` is the
-	 * id of the Guest's intent behind it, if any.
+	 * Sends the Guest the table as it may see it. `answers` is the id of the
+	 * Guest's intent behind the change, if any.
 	 */
-	const changed = (events: GameEvent[], answers: number | null = null) => {
-		if (guest && state) {
-			sequence += 1;
-			send(guest, {
-				type: "snapshot",
-				sequence,
-				game,
-				view: playerView(state, guestSeat),
-				events: seenBy(events, guestSeat),
-				answers,
-			});
-		}
+	const sendSnapshot = (events: GameEvent[], answers: number | null) => {
+		if (!guest || !hosted) return;
+		send(guest, {
+			type: "snapshot",
+			sequence: hosted.sequence,
+			game: hosted.game,
+			view: playerView(hosted.state, guestSeat),
+			events: seenBy(events, guestSeat),
+			answers,
+		});
+	};
+
+	/** The game changed: keeps it first, then tells both sides. */
+	const changed = (
+		next: HostedGame,
+		events: GameEvent[],
+		answers: number | null = null,
+	) => {
+		hosted = next;
+		keep.save(next);
+		sendSnapshot(events, answers);
 		notify(seenBy(events, hostSeat));
 	};
 
-	const start = () => {
-		state = createGame(createSeed(), rules);
-		game += 1;
+	/** Deals the Room's next game, to the Guest with this token. */
+	const start = (guestToken: string) => {
+		const seed = createSeed();
 		status = "playing";
 		rematch.reset();
-		changed([]);
+		changed(
+			{
+				seed,
+				state: createGame(seed, rules),
+				sequence: (hosted?.sequence ?? 0) + 1,
+				game: (hosted?.game ?? 0) + 1,
+				guestToken,
+			},
+			[],
+		);
 	};
 
 	const rematch = createRematch({
 		send: (action: RematchAction) => {
 			if (guest) send(guest, { type: "rematch", action });
 		},
-		over: () => state?.result != null,
-		agreed: start,
+		over,
+		agreed: () => {
+			if (hosted) start(hosted.guestToken);
+		},
 		// The game didn't change: the Guest hears of a rematch from its
 		// messages, and only the Host's own screen needs telling.
 		changed: () => notify([]),
@@ -132,27 +214,109 @@ const createHostSession = ({
 
 	/** Applies a move for one seat; throws if it isn't legal. */
 	const apply = (seat: Seat, intent: Intent, answers: number | null) => {
-		if (!state) throw new Error("The game hasn't started");
-		const result = applyMove(state, { ...intent, seat });
-		state = result.state;
-		changed(result.events, answers);
+		if (!hosted) throw new Error("The game hasn't started");
+		const { state, events } = applyMove(hosted.state, { ...intent, seat });
+		changed(
+			{ ...hosted, state, sequence: hosted.sequence + 1 },
+			events,
+			answers,
+		);
+	};
+
+	/** Leaves the network for good: nothing more is heard or sent. */
+	const stop = () => {
+		for (const timer of [slow, giveUp, grace]) timer.stop();
+		signalling.stop();
+		guest = null;
+		transport.close();
+	};
+	const end = (reason: EndReason) => {
+		stop();
+		endReason = reason;
+		become("ended");
+	};
+
+	/** The game is on and its Guest isn't here: says whose side that is on. */
+	const guestAway = () => {
+		grace.stop();
+		if (over()) return;
+		if (!signalling.up) become("reconnecting");
+		else if (keepsWaiting) become("opponentAwaited");
+		else {
+			become("opponentReconnecting");
+			grace.start(timeouts.opponentGraceFor, () =>
+				become("opponentDisconnected"),
+			);
+		}
+	};
+
+	const signalling = createSignalling({
+		clock,
+		timeouts,
+		open: ({ open, lost }) => transport.open({ open, lost, accept }),
+		reached: () => {
+			slow.stop();
+			giveUp.stop();
+			stillTrying = false;
+			if (status === "connecting") become("waiting");
+			else if (hosted && !guest && status !== "versionsDiffer") guestAway();
+		},
+		lost: () => {
+			// The server only introduces visitors: a Guest already here stays.
+			if (hosted && !guest && status !== "versionsDiffer") guestAway();
+		},
+	});
+
+	/** A visitor says which version it speaks, and who it is. */
+	const admit = (connection: Connection, hello: number, token: string) => {
+		const taken = hosted !== null;
+		if (hosted && hosted.guestToken !== token) {
+			// No spectators, no second Guest.
+			send(connection, { type: "roomFull" });
+			connection.close();
+			return;
+		}
+		send(connection, { type: "hello", version });
+		if (hello !== version) {
+			mismatched = connection;
+			grace.stop();
+			become("versionsDiffer");
+			return;
+		}
+		// The same Guest on another page, or back before its old connection
+		// was missed: the new one counts.
+		const before = guest;
+		guest = connection;
+		mismatched = null;
+		if (before) {
+			send(before, { type: "roomFull" });
+			before.close();
+		}
+		if (!taken) {
+			start(token);
+			return;
+		}
+		grace.stop();
+		keepsWaiting = false;
+		status = "playing";
+		rematch.reset();
+		sendSnapshot([], null);
+		notify([]);
 	};
 
 	const fromGuest = (connection: Connection, data: unknown) => {
 		const message = readGuestMessage(data);
 		if (!message) return;
+		if (message.type === "hello") {
+			// Over the Guest's own connection, it only asks how things stand.
+			if (connection === guest) sendSnapshot([], null);
+			else if (connection !== mismatched)
+				admit(connection, message.version, message.token);
+			return;
+		}
+		if (connection !== guest) return;
 		switch (message.type) {
-			case "hello":
-				if (status !== "waiting") return;
-				if (message.version !== version) {
-					status = "versionsDiffer";
-					changed([]);
-					return;
-				}
-				start();
-				return;
 			case "intent":
-				if (status !== "playing") return;
 				try {
 					apply(guestSeat, message.intent, message.id);
 				} catch (error) {
@@ -165,58 +329,74 @@ const createHostSession = ({
 				}
 				return;
 			case "rematch":
-				if (status === "playing") rematch.heard(message.action);
+				rematch.heard(message.action);
 				return;
 			case "leave":
-				if (status === "playing") rematch.left();
+				keep.forget();
+				if (over()) rematch.left();
+				else end("opponentEnded");
 				return;
 		}
 	};
 
-	transport.listen((connection) => ({
-		open: () => {
-			if (guest) {
-				// The Room already has its Guest: no spectators, no second Guest.
-				send(connection, { type: "roomFull" });
-				connection.close();
-				return;
+	const accept = (connection: Connection) => {
+		const gone = () => {
+			if (connection === guest) {
+				guest = null;
+				// On the ledger there is no game to wait for: the Guest has left,
+				// unless it comes back.
+				if (over()) rematch.left();
+				guestAway();
+			} else if (connection === mismatched) {
+				// It may come back refreshed.
+				mismatched = null;
+				if (hosted) guestAway();
+				else become("waiting");
 			}
-			guest = connection;
-			send(connection, { type: "hello", version });
-		},
-		receive: (data) => {
-			if (connection === guest) fromGuest(connection, data);
-		},
-		close: () => {
-			if (connection !== guest) return;
-			// On the ledger, a Guest whose connection closed has left the Room,
-			// even if its leave never arrived.
-			if (state?.result != null) rematch.left();
-			// A Guest that leaves before the game starts frees the Room, even one
-			// with another version: it may come back refreshed. Once the game is
-			// on, its seat stays taken (rejoining comes with #40).
-			if (state !== null) return;
-			guest = null;
-			if (status === "waiting") return;
-			status = "waiting";
-			changed([]);
-		},
-		// Connection problems and their Room states come with #40.
-		error: () => {},
-	}));
+		};
+		return {
+			// The visitor says hello first, and gets its answer then.
+			open: () => {},
+			receive: (data: unknown) => fromGuest(connection, data),
+			close: gone,
+			error: gone,
+		};
+	};
+
+	if (hosted === null) {
+		slow.start(timeouts.signallingStillTryingAfter, () => {
+			stillTrying = true;
+			notify([]);
+		});
+		giveUp.start(timeouts.signallingGiveUpAfter, () => {
+			stop();
+			become("couldNotConnect");
+		});
+	} else if (!over())
+		giveUp.start(timeouts.reclaimGiveUpAfter, () => end("roomLost"));
+	signalling.reach();
 
 	return {
 		get status() {
 			return status;
 		},
+		get stillTrying() {
+			return stillTrying;
+		},
+		get unreached() {
+			return status === "couldNotConnect" ? "server" : null;
+		},
+		get endReason() {
+			return endReason;
+		},
 		get view() {
-			return state && playerView(state, hostSeat);
+			return hosted && playerView(hosted.state, hostSeat);
 		},
 		get state() {
-			return state;
+			return hosted?.state ?? null;
 		},
 		get game() {
-			return game;
+			return hosted?.game ?? 0;
 		},
 		get rematch() {
 			return rematch.status;
@@ -225,6 +405,12 @@ const createHostSession = ({
 			if (status !== "playing") throw new Error("The game isn't on");
 			apply(hostSeat, intent, null);
 		},
+		keepWaiting: () => {
+			if (status !== "opponentDisconnected") return;
+			keepsWaiting = true;
+			become("opponentAwaited");
+		},
+		wake: signalling.reach,
 		subscribe: (listener) => {
 			listeners.add(listener);
 			return () => listeners.delete(listener);
@@ -235,10 +421,11 @@ const createHostSession = ({
 		cancelRematch: () => rematch.act("cancel"),
 		leave: () => {
 			if (guest) send(guest, { type: "leave" });
-			transport.close();
+			keep.forget();
+			stop();
 		},
 	};
 };
 
 export { createHostSession };
-export type { HostSession, HostSessionOptions, HostStatus };
+export type { HostSession, HostSessionOptions, HostStatus, HostedGame };

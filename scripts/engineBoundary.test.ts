@@ -168,6 +168,26 @@ describe("the Room sessions' dependencies", () => {
 		const text = readFileSync(file, "utf8");
 		expect(outsideImports(file, text, [sessions, engine, cards])).toEqual([]);
 	});
+
+	// Every timeout runs on the clock a session is given, so tests can advance
+	// it by hand. A call on an object, such as `clock.setTimeout(`, is fine.
+	const browserTime =
+		/(?<![.\w])(?:(?:window|globalThis|self)\.)?(?:setTimeout|setInterval|clearTimeout|clearInterval|Date\.now|performance\.now)\(/;
+
+	it.each(sources)("%s leaves the browser's timers alone", (file) => {
+		expect(readFileSync(file, "utf8")).not.toMatch(browserTime);
+	});
+
+	it("catches every way of reaching them", () => {
+		for (const call of [
+			"setTimeout(run, 1)",
+			"window.setInterval(run, 1)",
+			"const now = Date.now();",
+			"performance.now()",
+		])
+			expect(call).toMatch(browserTime);
+		expect("clock.setTimeout(run, 1)").not.toMatch(browserTime);
+	});
 });
 
 describe("PeerJS stays on the Room's page", () => {
