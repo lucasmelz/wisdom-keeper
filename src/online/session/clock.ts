@@ -24,7 +24,7 @@ type RoomTimeouts = Readonly<
 		| "signallingRetryEvery"
 		| "newGuestGiveUpAfter"
 		| "peerOpenGiveUpAfter"
-		| "rejoinRedialEvery"
+		| "redialEvery"
 		| "rejoinDialGiveUpAfter"
 		| "rejoinGiveUpAfter"
 		| "reclaimGiveUpAfter"

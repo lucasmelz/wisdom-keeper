@@ -45,10 +45,9 @@ type HostMessage =
 	| { type: "hello"; version: number }
 	/**
 	 * After every change, and whenever the Guest is (back) in the Room: the
-	 * Guest's whole player view, what changed it
-	 * (empty when no move did) and a number that counts up by one.
-	 * `answers` is the id of the Guest's intent that made the change, if it was
-	 * one. `game` counts the Room's games from 1: a rematch deals the next.
+	 * Guest's whole player view, what changed it (empty when no move did) and
+	 * a number that counts up by one. `answers` is the id of the Guest's intent
+	 * that made the change, if it was one. `game` counts the Room's games from 1: a rematch deals the next.
 	 */
 	| {
 			type: "snapshot";

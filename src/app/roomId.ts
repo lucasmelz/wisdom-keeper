@@ -1,3 +1,5 @@
+import { randomHex } from "../online/session/randomHex";
+
 // A Room's id, and which Room this browser hosts. Kept apart from the Room's
 // own code (and PeerJS) so the start menu and setup can open a Room cheaply.
 
@@ -10,12 +12,6 @@ type HostedRoom = { id: string; peerToken: string };
 
 /** Where this browser keeps the Room it hosts. */
 const hostedRoomKey = "wisdom-keeper-hosted-room";
-
-/** Random bytes nobody can guess, in hexadecimal. */
-const randomHex = (bytes: number): string =>
-	Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (byte) =>
-		byte.toString(16).padStart(2, "0"),
-	).join("");
 
 /**
  * A new, hard-to-guess Room id, `wisdomkeeper-<random>`. It becomes the

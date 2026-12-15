@@ -268,7 +268,7 @@ const createHostSession = ({
 	});
 
 	/** A visitor says which version it speaks, and who it is. */
-	const admit = (connection: Connection, hello: number, token: string) => {
+	const admit = (connection: Connection, speaks: number, token: string) => {
 		const taken = hosted !== null;
 		if (hosted && hosted.guestToken !== token) {
 			// No spectators, no second Guest.
@@ -276,22 +276,22 @@ const createHostSession = ({
 			connection.close();
 			return;
 		}
+		// The same Guest on another page, or back before its old connection
+		// was missed: the new one counts.
+		if (guest) {
+			send(guest, { type: "roomFull" });
+			guest.close();
+			guest = null;
+		}
 		send(connection, { type: "hello", version });
-		if (hello !== version) {
+		if (speaks !== version) {
 			mismatched = connection;
 			grace.stop();
 			become("versionsDiffer");
 			return;
 		}
-		// The same Guest on another page, or back before its old connection
-		// was missed: the new one counts.
-		const before = guest;
 		guest = connection;
 		mismatched = null;
-		if (before) {
-			send(before, { type: "roomFull" });
-			before.close();
-		}
 		if (!taken) {
 			start(token);
 			return;
@@ -372,8 +372,10 @@ const createHostSession = ({
 			stop();
 			become("couldNotConnect");
 		});
-	} else if (!over())
-		giveUp.start(timeouts.reclaimGiveUpAfter, () => end("roomLost"));
+	} else if (over())
+		// Nobody to offer a rematch to, unless the Guest comes back.
+		rematch.left();
+	else giveUp.start(timeouts.reclaimGiveUpAfter, () => end("roomLost"));
 	signalling.reach();
 
 	return {
@@ -421,7 +423,8 @@ const createHostSession = ({
 		cancelRematch: () => rematch.act("cancel"),
 		leave: () => {
 			if (guest) send(guest, { type: "leave" });
-			keep.forget();
+			// A Room that couldn't be reclaimed may still be, on another try.
+			if (endReason !== "roomLost") keep.forget();
 			stop();
 		},
 	};

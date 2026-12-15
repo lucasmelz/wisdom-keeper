@@ -9,6 +9,7 @@ import {
 } from "../testRoom";
 import { createFakeNetwork } from "./fakeNetwork";
 import type { HostedGame } from "./hostSession";
+import { protocolVersion } from "./protocol";
 
 // How a Room's sessions take a slow, broken or absent network. Every timeout
 // runs on a clock the tests advance by hand. The times are the ones the
@@ -143,6 +144,38 @@ describe("reaching the Host", () => {
 		room.pass(1);
 		expect(guest.status).toBe("couldNotConnect");
 		expect(guest.unreached).toBe("opponent");
+	});
+
+	it("says Couldn't connect, not Room not found, once the Host has turned up", () => {
+		const room = createTestRoom();
+		const guest = room.openGuest();
+		room.pass(1 * second);
+		room.network.blocked = true;
+		room.openHost();
+
+		room.pass(19 * second - 1);
+		expect(guest.status).toBe("joining");
+		room.pass(1);
+		expect(guest.status).toBe("couldNotConnect");
+		expect(guest.unreached).toBe("opponent");
+	});
+
+	it("lets a Guest back into the seat it got without hearing of it", () => {
+		let losing = true;
+		const room = createTestRoom(
+			createFakeNetwork({ lose: (_, { to }) => losing && to === "visitor" }),
+		);
+		const host = room.openHost();
+		const keep = memoryKeep<string>();
+		const guest = room.openGuest({ keep });
+		room.pass(20 * second);
+		expect(guest.status).toBe("couldNotConnect");
+
+		losing = false;
+		const again = room.openGuest({ keep });
+		room.network.deliver();
+		expect(again.status).toBe("playing");
+		expect(host.status).toBe("playing");
 	});
 
 	it("leaves the Room free when a Guest gave up on it", () => {
@@ -472,6 +505,23 @@ describe("a Host whose opponent drops", () => {
 	});
 });
 
+describe("a Guest that comes back with another version", () => {
+	it("shows Versions differ to the Host, whatever becomes of its old connection", () => {
+		const room = playedRoom();
+		const refreshed = room.openGuest({
+			keep: room.guestKeep,
+			version: protocolVersion + 1,
+		});
+		room.network.deliver();
+		expect(refreshed.status).toBe("versionsDiffer");
+		expect(room.host.status).toBe("versionsDiffer");
+
+		room.network.vanish(room.guestTransport);
+		room.pass(10 * second);
+		expect(room.host.status).toBe("versionsDiffer");
+	});
+});
+
 describe("a Host that refreshes", () => {
 	it("resumes the game from what it kept, Hands and scores intact", () => {
 		const room = playedRoom();
@@ -597,6 +647,18 @@ describe("ending a game", () => {
 		expect(again.status).toBe("playing");
 	});
 
+	it("keeps the game of a Host that couldn't reclaim its Room, to try the link again", () => {
+		const room = playedRoom();
+		room.network.vanish(room.network.host);
+		room.network.signalling = "refuses";
+		const lost = room.resumeHost();
+		room.pass(2 * minute);
+		expect(lost.endReason).toBe("roomLost");
+		lost.leave();
+
+		expect(room.hostKeep.load()).not.toBeNull();
+	});
+
 	it("keeps no token of a Room it never got into", () => {
 		const room = createTestRoom();
 		const keep = memoryKeep<string>();
@@ -641,4 +703,20 @@ describe("a drop on the ledger", () => {
 			expect(host.game).toBe(2);
 		},
 	);
+
+	it("offers a refreshed Host no rematch until its opponent is back", () => {
+		const room = playedRoom();
+		room.playOn();
+		room.network.vanish(room.guestTransport);
+		room.network.vanish(room.network.host);
+		const host = room.resumeHost();
+		room.network.deliver();
+		expect(host.rematch).toBe("left");
+		host.offerRematch();
+		expect(host.rematch).toBe("left");
+
+		room.openGuest({ keep: room.guestKeep });
+		room.network.deliver();
+		expect(host.rematch).toBe("none");
+	});
 });

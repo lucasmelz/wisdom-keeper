@@ -64,7 +64,7 @@ const roomTimeouts: RoomTimeouts = {
 	 * How often a rejoining Guest dials the Host again, whatever became of the
 	 * dials before; and how soon a new Guest does after a dial fails.
 	 */
-	rejoinRedialEvery: 2_000,
+	redialEvery: 2_000,
 	/**
 	 * How long a rejoining Guest keeps one dial on its way while it makes
 	 * others: a slow network may take several seconds to open it.

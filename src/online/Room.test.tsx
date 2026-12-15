@@ -825,6 +825,20 @@ describe("a Room whose connection drops", () => {
 
 		expect(chip()).toHaveTextContent("Reconnecting…");
 	});
+
+	it("rejoins a Room it gave up on when the page comes back into view", async () => {
+		const { network } = await renderLostGuest();
+		for (let passed = 0; passed < 122; passed += 1) {
+			await wait(1_000);
+			await deliver(network);
+		}
+		await screen.findByRole("dialog", { name: "The game has ended" });
+
+		document.dispatchEvent(new Event("visibilitychange"));
+		expect(
+			await screen.findByRole("dialog", { name: "Reconnecting…" }),
+		).toBeInTheDocument();
+	});
 });
 
 describe("a Room that can't be reached", () => {

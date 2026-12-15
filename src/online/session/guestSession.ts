@@ -13,6 +13,7 @@ import {
 	type SeenEvent,
 	protocolVersion,
 } from "./protocol";
+import { randomHex } from "./randomHex";
 import { type RematchControls, createRematch } from "./rematch";
 import { createSignalling } from "./signalling";
 import type { ConnectionReport, EndReason, Unreached } from "./status";
@@ -92,12 +93,6 @@ type Dial = {
 	seated: boolean;
 };
 
-/** A token nobody can guess: whoever has it is this Room's Guest. */
-const randomToken = (): string =>
-	Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-		byte.toString(16).padStart(2, "0"),
-	).join("");
-
 const createGuestSession = ({
 	transport,
 	clock,
@@ -106,7 +101,8 @@ const createGuestSession = ({
 	version = protocolVersion,
 }: GuestSessionOptions): GuestSession => {
 	const kept = keep.load();
-	const token = kept ?? randomToken();
+	/** Nobody can guess it: whoever has it is this Room's Guest. */
+	const token = kept ?? randomHex(16);
 	/** True once this Guest has (or had) its seat: it rejoins, not joins. */
 	let known = kept !== null;
 	let status: GuestStatus = known ? "reconnecting" : "connecting";
@@ -124,7 +120,7 @@ const createGuestSession = ({
 	const dialling = new Set<Dial>();
 	/** The dial that opened: the connection in use. */
 	let line: Dial | null = null;
-	/** True when the last dial found no Host with this Room's id. */
+	/** True when the last dial found no Host, until the next one is made. */
 	let hostMissing = false;
 	/** True once this side is done with the network. */
 	let stopped = false;
@@ -159,7 +155,7 @@ const createGuestSession = ({
 		])
 			timer.stop();
 	};
-	/** Leaves the network for good, and forgets a seat it never had. */
+	/** Leaves the network for good. */
 	const stop = () => {
 		stopped = true;
 		stopTimers();
@@ -168,7 +164,6 @@ const createGuestSession = ({
 		line?.giveUp.stop();
 		// The transport closes it once the last message is out.
 		line = null;
-		if (!known) keep.forget();
 		transport.close();
 	};
 	const finish = (last: GuestStatus) => {
@@ -235,10 +230,11 @@ const createGuestSession = ({
 				mine.giveUp.start(timeouts.rejoinDialGiveUpAfter, () => gone(false));
 		};
 		dialling.add(mine);
+		hostMissing = false;
 		waitOnIt();
 		// A dial may go to a Host's page that just went away, and nobody hears
 		// of it. So the next one doesn't wait for this one to fail.
-		if (known) redial.start(timeouts.rejoinRedialEvery, dial);
+		if (known) redial.start(timeouts.redialEvery, dial);
 		mine.connection = transport.connect({
 			open: () => {
 				if (!dialling.has(mine)) return;
@@ -276,7 +272,7 @@ const createGuestSession = ({
 			return;
 		}
 		if (atOnce) dial();
-		else if (!redial.running) redial.start(timeouts.rejoinRedialEvery, dial);
+		else if (!redial.running) redial.start(timeouts.redialEvery, dial);
 	};
 
 	/** Gives rejoining its time, unless it is running already. */
@@ -297,6 +293,7 @@ const createGuestSession = ({
 				slow.stop();
 				stillTrying = false;
 				notFound.start(timeouts.newGuestGiveUpAfter, () => {
+					// A dial still on its way has until `giveUp`, or finds no Host.
 					if (hostMissing) finish("roomNotFound");
 				});
 				giveUp.start(timeouts.peerOpenGiveUpAfter, () =>
@@ -352,7 +349,7 @@ const createGuestSession = ({
 			case "roomFull":
 				// The seat is someone else's, or this Guest's on another page,
 				// which has the token now.
-				if (!mine.seated) known = false;
+				if (!mine.seated) keep.forget();
 				finish("roomFull");
 				return;
 			case "rematch":

@@ -60,7 +60,12 @@ const useRoom = (id: string, openNetwork: () => Promise<RoomNetwork>) => {
 		);
 		// A phone may have let the connection die while the page was away.
 		const onVisible = () => {
-			if (document.visibilityState === "visible") opened?.wake();
+			if (document.visibilityState !== "visible" || !opened) return;
+			// It may even have given up meanwhile, though nobody was looking.
+			const { endReason } = opened.store.getState();
+			if (endReason === "opponentLost" || endReason === "roomLost")
+				setVisit((last) => last + 1);
+			else opened.wake();
 		};
 		document.addEventListener("visibilitychange", onVisible);
 		return () => {
