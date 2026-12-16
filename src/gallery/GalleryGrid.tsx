@@ -147,7 +147,8 @@ const ChapterView = ({
 								}}
 								className="block w-full aspect-[2/3]"
 							/>
-							<span className="flex flex-col gap-0.5">
+							{/* The shadow keeps the text readable over a Card's glow. */}
+							<span className="flex flex-col gap-0.5 [text-shadow:0_0_3px_black,0_1px_6px_black]">
 								<span
 									id={`${headingId}-${id}`}
 									className="text-[13px] lg:text-[15px] font-medium leading-tight text-ink-50 group-hover:text-white"
@@ -156,7 +157,7 @@ const ChapterView = ({
 								</span>
 								<span
 									id={`${headingId}-${id}-meta`}
-									className="hidden sm:block text-xs text-ink-600"
+									className="hidden sm:block text-xs text-ink-600 group-hover:text-ink-100 group-focus:text-ink-100"
 								>
 									{cardMeta(id, language)}
 								</span>
