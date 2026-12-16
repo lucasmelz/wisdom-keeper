@@ -46,6 +46,7 @@ import type { Connection, HostTransport } from "./transport";
  * - `opponentDisconnected`: it stayed away. Keep waiting, or end the game?
  * - `opponentAwaited`: the Host keeps waiting, for as long as it likes.
  * - `ended`: the Guest ended the game, or the Room couldn't be reclaimed.
+ * - `handedOver`: another page of this browser hosts the Room now.
  */
 type HostStatus =
 	| "connecting"
@@ -57,7 +58,8 @@ type HostStatus =
 	| "opponentReconnecting"
 	| "opponentDisconnected"
 	| "opponentAwaited"
-	| "ended";
+	| "ended"
+	| "handedOver";
 
 /** Everything a refreshed Host needs to carry on with its game. */
 type HostedGame = {
@@ -101,6 +103,11 @@ type HostSession = {
 	move: (intent: Intent) => void;
 	/** Waits on for an opponent that disconnected, with no limit. */
 	keepWaiting: () => void;
+	/**
+	 * Leaves the Room to another page of this browser, which goes on with the
+	 * game this one kept. The Guest finds it there by dialling again.
+	 */
+	handOver: () => void;
 	/**
 	 * Calls `listener` after every change, with the events behind it as the
 	 * Host may see them (none for a change of status). Returns an unsubscribe.
@@ -239,8 +246,12 @@ const createHostSession = ({
 	/** The game is on and its Guest isn't here: says whose side that is on. */
 	const guestAway = () => {
 		grace.stop();
-		if (over()) return;
-		if (!signalling.up) become("reconnecting");
+		if (over()) {
+			// On the ledger there is no game to wait for: the Guest has left,
+			// unless it comes back.
+			become("playing");
+			rematch.left();
+		} else if (!signalling.up) become("reconnecting");
 		else if (keepsWaiting) become("opponentAwaited");
 		else {
 			become("opponentReconnecting");
@@ -343,9 +354,6 @@ const createHostSession = ({
 		const gone = () => {
 			if (connection === guest) {
 				guest = null;
-				// On the ledger there is no game to wait for: the Guest has left,
-				// unless it comes back.
-				if (over()) rematch.left();
 				guestAway();
 			} else if (connection === mismatched) {
 				// It may come back refreshed.
@@ -412,6 +420,11 @@ const createHostSession = ({
 			keepsWaiting = true;
 			become("opponentAwaited");
 		},
+		handOver: () => {
+			if (status === "ended") return;
+			stop();
+			become("handedOver");
+		},
 		wake: signalling.reach,
 		subscribe: (listener) => {
 			listeners.add(listener);
@@ -423,8 +436,9 @@ const createHostSession = ({
 		cancelRematch: () => rematch.act("cancel"),
 		leave: () => {
 			if (guest) send(guest, { type: "leave" });
-			// A Room that couldn't be reclaimed may still be, on another try.
-			if (endReason !== "roomLost") keep.forget();
+			// A Room that couldn't be reclaimed may still be, on another try, and
+			// one handed over goes on elsewhere.
+			if (endReason !== "roomLost" && status !== "handedOver") keep.forget();
 			stop();
 		},
 	};

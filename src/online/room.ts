@@ -1,4 +1,5 @@
 import { type StoreApi, createStore } from "zustand/vanilla";
+import { forgetHostedRoom } from "../app/roomId";
 import {
 	IllegalMoveError,
 	type Move,
@@ -16,6 +17,7 @@ import {
 	createTableGame,
 } from "../versus/tableGame";
 import { browserClock } from "./browserClock";
+import { takeRoomOver } from "./hostPage";
 import type { RoomNetwork } from "./network";
 import { roomTimeouts } from "./peer/config";
 import { keepGuestToken, keepHostedGame } from "./roomKeep";
@@ -289,7 +291,11 @@ const createRoom = ({
 			rules,
 		});
 		follow(session, hostSeat, hostDriver(session, take));
-		return { session, keepWaiting: session.keepWaiting };
+		return {
+			session,
+			keepWaiting: session.keepWaiting,
+			stopHosting: takeRoomOver(roomId, session.handOver),
+		};
 	};
 	const openGuest = () => {
 		const session = createGuestSession({
@@ -299,9 +305,10 @@ const createRoom = ({
 		});
 		follow(session, guestSeat, guestDriver(session, take));
 		// Only the Host is asked: a Guest can't tell which side dropped.
-		return { session, keepWaiting: () => {} };
+		return { session, keepWaiting: () => {}, stopHosting: () => {} };
 	};
-	const { session, keepWaiting } = role === "host" ? openHost() : openGuest();
+	const { session, keepWaiting, stopHosting } =
+		role === "host" ? openHost() : openGuest();
 
 	const rematchActions = {
 		offer: session.offerRematch,
@@ -318,8 +325,15 @@ const createRoom = ({
 		close: () => {
 			if (closed) return;
 			closed = true;
-			store.getState().table?.getState().dispose();
+			const { table, game, phase, endReason } = store.getState();
+			table?.getState().dispose();
+			stopHosting();
 			session.leave();
+			// A Room whose game this Host leaves is gone for good: an opponent
+			// still reconnecting must not land in a new game there. One that
+			// couldn't be reclaimed, or goes on in another tab, isn't gone.
+			const lives = phase === "handedOver" || endReason === "roomLost";
+			if (role === "host" && game > 0 && !lives) forgetHostedRoom(roomId);
 		},
 	};
 };

@@ -78,7 +78,7 @@ const HeldUpChip = ({
 
 /**
  * "Your opponent disconnected", over the dimmed table. Keep waiting has
- * focus.
+ * focus, unless "Leave this game?" is open over it and has it already.
  */
 const OpponentDisconnected = ({
 	language,
@@ -94,7 +94,8 @@ const OpponentDisconnected = ({
 	const bodyId = useId();
 	const keepWaiting = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
-		keepWaiting.current?.focus();
+		if (!document.activeElement?.closest('[role="alertdialog"]'))
+			keepWaiting.current?.focus();
 	}, []);
 	return (
 		<dialog

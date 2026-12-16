@@ -160,6 +160,21 @@ describe("reaching the Host", () => {
 		expect(guest.unreached).toBe("opponent");
 	});
 
+	it("blames the server, not the friend or the link, when that is what is gone", () => {
+		const room = createTestRoom();
+		const guest = room.openGuest();
+		// The first dial finds no Host, then this side's own network drops.
+		room.pass(1 * second);
+		room.network.signalling = "refuses";
+		room.network.loseSignalling();
+
+		room.pass(19 * second - 1);
+		expect(guest.status).toBe("joining");
+		room.pass(1);
+		expect(guest.status).toBe("couldNotConnect");
+		expect(guest.unreached).toBe("server");
+	});
+
 	it("lets a Guest back into the seat it got without hearing of it", () => {
 		let losing = true;
 		const room = createTestRoom(
@@ -519,6 +534,48 @@ describe("a Guest that comes back with another version", () => {
 		room.network.vanish(room.guestTransport);
 		room.pass(10 * second);
 		expect(room.host.status).toBe("versionsDiffer");
+	});
+
+	it("gives the Host its ledger back once that Guest is gone", () => {
+		const room = playedRoom();
+		room.playOn();
+		const transport = room.network.visitor();
+		room.openGuest({
+			keep: room.guestKeep,
+			version: protocolVersion + 1,
+			transport,
+		});
+		room.network.deliver();
+		expect(room.host.status).toBe("versionsDiffer");
+
+		room.network.vanish(transport);
+		room.network.deliver();
+		expect(room.host.status).toBe("playing");
+		expect(room.host.rematch).toBe("left");
+	});
+});
+
+describe("a Host whose Room is opened on another of its pages", () => {
+	it("hands it over, and the game goes on there", () => {
+		const room = playedRoom();
+		const before = viewOf(room.guest.view);
+
+		const other = room.resumeHost();
+		room.host.handOver();
+		expect(room.host.status).toBe("handedOver");
+		room.pass(3 * second);
+
+		expect(other.status).toBe("playing");
+		expect(room.guest.status).toBe("playing");
+		expect(room.guest.view).toEqual(before);
+		// The page left behind takes nothing with it when it closes.
+		room.host.leave();
+		room.network.deliver();
+		expect(room.hostKeep.load()).not.toBeNull();
+		expect(room.guest.status).toBe("playing");
+
+		room.playOn(other);
+		expect(room.guest.view?.result).toEqual(other.view?.result);
 	});
 });
 

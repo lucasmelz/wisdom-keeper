@@ -207,6 +207,7 @@ const createGuestSession = ({
 	/** Dials the Host, once the signalling server is there. */
 	const dial = () => {
 		redial.stop();
+		hostMissing = false;
 		if (!signalling.up) {
 			signalling.reach();
 			return;
@@ -230,7 +231,6 @@ const createGuestSession = ({
 				mine.giveUp.start(timeouts.rejoinDialGiveUpAfter, () => gone(false));
 		};
 		dialling.add(mine);
-		hostMissing = false;
 		waitOnIt();
 		// A dial may go to a Host's page that just went away, and nobody hears
 		// of it. So the next one doesn't wait for this one to fail.
@@ -294,10 +294,10 @@ const createGuestSession = ({
 				stillTrying = false;
 				notFound.start(timeouts.newGuestGiveUpAfter, () => {
 					// A dial still on its way has until `giveUp`, or finds no Host.
-					if (hostMissing) finish("roomNotFound");
+					if (hostMissing && signalling.up) finish("roomNotFound");
 				});
 				giveUp.start(timeouts.peerOpenGiveUpAfter, () =>
-					couldNotConnect("opponent"),
+					couldNotConnect(signalling.up ? "opponent" : "server"),
 				);
 				become("joining");
 			}

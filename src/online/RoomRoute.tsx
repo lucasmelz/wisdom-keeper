@@ -218,6 +218,19 @@ const RoomRoute = ({
 				/>
 			);
 		}
+		case "handedOver":
+			return (
+				<RoomStateCard
+					key={phase}
+					language={language}
+					card={strings.openElsewhere}
+					primary={{
+						label: strings.openElsewhere.playHere,
+						onClick: tryAgain,
+					}}
+					secondary={mainMenu}
+				/>
+			);
 		case "playing":
 		case "reconnecting":
 		case "opponentReconnecting":

@@ -60,6 +60,8 @@ type RoomStrings = {
 	};
 	roomFull: StateCard & { startOwn: string };
 	versionsDiffer: StateCard & { refresh: string };
+	/** The Host opened its Room in another tab, which has it now. */
+	openElsewhere: StateCard & { playHere: string };
 };
 
 const roomStrings: Record<Language, RoomStrings> = {
@@ -137,6 +139,12 @@ const roomStrings: Record<Language, RoomStrings> = {
 			body: "You and your friend are on different versions of Wisdom Keeper. Refresh to get the latest, then open the link again.",
 			refresh: "Refresh",
 		},
+		openElsewhere: {
+			kicker: "Open elsewhere",
+			title: "This Room is open in another tab",
+			body: "The Room carries on there. Close this tab, or bring the Room back here.",
+			playHere: "Play here",
+		},
 	},
 	Portuguese: {
 		room: "Sala Online",
@@ -208,6 +216,12 @@ const roomStrings: Record<Language, RoomStrings> = {
 			title: "Suas versões são diferentes",
 			body: "Vocês estão em versões diferentes do Wisdom Keeper. Atualize a página para obter a mais recente e abra o link de novo.",
 			refresh: "Atualizar",
+		},
+		openElsewhere: {
+			kicker: "Aberta em outra aba",
+			title: "Esta Sala está aberta em outra aba",
+			body: "A Sala continua por lá. Feche esta aba ou traga a Sala de volta para cá.",
+			playHere: "Jogar aqui",
 		},
 	},
 	Spanish: {
@@ -287,6 +301,12 @@ const roomStrings: Record<Language, RoomStrings> = {
 			title: "Las versiones no coinciden",
 			body: "Ustedes están en versiones distintas de Wisdom Keeper. Recarga la página para obtener la más reciente y vuelve a abrir el enlace.",
 			refresh: "Recargar",
+		},
+		openElsewhere: {
+			kicker: "Abierta en otra pestaña",
+			title: "Esta Sala está abierta en otra pestaña",
+			body: "La Sala continúa allí. Cierra esta pestaña o trae la Sala de vuelta aquí.",
+			playHere: "Jugar aquí",
 		},
 	},
 };

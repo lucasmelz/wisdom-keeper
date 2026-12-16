@@ -27,6 +27,7 @@ import {
 	offlineRoomNetwork,
 } from "./fakeRoomNetwork";
 import { roomTimeouts } from "./peer/config";
+import { createRoom } from "./room";
 import { createGuestSession } from "./session/guestSession";
 import { type HostSession, createHostSession } from "./session/hostSession";
 import { memoryKeep } from "./testRoom";
@@ -762,6 +763,85 @@ describe("a Room whose connection drops", () => {
 			await waitFor(() =>
 				expect(router.state.location.pathname).toBe("/versus"),
 			);
+		},
+	);
+
+	it("closes the Room for good when the Host ends the game", async () => {
+		const { id, router, dropGuest } = await renderHostGame();
+		await dropGuest();
+		await wait(5_000);
+		fireEvent.click(screen.getByRole("button", { name: "End game" }));
+		await waitFor(() => expect(router.state.location.pathname).toBe("/versus"));
+
+		// Back on the link, no new game waits for the opponent to fall into.
+		await waitFor(() => expect(hostsRoom(id)).toBe(false));
+	});
+
+	it("leaves focus in the leave prompt when the opponent's card comes up", async () => {
+		const { dropGuest } = await renderHostGame();
+		await dropGuest();
+		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		const stay = within(await screen.findByRole("alertdialog")).getByRole(
+			"button",
+			{ name: "Keep playing" },
+		);
+		expect(stay).toHaveFocus();
+
+		await wait(5_000);
+		expect(
+			screen.getByRole("dialog", { name: "Your opponent disconnected" }),
+		).toBeInTheDocument();
+		expect(stay).toHaveFocus();
+	});
+
+	it.each([
+		[
+			"English",
+			"This Room is open in another tab",
+			"The Room carries on there. Close this tab, or bring the Room back here.",
+			"Play here",
+			"Main menu",
+		],
+		[
+			"Portuguese",
+			"Esta Sala está aberta em outra aba",
+			"A Sala continua por lá. Feche esta aba ou traga a Sala de volta para cá.",
+			"Jogar aqui",
+			"Menu principal",
+		],
+		[
+			"Spanish",
+			"Esta Sala está abierta en otra pestaña",
+			"La Sala continúa allí. Cierra esta pestaña o trae la Sala de vuelta aquí.",
+			"Jugar aquí",
+			"Menú principal",
+		],
+	] as const)(
+		"gives the Room up to another tab, and takes it back, in %s",
+		async (language, title, body, playHere, mainMenu) => {
+			const { container, network, id } = await renderHostGame(language);
+			const other = createRoom({
+				roomId: id,
+				role: "host",
+				network: network.browser(),
+			});
+
+			const card = await screen.findByRole("dialog", { name: title });
+			expect(card).toHaveAccessibleDescription(body);
+			const button = within(card).getByRole("button", { name: playHere });
+			await waitFor(() => expect(button).toHaveFocus());
+			expect(
+				within(card).getByRole("link", { name: mainMenu }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+
+			fireEvent.click(button);
+			expect(await screen.findByTestId("instruction")).toBeInTheDocument();
+			await waitFor(() =>
+				expect(other.store.getState().phase).toBe("handedOver"),
+			);
+			other.close();
+			expect(hostsRoom(id)).toBe(true);
 		},
 	);
 
