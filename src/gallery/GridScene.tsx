@@ -1,8 +1,8 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useRef, useState } from "react";
-import type * as THREE from "three";
+import { Suspense, useEffect, useState } from "react";
 import type { CardId } from "../cards";
 import { Card } from "../shared/Card";
+import { CardGlow } from "../shared/CardGlow";
 import { useCardDisplay } from "../shared/useCardDisplay";
 import { type FrameRateWatch, createFrameRateWatch } from "./frameRate";
 import { GalleryLights } from "./lights";
@@ -60,7 +60,7 @@ const FrameRateWatcher = ({
 	return null;
 };
 
-/** A Card on the grid, filling its slot. The active one lifts, tilts and glows. */
+/** A Card on the grid, filling its slot. The active one glows. */
 const GridCard = ({
 	id,
 	slot,
@@ -80,22 +80,10 @@ const GridCard = ({
 	const display = useCardDisplay(id);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only when the Card first shows
 	useEffect(onShown, []);
-	const group = useRef<THREE.Group>(null);
 	const size = slot.width / cardWidth;
-
-	useFrame((_, delta) => {
-		const card = group.current;
-		if (!card) return;
-		const scale = size * (active && !reducedMotion ? 1.05 : 1);
-		const tilt = active && !reducedMotion ? 0.25 : 0;
-		const ease = reducedMotion ? 1 : 1 - 0.001 ** delta;
-		card.scale.setScalar(card.scale.x + (scale - card.scale.x) * ease);
-		card.rotation.y += (tilt - card.rotation.y) * ease;
-	});
 
 	return (
 		<group
-			ref={group}
 			scale={size}
 			position={[
 				slot.left + slot.width / 2,
@@ -103,7 +91,9 @@ const GridCard = ({
 				0,
 			]}
 		>
-			<Card {...display} highlight={active} lowDetail={lowDetail} />
+			<Card {...display} lowDetail={lowDetail}>
+				{active && <CardGlow color="accent" reducedMotion={reducedMotion} />}
+			</Card>
 		</group>
 	);
 };

@@ -1,11 +1,11 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
-import { themeColor } from "../shared/themeColor";
+import { themeColor } from "./themeColor";
 
-// A shining glow around a Card on the Versus table: a soft halo fading out
-// from its edges, a brighter rim close in and a slow pulse. It is drawn in
-// the Card's own space, just behind its front.
+// A shining glow around a Card, on the Versus table and the Gallery grid: a
+// soft halo fading out from its edges, a brighter rim close in and a slow
+// pulse. It is drawn in the Card's own space, just behind its front.
 
 /** A Card before its scale, and how far the halo reaches past its edges. */
 const cardWidth = 5;
@@ -64,7 +64,7 @@ const glowPictures = () => {
 const ignoreRays = () => {};
 
 type CardGlowProps = {
-	/** A theme colour: "accent" for yours, "opponent" for the Computer's. */
+	/** A theme colour: gold "accent", or "opponent" for the Computer's Cards. */
 	color: "accent" | "opponent";
 	/** Still, without the pulse, when motion is reduced. */
 	reducedMotion: boolean;

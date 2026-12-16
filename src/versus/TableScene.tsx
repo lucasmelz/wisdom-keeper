@@ -17,10 +17,10 @@ import {
 	pointsIfPlayed,
 } from "../engine";
 import { Card } from "../shared/Card";
+import { CardGlow } from "../shared/CardGlow";
 import { uiFont } from "../shared/look";
 import { themeColor } from "../shared/themeColor";
 import { useCardDisplay } from "../shared/useCardDisplay";
-import { CardGlow } from "./CardGlow";
 import { CombinationBanner } from "./CombinationBanner";
 import {
 	type Anchors,
