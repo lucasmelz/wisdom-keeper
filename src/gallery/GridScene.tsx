@@ -10,6 +10,8 @@ import { GalleryLights } from "./lights";
 /** The Card's width in world units; the HTML slot it fills sets its scale. */
 const cardWidth = 5;
 const cardHeight = 7.5;
+/** Softer than on the Versus table: the grid's Cards sit close together. */
+const glowIntensity = 0.45;
 
 /**
  * Where a Card's HTML slot sits in the grid's scrolling content, in CSS
@@ -92,7 +94,13 @@ const GridCard = ({
 			]}
 		>
 			<Card {...display} lowDetail={lowDetail}>
-				{active && <CardGlow color="accent" reducedMotion={reducedMotion} />}
+				{active && (
+					<CardGlow
+						color="accent"
+						reducedMotion={reducedMotion}
+						intensity={glowIntensity}
+					/>
+				)}
 			</Card>
 		</group>
 	);

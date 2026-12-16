@@ -70,9 +70,16 @@ type CardGlowProps = {
 	reducedMotion: boolean;
 	/** How far in front of the Card's centre its front is; the glow sits just behind. */
 	depth?: number;
+	/** How strong the light is, from 0 (none) to 1 (full, as on the Versus table). */
+	intensity?: number;
 };
 
-const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
+const CardGlow = ({
+	color,
+	reducedMotion,
+	depth = 0.12,
+	intensity = 1,
+}: CardGlowProps) => {
 	const { halo, rim } = glowPictures();
 	const haloMaterial = useRef<THREE.MeshBasicMaterial>(null);
 	const group = useRef<THREE.Group>(null);
@@ -81,7 +88,8 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 	useFrame(({ clock }) => {
 		if (reducedMotion) return;
 		const beat = (Math.sin(clock.elapsedTime * 3.2) + 1) / 2;
-		if (haloMaterial.current) haloMaterial.current.opacity = 0.6 + 0.2 * beat;
+		if (haloMaterial.current)
+			haloMaterial.current.opacity = (0.6 + 0.2 * beat) * intensity;
 		group.current?.scale.setScalar(1 + 0.04 * beat);
 	});
 
@@ -96,7 +104,7 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 						map={halo}
 						color={tint}
 						transparent
-						opacity={0.8}
+						opacity={0.8 * intensity}
 						depthWrite={false}
 						toneMapped={false}
 						side={THREE.DoubleSide}
@@ -110,7 +118,7 @@ const CardGlow = ({ color, reducedMotion, depth = 0.12 }: CardGlowProps) => {
 						map={rim}
 						color={themeColor("ink-50")}
 						transparent
-						opacity={0.72}
+						opacity={0.72 * intensity}
 						depthWrite={false}
 						toneMapped={false}
 						side={THREE.DoubleSide}
