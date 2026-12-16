@@ -6,7 +6,7 @@ import { HouseIcon, pill, serifFont, uiFont } from "../shared/look";
 import { popup, primaryButton, warmGlow } from "../versus/look";
 import { type StateCard, roomStrings } from "./strings";
 
-// A Room's own screens, before its game is on: the Host's waiting page with
+// A Room's own screens, while no table is up: the Host's waiting page with
 // the Room's link, and the centred card each blocking state shows.
 
 /** "Link copied" stays up this long, in milliseconds. */
@@ -73,14 +73,17 @@ const RoomStateCard = ({
 					>
 						{card.title}
 					</h2>
-					{card.body && (
-						<p
-							id={bodyId}
-							className="m-0 text-base leading-relaxed text-ink-200"
-						>
-							{card.body}
-						</p>
-					)}
+					{/* A live region: Connecting gets its body later. */}
+					<div aria-live="polite" className="empty:-mt-3">
+						{card.body && (
+							<p
+								id={bodyId}
+								className="m-0 text-base leading-relaxed text-ink-200"
+							>
+								{card.body}
+							</p>
+						)}
+					</div>
 					{actions.length > 0 && (
 						<div className="flex flex-wrap justify-center gap-2.5 mt-1.5">
 							{actions.map((action, index) =>

@@ -78,6 +78,8 @@ type TableGameState = {
 	 * waits on its Host). The table is locked meanwhile.
 	 */
 	pending: boolean;
+	/** True while a Room's other side is out of reach: the table takes no move. */
+	locked: boolean;
 	/** What the live region has said for screen readers, oldest first. */
 	said: Said[];
 };
@@ -135,6 +137,8 @@ type TableControl = {
 	setOpponent: (turn: OpponentTurn) => void;
 	/** Locks the table while your move waits to be confirmed, or unlocks it. */
 	setPending: (pending: boolean) => void;
+	/** Locks the table while the opponent is out of reach, or unlocks it. */
+	setLocked: (locked: boolean) => void;
 	/** Runs `run` after `ms` milliseconds, unless the table is disposed first. */
 	later: (ms: number, run: () => void) => void;
 	/** The table as it is now. */
@@ -161,6 +165,8 @@ type TableGameOptions = {
 	view: PlayerView;
 	/** Makes the driver, given what it may do to the table. */
 	drive: (table: TableControl) => TableDriver;
+	/** True when the table opens locked, as a resumed Room's does. */
+	locked?: boolean;
 	/** Plays a sound effect; the shared sound effects unless replaced. */
 	playSound?: (sound: Sound) => void;
 };
@@ -186,10 +192,14 @@ const discarding = (view: PlayerView) =>
 
 /**
  * True when the table takes your input: your turn, no opponent move under
- * way and no move of yours waiting to be confirmed.
+ * way, no move of yours waiting to be confirmed, and the opponent in reach.
  */
-const yourMove = ({ view, you, opponent, pending }: TableGameState) =>
-	view.toAct === you && view.step !== "over" && !opponent.busy && !pending;
+const yourMove = ({ view, you, opponent, pending, locked }: TableGameState) =>
+	view.toAct === you &&
+	view.step !== "over" &&
+	!opponent.busy &&
+	!pending &&
+	!locked;
 
 /**
  * Every face-up Card you can see, in the order E and the arrow keys step
@@ -207,6 +217,7 @@ const createTableGame = ({
 	you,
 	view: firstView,
 	drive,
+	locked = false,
 	playSound = playSharedSound,
 }: TableGameOptions): StoreApi<TableGame> => {
 	const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -270,6 +281,7 @@ const createTableGame = ({
 			},
 			setOpponent: (opponent) => set({ opponent }),
 			setPending: (pending) => set({ pending }),
+			setLocked: (locked) => set({ locked }),
 			later,
 			state: get,
 		});
@@ -296,6 +308,7 @@ const createTableGame = ({
 			formed: null,
 			opponent: { busy: false, takes: null },
 			pending: false,
+			locked,
 			said: [],
 
 			drawDeck: () => {

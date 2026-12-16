@@ -1,6 +1,8 @@
 import { useId } from "react";
 import type { Language } from "../cards";
 import { pill, roundButton, serifFont } from "../shared/look";
+import { type HeldUp, HeldUpChip } from "./HeldUp";
+import { statusChip } from "./look";
 import {
 	type Opponent,
 	opponentLine,
@@ -15,6 +17,8 @@ type Turn =
 	| { kind: "yours"; step: "draw" | "play" | "discard" }
 	/** The opponent's turn, the Computer's or a Room opponent's. */
 	| { kind: "opponent" }
+	/** Nobody's for now: a Room's other side is out of reach. */
+	| { kind: "held" }
 	| { kind: "over" };
 
 type ScoreBarProps = {
@@ -24,6 +28,8 @@ type ScoreBarProps = {
 	/** Who sits across the table: the Computer, or a Room opponent. */
 	against: Opponent;
 	turn: Turn;
+	/** In a Room: what holds the game up, or null. */
+	held?: HeldUp | null;
 	onHelp: () => void;
 	onLeave: () => void;
 };
@@ -80,6 +86,7 @@ const ScoreBar = ({
 	opponent,
 	against: who,
 	turn,
+	held,
 	onHelp,
 	onLeave,
 }: ScoreBarProps) => {
@@ -88,7 +95,10 @@ const ScoreBar = ({
 	const computerId = useId();
 	// The side not on its turn dims; neither does once the game is over.
 	const dim = "opacity-45 transition-opacity";
-	const youDim = turn.kind === "opponent" ? dim : "transition-opacity";
+	const youDim =
+		turn.kind === "opponent" || turn.kind === "held"
+			? dim
+			: "transition-opacity";
 	const computerDim = turn.kind === "yours" ? dim : "transition-opacity";
 	return (
 		<header className="flex items-center gap-5 h-16 px-5 bg-coal-950 border-b border-coal-800">
@@ -114,10 +124,7 @@ const ScoreBar = ({
 				{turn.kind === "opponent" && (
 					// The table's live region says this already: quiet here, so a
 					// screen reader doesn't read it twice.
-					<output
-						aria-live="off"
-						className="flex items-center gap-2 whitespace-nowrap text-sm font-medium px-4 py-[7px] rounded-full bg-opponent/10 text-opponent border border-opponent/30"
-					>
+					<output aria-live="off" className={statusChip}>
 						<span
 							aria-hidden="true"
 							className="size-2 rounded-full bg-opponent"
@@ -125,6 +132,7 @@ const ScoreBar = ({
 						{strings.thinking}
 					</output>
 				)}
+				{held !== undefined && <HeldUpChip language={language} held={held} />}
 			</div>
 			<fieldset
 				aria-labelledby={computerId}

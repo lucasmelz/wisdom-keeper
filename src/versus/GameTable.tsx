@@ -10,6 +10,7 @@ import { pill, roundButton, uiFont } from "../shared/look";
 import { Announcer } from "./Announcer";
 import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
+import { type HeldUp, OpponentDisconnected } from "./HeldUp";
 import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
 import { LeavePrompt } from "./LeavePrompt";
 import { Ledger, type RoomRematch } from "./Ledger";
@@ -30,9 +31,10 @@ import { type TableGame, type TableGameState, yourMove } from "./tableGame";
 /** The warm glow behind the table. */
 const glow = warmGlow("58%");
 
-const turnOf = (state: TableGameState): Turn => {
+const turnOf = (state: TableGameState, held: HeldUp | null): Turn => {
 	const { view, you, opponent } = state;
 	if (view.step === "over") return { kind: "over" };
+	if (held) return { kind: "held" };
 	if (view.toAct !== you || opponent.busy) return { kind: "opponent" };
 	return { kind: "yours", step: view.step };
 };
@@ -59,6 +61,11 @@ type GameTableProps = {
 	onRematch?: () => void;
 	/** In a Room, Rematch is an offer instead, and this is where it stands. */
 	roomRematch?: RoomRematch;
+	/**
+	 * In a Room: what holds the game up, or null. The table it shows is locked
+	 * by its driver.
+	 */
+	held?: HeldUp | null;
 	/** Back to the setup page. */
 	onChangeSettings: () => void;
 };
@@ -175,6 +182,7 @@ const GameTable = ({
 	against,
 	onRematch,
 	roomRematch,
+	held,
 	onChangeSettings,
 }: GameTableProps) => {
 	const state = useStore(store);
@@ -225,11 +233,15 @@ const GameTable = ({
 	const { view, you, selected, enlarged, help, history, formed, opponent } =
 		state;
 	const opponentSeat = otherSeat(you);
-	const turn = turnOf(state);
+	const turn = turnOf(state, held ?? null);
 	const canMove = yourMove(state);
 	const nameOf = (id: string) => cardTexts[language][id]?.name ?? id;
 
 	const instruction = (() => {
+		if (turn.kind === "held")
+			return held?.kind === "reconnecting"
+				? strings.online.heldUp.connectionLost
+				: strings.online.heldUp.waiting;
 		if (turn.kind === "opponent")
 			return formed?.seat === you
 				? strings.instructions.combination
@@ -298,6 +310,14 @@ const GameTable = ({
 					<div className="absolute inset-x-0 top-16 bottom-0 z-10 pointer-events-none bg-linear-to-b from-ground/70 from-60% to-transparent to-80%" />
 				)}
 
+				{turn.kind === "held" && (
+					// The table stays on show under the dim: lightly while this side
+					// reconnects, darker while the opponent is away.
+					<div
+						className={`absolute inset-x-0 top-16 bottom-0 z-10 pointer-events-none ${held?.kind === "reconnecting" ? "bg-ground/25" : "bg-ground/60"}`}
+					/>
+				)}
+
 				<div className="absolute inset-x-0 top-0 z-20">
 					<ScoreBar
 						language={language}
@@ -312,6 +332,7 @@ const GameTable = ({
 						}}
 						against={against}
 						turn={turn}
+						held={held === undefined || turn.kind === "held" ? held : null}
 						onHelp={() => state.setHelp(true)}
 						onLeave={() => void navigate("/")}
 					/>
@@ -359,6 +380,16 @@ const GameTable = ({
 							handLimit={view.rules.handLimit}
 							picked={selected === null ? null : nameOf(selected)}
 							onDiscard={state.confirm}
+						/>
+					</div>
+				)}
+
+				{turn.kind === "held" && held?.kind === "opponentDisconnected" && (
+					<div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-5 pointer-events-none [&>*]:pointer-events-auto">
+						<OpponentDisconnected
+							language={language}
+							onKeepWaiting={held.onKeepWaiting}
+							onEndGame={held.onEndGame}
 						/>
 					</div>
 				)}

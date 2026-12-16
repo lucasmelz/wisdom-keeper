@@ -16,28 +16,16 @@ type FakeRoomNetwork = {
 };
 
 const createFakeRoomNetwork = (
-	channel: FakeNetwork = createFakeNetwork(),
+	channel: FakeNetwork = createFakeNetwork({ signal: queueMicrotask }),
 ): FakeRoomNetwork => ({
 	channel,
 	deliver: channel.deliver,
-	browser: () => {
-		let hosting = false;
-		return {
-			openHost: async () => {
-				hosting = true;
-				return channel.host;
-			},
-			openGuest: async () => channel.visitor(),
-			close: () => {
-				if (hosting) channel.host.close();
-			},
-		};
-	},
+	browser: () => ({ host: channel.hostPage, guest: channel.visitor }),
 });
 
 /**
- * A network that never reaches the signalling server, for tests that open a
- * Room's page without playing in it: the Room stays Connecting.
+ * A network that never loads, for tests that open a Room's page without
+ * playing in it: the Room stays Connecting.
  */
 const offlineRoomNetwork = (): Promise<RoomNetwork> => new Promise(() => {});
 
