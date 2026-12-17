@@ -1,0 +1,6 @@
+# Vite writes its output here, and every file has a content hash in its name:
+# a changed file gets a new name, so a cached copy never goes stale. Keep
+# public files out of this folder (npm run check:dist fails if one is here).
+<IfModule mod_headers.c>
+	Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
