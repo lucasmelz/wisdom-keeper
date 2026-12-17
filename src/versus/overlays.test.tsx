@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { useSettings } from "../app/settings";
 import { axe } from "../test/axe";
 import { DiscardCard } from "./DiscardCard";
-import { LeavePrompt } from "./LeavePrompt";
+import { ComputerLeavePrompt, RoomLeavePrompt } from "./LeavePrompt";
 import { ScoreBar, type ScoreBarProps } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 
@@ -21,9 +22,10 @@ const scoreBar = (props: Partial<ScoreBarProps> = {}) =>
 			against={{ kind: "computer", difficulty: "normal" }}
 			turn={{ kind: "yours", step: "play" }}
 			onHelp={noop}
-			onLeave={noop}
 			{...props}
 		/>,
+		// The Settings menu's Initial menu is a router link.
+		{ wrapper: MemoryRouter },
 	);
 
 describe("scoreboard bar", () => {
@@ -66,17 +68,26 @@ describe("scoreboard bar", () => {
 		);
 	});
 
-	it("opens the shortcuts and leaves the game from its buttons", () => {
+	it('ends with "?" and Settings, and no Leave', () => {
 		const calls: string[] = [];
+		const opened: boolean[] = [];
 		scoreBar({
 			onHelp: () => calls.push("help"),
-			onLeave: () => calls.push("leave"),
+			onSettingsOpen: (open) => opened.push(open),
 		});
 
+		const buttons = screen.getAllByRole("button");
+		expect(buttons.slice(-2).map((button) => button.textContent)).toEqual([
+			"?",
+			"Settings",
+		]);
+		expect(screen.queryByRole("button", { name: /^Leave/ })).toBeNull();
 		screen.getByRole("button", { name: "Keyboard shortcuts (?)" }).click();
-		screen.getByRole("button", { name: "Leave" }).click();
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
 
-		expect(calls).toEqual(["help", "leave"]);
+		expect(calls).toEqual(["help"]);
+		expect(screen.getByRole("group", { name: "Settings" })).toBeVisible();
+		expect(opened).toEqual([false, true]);
 	});
 
 	it("dims the side whose turn it isn't, and neither once the game is over", () => {
@@ -96,7 +107,6 @@ describe("scoreboard bar", () => {
 				against={{ kind: "computer", difficulty: "normal" }}
 				turn={{ kind: "opponent" }}
 				onHelp={noop}
-				onLeave={noop}
 			/>,
 		);
 		expect(dimmed()).toEqual(["You"]);
@@ -109,7 +119,6 @@ describe("scoreboard bar", () => {
 				against={{ kind: "computer", difficulty: "normal" }}
 				turn={{ kind: "over" }}
 				onHelp={noop}
-				onLeave={noop}
 			/>,
 		);
 		expect(dimmed()).toEqual([]);
@@ -121,18 +130,18 @@ describe("scoreboard bar", () => {
 			["Você", "Computador"],
 			"Mão 6 · 2 Combinações",
 			["✓ Comprar, feito", "Jogar", "Descartar"],
-			"Sair",
+			"Definições",
 		],
 		[
 			"Spanish",
 			["Tú", "Computadora"],
 			"Mano 6 · 2 Combinaciones",
 			["✓ Robar, hecho", "Jugar", "Descartar"],
-			"Salir",
+			"Ajustes",
 		],
 	] as const)(
 		"speaks %s",
-		(language, [you, computer], summary, steps, leave) => {
+		(language, [you, computer], summary, steps, settings) => {
 			scoreBar({ language });
 
 			expect(screen.getByRole("group", { name: you })).toBeInTheDocument();
@@ -142,7 +151,9 @@ describe("scoreboard bar", () => {
 			expect(
 				screen.getAllByRole("listitem").map((step) => step.textContent),
 			).toEqual(steps);
-			expect(screen.getByRole("button", { name: leave })).toBeInTheDocument();
+			expect(
+				screen.getByRole("button", { name: settings }),
+			).toBeInTheDocument();
 		},
 	);
 });
@@ -354,43 +365,86 @@ describe("shortcuts sheet", () => {
 });
 
 describe("leave prompt", () => {
-	it("asks to leave, with Keep playing focused", async () => {
-		useSettings.setState({ language: "English" });
-		const calls: string[] = [];
-		const { container } = render(
-			<LeavePrompt
-				onLeave={() => calls.push("leave")}
-				onStay={() => calls.push("stay")}
-			/>,
-		);
+	it.each([
+		[
+			"the Computer",
+			ComputerLeavePrompt,
+			"This game against the Computer will end. You can't come back to it.",
+		],
+		[
+			"a Room",
+			RoomLeavePrompt,
+			"Your opponent will be told that you left, and the game will end.",
+		],
+	] as const)(
+		"asks to leave a game against %s, with Keep playing focused",
+		async (_against, Prompt, body) => {
+			useSettings.setState({ language: "English" });
+			const calls: string[] = [];
+			const { container } = render(
+				<Prompt
+					onLeave={() => calls.push("leave")}
+					onStay={() => calls.push("stay")}
+				/>,
+			);
 
-		const prompt = screen.getByRole("alertdialog", {
-			name: "Leave this game?",
-		});
-		expect(prompt).toHaveAccessibleDescription(
-			"Your progress in this game will be lost.",
-		);
-		expect(
-			within(prompt).getByRole("button", { name: "Keep playing" }),
-		).toHaveFocus();
-		expect(await axe(container)).toHaveNoViolations();
+			const prompt = screen.getByRole("alertdialog", {
+				name: "Leave this game?",
+			});
+			expect(prompt).toHaveAccessibleDescription(body);
+			expect(
+				within(prompt)
+					.getAllByRole("button")
+					.map((button) => button.textContent),
+			).toEqual(["Leave game", "Keep playing"]);
+			expect(
+				within(prompt).getByRole("button", { name: "Keep playing" }),
+			).toHaveFocus();
+			expect(await axe(container)).toHaveNoViolations();
 
-		fireEvent.keyDown(prompt, { key: "Escape" });
-		within(prompt).getByRole("button", { name: "Leave" }).click();
-		expect(calls).toEqual(["stay", "leave"]);
-	});
+			fireEvent.keyDown(prompt, { key: "Escape" });
+			within(prompt).getByRole("button", { name: "Leave game" }).click();
+			expect(calls).toEqual(["stay", "leave"]);
+		},
+	);
 
 	it.each([
-		["Portuguese", "Sair deste jogo?", "Continuar jogando", "Sair"],
-		["Spanish", "¿Salir de esta partida?", "Seguir jugando", "Salir"],
-	] as const)("speaks %s", (language, title, stay, leave) => {
-		useSettings.setState({ language });
-		render(<LeavePrompt onLeave={noop} onStay={noop} />);
+		[
+			"Portuguese",
+			"Sair deste jogo?",
+			"Este jogo contra o Computador vai terminar. Não poderás voltar a ele.",
+			"O teu adversário será avisado de que saíste e o jogo vai terminar.",
+			"Sair do jogo",
+			"Continuar a jogar",
+		],
+		[
+			"Spanish",
+			"¿Salir de esta partida?",
+			"Esta partida contra la Computadora terminará. No podrás volver a ella.",
+			"Se avisará a tu rival de que te has ido y la partida terminará.",
+			"Salir de la partida",
+			"Seguir jugando",
+		],
+	] as const)(
+		"speaks %s",
+		async (language, title, computer, room, leave, stay) => {
+			useSettings.setState({ language });
+			const { container, unmount } = render(
+				<ComputerLeavePrompt onLeave={noop} onStay={noop} />,
+			);
 
-		const prompt = screen.getByRole("alertdialog", { name: title });
-		expect(within(prompt).getByRole("button", { name: stay })).toHaveFocus();
-		expect(
-			within(prompt).getByRole("button", { name: leave }),
-		).toBeInTheDocument();
-	});
+			let prompt = screen.getByRole("alertdialog", { name: title });
+			expect(prompt).toHaveAccessibleDescription(computer);
+			expect(within(prompt).getByRole("button", { name: stay })).toHaveFocus();
+			expect(
+				within(prompt).getByRole("button", { name: leave }),
+			).toBeInTheDocument();
+			expect(await axe(container)).toHaveNoViolations();
+			unmount();
+
+			render(<RoomLeavePrompt onLeave={noop} onStay={noop} />);
+			prompt = screen.getByRole("alertdialog", { name: title });
+			expect(prompt).toHaveAccessibleDescription(room);
+		},
+	);
 });

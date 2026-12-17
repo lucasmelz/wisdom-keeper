@@ -45,7 +45,7 @@ const AppLayout = () => {
 		document.documentElement.lang = htmlLang[language];
 	}, [language]);
 
-	useMusic(musicOn ? music : null);
+	useMusic(music, musicOn);
 
 	return (
 		<main

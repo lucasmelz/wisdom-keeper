@@ -609,31 +609,167 @@ describe("the ledger at the end of the game", () => {
 	});
 });
 
-describe("leaving a game", () => {
-	it("asks to confirm while a game is in progress", async () => {
-		const { router } = await renderVersus(seedWhereFirst(0));
+/** Opens the Settings panel on the table. */
+const openSettings = () => {
+	fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+	return screen.getByRole("group", { name: "Settings" });
+};
 
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+/** Settings, then Initial menu: the way out of a game. */
+const leaveFromSettings = () =>
+	fireEvent.click(
+		within(openSettings()).getByRole("link", { name: "Initial menu" }),
+	);
 
+describe("the Settings menu on the table", () => {
+	it("replaces Leave in the bar", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute(
+			"aria-expanded",
+			"false",
+		);
+		expect(screen.queryByRole("button", { name: "Leave" })).toBeNull();
+	});
+
+	it("switches a setting without making a move", async () => {
+		await renderVersus(seedWhereFirst(0));
+		const before = [currentStep(), instruction()];
+
+		const panel = openSettings();
+		fireEvent.click(within(panel).getByRole("switch", { name: "Music" }));
+		fireEvent.click(
+			within(panel).getByRole("switch", { name: "Reduce motion" }),
+		);
+
+		expect(useSettings.getState()).toMatchObject({
+			music: false,
+			reduceMotion: true,
+		});
+		expect([currentStep(), instruction()]).toEqual(before);
+		expect(panel).toBeVisible();
+	});
+
+	it("works during the Computer's turn", async () => {
+		await renderVersus(seedWhereFirst(1));
+		expect(computerThinking()).toBe(true);
+
+		fireEvent.click(
+			within(openSettings()).getByRole("switch", { name: "Sound effects" }),
+		);
+
+		expect(useSettings.getState().soundEffects).toBe(false);
+		expect(computerThinking()).toBe(true);
+	});
+
+	it("switches the table's language at once", async () => {
+		await renderVersus(seedWhereFirst(0));
+
+		fireEvent.change(
+			within(openSettings()).getByRole("combobox", { name: "Language" }),
+			{ target: { value: "Spanish" } },
+		);
+
+		expect(document.documentElement.lang).toBe("es");
+		expect(screen.getByRole("button", { name: "Ajustes" })).toBeInTheDocument();
+		expect(document.querySelector('[aria-current="step"]')).toHaveTextContent(
+			"Robar",
+		);
+	});
+
+	it("keeps the game's keys from the table while it is open", async () => {
+		await renderVersus(seedWhereFirst(0));
+		openSettings();
+
+		for (const key of [
+			"d",
+			"1",
+			"Enter",
+			"p",
+			"e",
+			"h",
+			"t",
+			"+",
+			"ArrowRight",
+		])
+			press(key);
+
+		expect(currentStep()).toBe("Draw");
+		expect(screen.queryByRole("complementary")).toBeNull();
+	});
+
+	it("closes on Escape first, then Escape closes the shortcuts sheet", async () => {
+		await renderVersus(seedWhereFirst(0));
+		press("?");
+		const sheet = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+
+		within(openSettings()).getByRole("switch", { name: "Music" }).focus();
+		press("Escape");
+
+		expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+		expect(sheet).toBeInTheDocument();
+
+		press("Escape");
 		expect(
-			screen.getByRole("alertdialog", { name: "Leave this game?" }),
-		).toBeInTheDocument();
-		fireEvent.click(screen.getByRole("button", { name: "Keep playing" }));
-		expect(router.state.location.pathname).toBe("/versus");
+			screen.queryByRole("dialog", { name: "Keyboard shortcuts" }),
+		).toBeNull();
+	});
+});
 
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+describe("leaving a game", () => {
+	it("asks to confirm Initial menu while a game is in progress", async () => {
+		const { router, container } = await renderVersus(seedWhereFirst(0));
+
+		leaveFromSettings();
+
+		const prompt = screen.getByRole("alertdialog", {
+			name: "Leave this game?",
+		});
+		expect(prompt).toHaveAccessibleDescription(
+			"This game against the Computer will end. You can't come back to it.",
+		);
+		expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
+		expect(await axe(container)).toHaveNoViolations();
+		fireEvent.click(
+			within(prompt).getByRole("button", { name: "Keep playing" }),
+		);
+		expect(router.state.location.pathname).toBe("/versus");
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+
+		leaveFromSettings();
 		fireEvent.click(
 			within(screen.getByRole("alertdialog")).getByRole("button", {
-				name: "Leave",
+				name: "Leave game",
 			}),
 		);
 		await screen.findByText("Click to Start");
 		expect(router.state.location.pathname).toBe("/");
 	});
 
+	it("gives focus back to Settings when Escape keeps playing", async () => {
+		await renderVersus(seedWhereFirst(0));
+		leaveFromSettings();
+
+		press("Escape");
+
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+	});
+
+	it("asks on the browser's Back too", async () => {
+		const { router } = await renderVersus(seedWhereFirst(0));
+
+		await act(() => router.navigate(-1));
+
+		expect(
+			screen.getByRole("alertdialog", { name: "Leave this game?" }),
+		).toBeInTheDocument();
+	});
+
 	it("keeps game keys and Escape for the prompt, wherever focus is", async () => {
 		const { router } = await renderVersus(seedWhereFirst(0));
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		leaveFromSettings();
 		(document.activeElement as HTMLElement | null)?.blur();
 
 		press("d");
@@ -647,10 +783,31 @@ describe("leaving a game", () => {
 	it("ignores game keys while the leave prompt is open", async () => {
 		await renderVersus(seedWhereFirst(0));
 
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		leaveFromSettings();
 		press("d");
 
 		expect(currentStep()).toBe("Draw");
+	});
+
+	it("leaves the setup page without asking", async () => {
+		const { router } = await renderSetup(seedWhereFirst(0));
+
+		leaveFromSettings();
+
+		await screen.findByText("Click to Start");
+		expect(router.state.location.pathname).toBe("/");
+	});
+
+	it("leaves the ledger without asking", async () => {
+		const { router } = await renderVersus(seedWhereFirst(0));
+		playToTheEnd();
+		fireEvent.click(screen.getByRole("button", { name: "See the table" }));
+
+		leaveFromSettings();
+
+		await screen.findByText("Click to Start");
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+		expect(router.state.location.pathname).toBe("/");
 	});
 });
 

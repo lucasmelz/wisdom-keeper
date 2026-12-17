@@ -139,6 +139,18 @@ const press = (key: string) =>
 
 const instruction = () => screen.getByTestId("instruction").textContent;
 
+/** Opens the Settings panel at the top right. */
+const openSettings = () => {
+	fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+	return screen.getByRole("group", { name: "Settings" });
+};
+
+/** Settings, then Initial menu: the way out of a game. */
+const leaveFromSettings = () =>
+	fireEvent.click(
+		within(openSettings()).getByRole("link", { name: "Initial menu" }),
+	);
+
 const currentStep = () =>
 	screen
 		.queryByRole("list", { name: "Your turn" })
@@ -248,6 +260,15 @@ describe("the Host's page", () => {
 		expect(hostsRoom(id)).toBe(false);
 	});
 
+	it("leaves for the start menu from Settings without asking, before the Guest joins", async () => {
+		const { router } = await renderHostPage();
+
+		leaveFromSettings();
+
+		await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+		expect(screen.queryByRole("alertdialog")).toBeNull();
+	});
+
 	it.each([
 		["Portuguese", "Convide alguém", "Copiar link", "Fechar a Sala"],
 		["Spanish", "Invita a alguien", "Copiar enlace", "Cerrar la Sala"],
@@ -314,16 +335,42 @@ describe("the Guest's page", () => {
 		);
 	});
 
-	it("asks before leaving a game in progress", async () => {
-		const { network } = await renderGuestPage();
+	it("asks before leaving a game in progress, and tells the Host on Leave game", async () => {
+		const { network, host, router } = await renderGuestPage();
 		await deliver(network);
 		await table();
 
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		leaveFromSettings();
 
-		expect(
-			await screen.findByRole("alertdialog", { name: "Leave this game?" }),
-		).toBeInTheDocument();
+		const prompt = await screen.findByRole("alertdialog", {
+			name: "Leave this game?",
+		});
+		expect(prompt).toHaveAccessibleDescription(
+			"Your opponent will be told that you left, and the game will end.",
+		);
+		fireEvent.click(within(prompt).getByRole("button", { name: "Leave game" }));
+		await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+		await deliver(network);
+
+		expect(host.endReason).toBe("opponentEnded");
+	});
+
+	it("stays in the game on Keep playing", async () => {
+		const { network, host, router } = await renderGuestPage();
+		await deliver(network);
+		await table();
+
+		leaveFromSettings();
+		fireEvent.click(
+			within(await screen.findByRole("alertdialog")).getByRole("button", {
+				name: "Keep playing",
+			}),
+		);
+		await deliver(network);
+
+		expect(router.state.location.pathname).toMatch(/^\/room\//);
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus();
+		expect(host.endReason).toBeNull();
 	});
 
 	it("plays a whole game with the Host, to the ledger", async () => {
@@ -592,6 +639,37 @@ describe("a Room whose connection drops", () => {
 
 	const chip = () => within(screen.getByRole("banner")).getByRole("status");
 
+	it("opens Settings while the table is locked, and leaves it locked", async () => {
+		await renderLostGuest();
+		const line = instruction();
+
+		const panel = openSettings();
+		fireEvent.click(within(panel).getByRole("switch", { name: "Music" }));
+
+		expect(useSettings.getState().music).toBe(false);
+		expect(chip()).toHaveTextContent("Reconnecting…");
+		expect(instruction()).toBe(line);
+		expect(panel).toBeVisible();
+	});
+
+	it("opens Settings behind the Opponent disconnected card", async () => {
+		const { dropGuest } = await renderHostGame();
+		await dropGuest();
+		await wait(5_000);
+		expect(
+			screen.getByRole("dialog", { name: "Your opponent disconnected" }),
+		).toBeInTheDocument();
+
+		fireEvent.click(
+			within(openSettings()).getByRole("switch", { name: "Sound effects" }),
+		);
+
+		expect(useSettings.getState().soundEffects).toBe(false);
+		expect(
+			screen.getByRole("dialog", { name: "Your opponent disconnected" }),
+		).toBeInTheDocument();
+	});
+
 	it.each([
 		[
 			"English",
@@ -780,7 +858,7 @@ describe("a Room whose connection drops", () => {
 	it("leaves focus in the leave prompt when the opponent's card comes up", async () => {
 		const { dropGuest } = await renderHostGame();
 		await dropGuest();
-		fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+		leaveFromSettings();
 		const stay = within(await screen.findByRole("alertdialog")).getByRole(
 			"button",
 			{ name: "Keep playing" },

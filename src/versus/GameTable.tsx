@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
 import { type StoreApi, useStore } from "zustand";
 import { LeaveGameGuard } from "../app/LeaveGameGuard";
 import { useSettings } from "../app/settings";
@@ -12,7 +11,7 @@ import { DiscardCard } from "./DiscardCard";
 import { EnlargedCard } from "./EnlargedCard";
 import { type HeldUp, OpponentDisconnected } from "./HeldUp";
 import { HistoryDrawer, HistoryTab } from "./HistoryDrawer";
-import { LeavePrompt } from "./LeavePrompt";
+import { ComputerLeavePrompt, RoomLeavePrompt } from "./LeavePrompt";
 import { Ledger, type RoomRematch } from "./Ledger";
 import { ScoreBar, type Turn } from "./ScoreBar";
 import { ShortcutsSheet } from "./ShortcutsSheet";
@@ -68,6 +67,11 @@ type GameTableProps = {
 	held?: HeldUp | null;
 	/** Back to the setup page. */
 	onChangeSettings: () => void;
+	/**
+	 * Runs when the player confirms leaving a game still on, before the page
+	 * goes: a Room tells its opponent.
+	 */
+	onLeaveGame?: () => void;
 };
 
 /** The board view's keys: + and − zoom on the middle of the view, 0 zooms out. */
@@ -184,6 +188,7 @@ const GameTable = ({
 	roomRematch,
 	held,
 	onChangeSettings,
+	onLeaveGame,
 }: GameTableProps) => {
 	const state = useStore(store);
 	const [board] = useState(createBoardView);
@@ -191,7 +196,12 @@ const GameTable = ({
 	const zoomedAll = useStore(board, (view) => view.zoom >= maxZoom - 0.001);
 	const language = useSettings((settings) => settings.language);
 	const reducedMotion = useReducedMotion();
-	const navigate = useNavigate();
+	// The Settings panel: while it is open, the table's keys wait and the bar
+	// sits above every overlay of the table.
+	const [settingsOpen, setSettingsOpen] = useState(false);
+	const settingsOpenNow = useRef(settingsOpen);
+	settingsOpenNow.current = settingsOpen;
+	const settingsButton = useRef<HTMLButtonElement>(null);
 	const strings = tableStrings(language, against.kind);
 	// Shown at the end of the game, until put away to see the table.
 	const [ledgerShown, setLedgerShown] = useState(true);
@@ -208,7 +218,12 @@ const GameTable = ({
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
-			if (ledgerOpenNow.current || leaveKeyAlone(event)) return;
+			if (
+				ledgerOpenNow.current ||
+				settingsOpenNow.current ||
+				leaveKeyAlone(event)
+			)
+				return;
 			const game = store.getState();
 			if (
 				!game.pressKey(event.key) &&
@@ -268,7 +283,14 @@ const GameTable = ({
 			className={`fixed inset-0 overflow-hidden text-ink-100 bg-ground ${uiFont}`}
 			style={glow}
 		>
-			<LeaveGameGuard when={!over} Prompt={LeavePrompt} />
+			<LeaveGameGuard
+				when={!over}
+				Prompt={
+					against.kind === "computer" ? ComputerLeavePrompt : RoomLeavePrompt
+				}
+				onLeave={onLeaveGame}
+				onStay={() => settingsButton.current?.focus()}
+			/>
 			<h1 className="sr-only">{strings.title}</h1>
 			{/* Outside the inert table, so the game's end is read with the ledger. */}
 			<Announcer
@@ -318,7 +340,9 @@ const GameTable = ({
 					/>
 				)}
 
-				<div className="absolute inset-x-0 top-0 z-20">
+				<div
+					className={`absolute inset-x-0 top-0 ${settingsOpen ? "z-[60]" : "z-20"}`}
+				>
 					<ScoreBar
 						language={language}
 						you={{
@@ -334,7 +358,8 @@ const GameTable = ({
 						turn={turn}
 						held={held === undefined || turn.kind === "held" ? held : null}
 						onHelp={() => state.setHelp(true)}
-						onLeave={() => void navigate("/")}
+						settingsButton={settingsButton}
+						onSettingsOpen={setSettingsOpen}
 					/>
 					<p
 						data-testid="instruction"

@@ -9,7 +9,8 @@ import type { Difficulty } from "../engine";
 // Combination reasons (`reasons`), the banner heading (`combinationFormed`),
 // the School column labels (`columnLabel`), the history drawer (`history`),
 // the Combination instruction line (`instructions.combination`), what the
-// live region says (`say`) and the T shortcut's row.
+// live region says (`say`), the T shortcut's row and the leave prompt
+// (`leavePrompt`).
 
 /** One side's moves, as the live region says them. */
 type SaidMoves = {
@@ -93,7 +94,16 @@ type VersusStrings = {
 	done: string;
 	thinking: string;
 	shortcutsButton: string;
-	leave: string;
+	/** "Leave this game?" before leaving a game still on. */
+	leavePrompt: {
+		title: string;
+		/** Against the Computer. */
+		computer: string;
+		/** In a Room. */
+		room: string;
+		leaveGame: string;
+		keepPlaying: string;
+	};
 	discard: {
 		stepOf: string;
 		title: string;
@@ -338,7 +348,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		done: "done",
 		thinking: "Computer is thinking…",
 		shortcutsButton: "Keyboard shortcuts (?)",
-		leave: "Leave",
+		leavePrompt: {
+			title: "Leave this game?",
+			computer:
+				"This game against the Computer will end. You can't come back to it.",
+			room: "Your opponent will be told that you left, and the game will end.",
+			leaveGame: "Leave game",
+			keepPlaying: "Keep playing",
+		},
 		discard: {
 			stepOf: "Step 3 of 3",
 			title: "Discard 1 Card",
@@ -556,7 +573,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		done: "feito",
 		thinking: "O Computador está pensando…",
 		shortcutsButton: "Atalhos de teclado (?)",
-		leave: "Sair",
+		leavePrompt: {
+			title: "Sair deste jogo?",
+			computer:
+				"Este jogo contra o Computador vai terminar. Não poderás voltar a ele.",
+			room: "O teu adversário será avisado de que saíste e o jogo vai terminar.",
+			leaveGame: "Sair do jogo",
+			keepPlaying: "Continuar a jogar",
+		},
 		discard: {
 			stepOf: "Passo 3 de 3",
 			title: "Descartar 1 Carta",
@@ -773,7 +797,14 @@ const versusStrings: Record<Language, VersusStrings> = {
 		done: "hecho",
 		thinking: "La Computadora está pensando…",
 		shortcutsButton: "Atajos de teclado (?)",
-		leave: "Salir",
+		leavePrompt: {
+			title: "¿Salir de esta partida?",
+			computer:
+				"Esta partida contra la Computadora terminará. No podrás volver a ella.",
+			room: "Se avisará a tu rival de que te has ido y la partida terminará.",
+			leaveGame: "Salir de la partida",
+			keepPlaying: "Seguir jugando",
+		},
 		discard: {
 			stepOf: "Paso 3 de 3",
 			title: "Descartar 1 Carta",
