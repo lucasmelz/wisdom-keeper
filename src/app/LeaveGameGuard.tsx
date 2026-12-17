@@ -30,9 +30,15 @@ type LeavePromptProps = {
 const LeaveGameGuard = ({
 	when,
 	Prompt = LeavePrompt,
+	onLeave,
+	onStay,
 }: {
 	when: boolean;
 	Prompt?: ComponentType<LeavePromptProps>;
+	/** Runs on Leave, before the navigation goes on: a Room tells its opponent. */
+	onLeave?: () => void;
+	/** Runs on Keep playing (or Escape), once the prompt has closed. */
+	onStay?: () => void;
 }) => {
 	const shouldBlock: BlockerFunction = ({ currentLocation, nextLocation }) =>
 		when &&
@@ -41,7 +47,18 @@ const LeaveGameGuard = ({
 	const blocker = useBlocker(shouldBlock);
 
 	if (blocker.state !== "blocked") return null;
-	return <Prompt onLeave={blocker.proceed} onStay={blocker.reset} />;
+	return (
+		<Prompt
+			onLeave={() => {
+				onLeave?.();
+				blocker.proceed();
+			}}
+			onStay={() => {
+				blocker.reset();
+				onStay?.();
+			}}
+		/>
+	);
 };
 
 /** The prompt in Historic mode's look, on its parchment. */

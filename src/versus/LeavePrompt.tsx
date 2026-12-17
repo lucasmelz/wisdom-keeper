@@ -1,16 +1,22 @@
 import { useEffect, useId, useRef } from "react";
 import type { LeavePromptProps } from "../app/LeaveGameGuard";
 import { useSettings } from "../app/settings";
-import { shellStrings } from "../app/strings";
 import { pill, serifFont } from "../shared/look";
 import { popup, primaryButton } from "./look";
+import { type Opponent, versusStrings } from "./strings";
 
 /**
- * "Leave this game?" in Versus mode's look, like the shortcuts sheet: a dark
- * card over the dimmed table. Keep playing has focus, and Escape stays.
+ * "Leave this game?" in Versus mode's look: the centred popup over the
+ * dimmed table, saying what leaving does to a game against the Computer or
+ * in a Room. Keep playing has focus, and Escape stays.
  */
-const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
-	const strings = shellStrings[useSettings((settings) => settings.language)];
+const LeavePrompt = ({
+	onLeave,
+	onStay,
+	against,
+}: LeavePromptProps & { against: Opponent["kind"] }) => {
+	const strings =
+		versusStrings[useSettings((settings) => settings.language)].leavePrompt;
 	const titleId = useId();
 	const bodyId = useId();
 	const stay = useRef<HTMLButtonElement>(null);
@@ -34,26 +40,26 @@ const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
 				aria-modal="true"
 				aria-labelledby={titleId}
 				aria-describedby={bodyId}
-				className={`${popup} w-110 gap-4`}
+				className={`${popup} w-110 max-w-[calc(100vw-40px)] items-center gap-4 text-center`}
 			>
 				<h2
 					id={titleId}
 					className={`${serifFont} m-0 text-[26px] font-semibold text-ink-50`}
 				>
-					{strings.leaveTitle}
+					{strings.title}
 				</h2>
 				<p id={bodyId} className="m-0 text-base leading-relaxed text-ink-200">
-					{strings.leaveBody}
+					{against === "computer" ? strings.computer : strings.room}
 				</p>
-				<div className="flex gap-2.5 justify-end mt-2">
-					<button type="button" onClick={onLeave} className={`${pill} h-12`}>
-						{strings.leave}
+				<div className="flex flex-wrap gap-2.5 justify-center mt-2">
+					<button type="button" onClick={onLeave} className={primaryButton}>
+						{strings.leaveGame}
 					</button>
 					<button
 						ref={stay}
 						type="button"
 						onClick={onStay}
-						className={primaryButton}
+						className={`${pill} h-12 px-5`}
 					>
 						{strings.keepPlaying}
 					</button>
@@ -63,4 +69,14 @@ const LeavePrompt = ({ onLeave, onStay }: LeavePromptProps) => {
 	);
 };
 
-export { LeavePrompt };
+/** The prompt for a game against the Computer. */
+const ComputerLeavePrompt = (props: LeavePromptProps) => (
+	<LeavePrompt {...props} against="computer" />
+);
+
+/** The prompt for a game in a Room. */
+const RoomLeavePrompt = (props: LeavePromptProps) => (
+	<LeavePrompt {...props} against="online" />
+);
+
+export { ComputerLeavePrompt, RoomLeavePrompt };

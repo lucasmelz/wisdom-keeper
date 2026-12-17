@@ -255,6 +255,8 @@ const RoomRoute = ({
 					roomRematch={{ status: rematch, act: room.rematch }}
 					held={heldUpBy(phase, room.keepWaiting, toSetup)}
 					onChangeSettings={toSetup}
+					// Tells the opponent before the page goes, not only once it has.
+					onLeaveGame={room.close}
 				/>
 			);
 	}

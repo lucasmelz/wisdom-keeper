@@ -1,4 +1,5 @@
 import {
+	act,
 	fireEvent,
 	render,
 	screen,
@@ -234,6 +235,30 @@ describe("Settings menu", () => {
 		expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
 		await new Promise((resolve) => setTimeout(resolve));
 		expect(other).toHaveFocus();
+	});
+
+	it("keeps the Escape that closes it from the rest of the page", () => {
+		const heard = vi.fn();
+		window.addEventListener("keydown", heard);
+		renderMenu();
+		within(open()).getByRole("switch", { name: "Music" }).focus();
+
+		fireEvent.keyDown(document.activeElement ?? document.body, {
+			key: "Escape",
+		});
+		window.removeEventListener("keydown", heard);
+
+		expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
+		expect(heard).not.toHaveBeenCalled();
+	});
+
+	it("closes when focus moves elsewhere", () => {
+		renderMenu();
+		open();
+
+		act(() => screen.getByRole("button", { name: "Elsewhere" }).focus());
+
+		expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
 	});
 
 	it("closes when its button is clicked again", () => {

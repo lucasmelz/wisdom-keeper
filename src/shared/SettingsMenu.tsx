@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useSettings } from "../app/settings";
 import { focusRing } from "../app/styles";
@@ -55,15 +55,25 @@ const Switch = ({
  * the Room's waiting page, with its panel: a link to the start menu, the
  * language and the sound, music and motion switches. Every change is saved
  * and applies at once; the panel stays open so several can be made in one go.
- * It is a group, not an ARIA menu: Tab moves through its controls.
+ * It is a group, not an ARIA menu: Tab moves through its controls. While it
+ * is open, Escape is its own: it closes the panel and nothing else.
  */
 export const SettingsMenu = ({
 	language,
 	className = "",
+	size = "header",
+	buttonRef,
+	onOpenChange,
 }: {
 	language: Language;
 	/** Places the menu in its header. */
 	className?: string;
+	/** "table": 44px tall, to match the table bar's "?" button. */
+	size?: "header" | "table";
+	/** The Settings button, for a parent that gives focus back to it. */
+	buttonRef?: RefObject<HTMLButtonElement | null>;
+	/** Told each time the panel opens or closes. */
+	onOpenChange?: (open: boolean) => void;
 }) => {
 	const strings = settingsStrings[language];
 	const settings = useSettings();
@@ -71,16 +81,31 @@ export const SettingsMenu = ({
 	const animate = !useReducedMotion();
 	const [open, setOpen] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
-	const button = useRef<HTMLButtonElement>(null);
+	const ownButton = useRef<HTMLButtonElement>(null);
+	const button = buttonRef ?? ownButton;
 	const panelId = useId();
 	const languageId = useId();
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: told of open and close only
+	useEffect(() => {
+		onOpenChange?.(open);
+	}, [open]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `button` is a ref
 	useEffect(() => {
 		if (!open) return;
+		// Caught before anything else on the page hears it, so the page's own
+		// Escape (closing a sheet, putting a Card down) waits for the next one.
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key !== "Escape") return;
+			event.preventDefault();
+			event.stopPropagation();
 			setOpen(false);
 			button.current?.focus();
+		};
+		// Focus moving elsewhere, by Tab or to a prompt that opens, closes it.
+		const onFocusIn = (event: FocusEvent) => {
+			if (!root.current?.contains(event.target as Node)) setOpen(false);
 		};
 		const onPointerDown = (event: PointerEvent) => {
 			if (root.current?.contains(event.target as Node)) return;
@@ -94,10 +119,12 @@ export const SettingsMenu = ({
 				}
 			});
 		};
-		document.addEventListener("keydown", onKeyDown);
+		window.addEventListener("keydown", onKeyDown, { capture: true });
+		document.addEventListener("focusin", onFocusIn);
 		document.addEventListener("pointerdown", onPointerDown);
 		return () => {
-			document.removeEventListener("keydown", onKeyDown);
+			window.removeEventListener("keydown", onKeyDown, { capture: true });
+			document.removeEventListener("focusin", onFocusIn);
 			document.removeEventListener("pointerdown", onPointerDown);
 		};
 	}, [open]);
@@ -111,7 +138,7 @@ export const SettingsMenu = ({
 				aria-expanded={open}
 				aria-controls={panelId}
 				onClick={() => setOpen(!open)}
-				className={`inline-flex items-center gap-2 min-h-11 rounded-full border border-coal-550 bg-coal-850 hover:bg-coal-700 px-3.5 sm:py-[11px] sm:px-[18px] font-ui font-medium text-sm sm:text-[15px] text-ink-100 whitespace-nowrap cursor-pointer ${focusRing}`}
+				className={`inline-flex items-center gap-2 min-h-11 rounded-full border border-coal-550 bg-coal-850 hover:bg-coal-700 ${size === "table" ? "h-11 px-[18px] text-[15px]" : "px-3.5 sm:py-[11px] sm:px-[18px] text-sm sm:text-[15px]"} font-ui font-medium text-ink-100 whitespace-nowrap cursor-pointer ${focusRing}`}
 			>
 				<GearIcon />
 				{strings.settings}

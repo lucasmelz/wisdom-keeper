@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { type RefObject, useId } from "react";
 import type { Language } from "../cards";
-import { pill, roundButton, serifFont } from "../shared/look";
+import { SettingsMenu } from "../shared/SettingsMenu";
+import { roundButton, serifFont } from "../shared/look";
 import { type HeldUp, HeldUpChip } from "./HeldUp";
 import { statusChip } from "./look";
 import {
@@ -31,7 +32,10 @@ type ScoreBarProps = {
 	/** In a Room: what holds the game up, or null. */
 	held?: HeldUp | null;
 	onHelp: () => void;
-	onLeave: () => void;
+	/** The Settings button, which gets focus back after the leave prompt. */
+	settingsButton?: RefObject<HTMLButtonElement | null>;
+	/** Told when the Settings panel opens or closes. */
+	onSettingsOpen?: (open: boolean) => void;
 };
 
 const stepOrder = ["draw", "play", "discard"] as const;
@@ -78,7 +82,7 @@ const StepChips = ({
 
 /**
  * The bar across the top of the table: you on the left, the step chips in
- * the middle, the opponent on the right, then "?" and Leave.
+ * the middle, the opponent on the right, then "?" and Settings.
  */
 const ScoreBar = ({
 	language,
@@ -88,7 +92,8 @@ const ScoreBar = ({
 	turn,
 	held,
 	onHelp,
-	onLeave,
+	settingsButton,
+	onSettingsOpen,
 }: ScoreBarProps) => {
 	const strings = tableStrings(language, who.kind);
 	const youId = useId();
@@ -162,9 +167,13 @@ const ScoreBar = ({
 			>
 				?
 			</button>
-			<button type="button" onClick={onLeave} className={pill}>
-				{strings.leave}
-			</button>
+			<SettingsMenu
+				language={language}
+				size="table"
+				className="shrink-0"
+				buttonRef={settingsButton}
+				onOpenChange={onSettingsOpen}
+			/>
 		</header>
 	);
 };
