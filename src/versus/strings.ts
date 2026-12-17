@@ -159,7 +159,6 @@ type VersusStrings = {
 		/** Names the seal for screen readers. */
 		startLabel: string;
 		keys: string;
-		mainMenu: string;
 	};
 	ledger: {
 		/** Above the result, such as "The ledger · 14 turns each". */
@@ -404,7 +403,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			start: "Start",
 			startLabel: "Start the game",
 			keys: "Enter to start · Tab moves between choices",
-			mainMenu: "Main Menu",
 		},
 		ledger: {
 			eyebrow: (turns) =>
@@ -624,7 +622,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			start: "Começar",
 			startLabel: "Começar o jogo",
 			keys: "Enter para começar · Tab passa entre as escolhas",
-			mainMenu: "Menu Principal",
 		},
 		ledger: {
 			eyebrow: (turns) =>
@@ -843,7 +840,6 @@ const versusStrings: Record<Language, VersusStrings> = {
 			start: "Empezar",
 			startLabel: "Empezar la partida",
 			keys: "Enter para empezar · Tab pasa entre las opciones",
-			mainMenu: "Menú Principal",
 		},
 		ledger: {
 			eyebrow: (turns) =>

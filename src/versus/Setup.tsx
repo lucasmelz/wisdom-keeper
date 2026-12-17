@@ -6,11 +6,11 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Link } from "react-router";
 import { focusRing, titleFontFamily } from "../app/styles";
 import type { Language } from "../cards";
 import type { Difficulty } from "../engine";
-import { HouseIcon, pill, serifFont, uiFont } from "../shared/look";
+import { SettingsMenu } from "../shared/SettingsMenu";
+import { serifFont, uiFont } from "../shared/look";
 import { warmGlow } from "./look";
 import { versusStrings } from "./strings";
 
@@ -200,7 +200,8 @@ const Setup = ({ language, initial, onStart }: SetupProps) => {
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== "Enter") return;
 		const target = event.target instanceof Element ? event.target : null;
-		if (target?.closest("a")) return;
+		// Links and the Settings menu keep Enter for themselves.
+		if (target?.closest("a, [data-settings-menu]")) return;
 		event.preventDefault();
 		// Enter on a choice picks it, then starts.
 		const { field, value } =
@@ -227,10 +228,7 @@ const Setup = ({ language, initial, onStart }: SetupProps) => {
 					>
 						Wisdom Keeper
 					</span>
-					<Link to="/" className={`${pill} ml-auto shrink-0 whitespace-nowrap`}>
-						<HouseIcon />
-						{words.mainMenu}
-					</Link>
+					<SettingsMenu language={language} className="ml-auto shrink-0" />
 				</header>
 
 				<main className="flex flex-col items-center">

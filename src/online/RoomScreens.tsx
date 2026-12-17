@@ -2,7 +2,8 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { titleFontFamily } from "../app/styles";
 import type { Language } from "../cards";
-import { HouseIcon, pill, serifFont, uiFont } from "../shared/look";
+import { SettingsMenu } from "../shared/SettingsMenu";
+import { pill, serifFont, uiFont } from "../shared/look";
 import { popup, primaryButton, warmGlow } from "../versus/look";
 import { type StateCard, roomStrings } from "./strings";
 
@@ -187,10 +188,7 @@ const RoomWaiting = ({
 					>
 						Wisdom Keeper
 					</span>
-					<Link to="/" className={`${pill} ml-auto shrink-0 whitespace-nowrap`}>
-						<HouseIcon />
-						{strings.mainMenu}
-					</Link>
+					<SettingsMenu language={language} className="ml-auto shrink-0" />
 				</header>
 
 				<main className="flex flex-col items-center text-center">

@@ -5,6 +5,7 @@ import { hostNewRoom } from "./roomId";
 import { languages, useSettings } from "./settings";
 import { shellStrings } from "./strings";
 import { focusRing, menuButton, titleFontFamily } from "./styles";
+import { useReduceMotionSwitch } from "./useReducedMotion";
 
 const outlined: CSSProperties = {
 	textShadow:
@@ -110,6 +111,7 @@ const StartMenu = ({
 	const navigate = useNavigate();
 	const settings = useSettings();
 	const strings = shellStrings[settings.language];
+	const reduceMotion = useReduceMotionSwitch();
 	const [menuState, setMenuState] = useState<MenuState>("initial");
 
 	if (!started) {
@@ -216,8 +218,8 @@ const StartMenu = ({
 					/>
 					<Toggle
 						label={strings.reduceMotion}
-						on={settings.reduceMotion}
-						onChange={settings.setReduceMotion}
+						on={reduceMotion.on}
+						onChange={reduceMotion.set}
 					/>
 					<button
 						type="button"

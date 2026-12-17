@@ -455,7 +455,8 @@ describe("the setup page", () => {
 	it("leaves for the main menu", async () => {
 		const { router } = await renderSetup(seedWhereFirst(0));
 
-		fireEvent.click(screen.getByRole("link", { name: "Main Menu" }));
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+		fireEvent.click(screen.getByRole("link", { name: "Initial menu" }));
 
 		await screen.findByText("Click to Start");
 		expect(router.state.location.pathname).toBe("/");
