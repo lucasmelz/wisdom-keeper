@@ -13,7 +13,7 @@ type ShellHandle = {
 };
 
 const menuMusic = "assets/sounds/openingsong.mp3";
-const menuBackground = "assets/initial-screen.jpg";
+const menuBackground = "assets/initial-screen.jpeg";
 
 const useShellMedia = () => {
 	let music: string | null = menuMusic;

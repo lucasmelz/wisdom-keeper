@@ -128,8 +128,8 @@ const StartMenu = ({
 	}
 
 	return (
-		<div className="w-screen h-screen flex flex-col items-center">
-			<div className="text-center text-white mt-[30vh] mb-12">
+		<div className="w-screen h-screen flex flex-col items-center justify-center">
+			<div className="text-center text-white mb-12">
 				<h1 className="text-7xl mb-4" style={titleFont}>
 					Wisdom Keeper
 				</h1>
