@@ -1,8 +1,8 @@
 name: CI
 
 # Pull requests are only checked. A push to `main`, or a manual run on `main`
-# from the Actions tab ("Run workflow"), is checked and then deployed to the
-# GitHub Pages staging site.
+# from the Actions tab ("Run workflow"), is checked and then deployed twice:
+# to the GitHub Pages staging site and to the live site on Hostinger.
 on:
   pull_request:
   push:
@@ -46,7 +46,7 @@ jobs:
           VITE_METERED_DOMAIN: ${{ vars.METERED_DOMAIN }}
           VITE_METERED_API_KEY: ${{ vars.METERED_API_KEY }}
 
-      - name: Check the build works from a sub-path
+      - name: Check the build works from a sub-path and caches right
         run: npm run check:dist
 
       - name: Upload the build for GitHub Pages
@@ -55,7 +55,18 @@ jobs:
         with:
           path: dist
 
-  deploy:
+      - name: Upload the build for Hostinger
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          # The .htaccess files that set caching on Hostinger.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  pages:
     name: Deploy to GitHub Pages
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -70,3 +81,67 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # The live site. Only this job sees the SSH key: it lives on the `production`
+  # Environment, which only `main` may use, and the job runs no code from the
+  # repository or npm, only rsync on the build. Setup: see the README.
+  hostinger:
+    name: Deploy to Hostinger
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          missing=()
+          for name in SSH_HOST SSH_PORT SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DEPLOY_PATH; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Not set on the production Environment: ${missing[*]}. See \"Live site on Hostinger\" in the README."
+            exit 1
+          fi
+
+          umask 077
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          # Only Hostinger's own host key is trusted: no trust on first use.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host hostinger
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+
+      # No --delete: files from earlier deploys stay on the server, so a tab
+      # opened before this deploy can still load its lazy chunks. index.html
+      # goes last, once every file it names is there. --checksum skips files
+      # whose content hasn't changed. The site has no PHP, and the server runs
+      # it, so a .php file in the build (from a bad dependency, say) is left out.
+      - name: Upload
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          rsync --recursive --compress --checksum --exclude='*.php' --exclude=/index.html dist/ "hostinger:$DEPLOY_PATH/"
+          rsync --compress --checksum dist/index.html "hostinger:$DEPLOY_PATH/"

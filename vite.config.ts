@@ -1,10 +1,14 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { hashedDir } from "./scripts/siteCaching.ts";
 
 // https://vite.dev/config/
 export default defineConfig({
 	base: "./",
+	// Hashed output gets its own folder, apart from public/assets/, so the
+	// server can cache it for a year (public/hashed/.htaccess).
+	build: { assetsDir: hashedDir },
 	plugins: [react(), tailwindcss()],
 	test: {
 		projects: [
