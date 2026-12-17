@@ -57,11 +57,26 @@ describe("Versus setup", () => {
 		expect(
 			screen.getByRole("button", { name: "Start the game" }),
 		).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "Main Menu" })).toHaveAttribute(
-			"href",
-			"/",
+		expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute(
+			"aria-expanded",
+			"false",
 		);
 		expect(await axe(container)).toHaveNoViolations();
+	});
+
+	it("keeps Enter in the Settings menu from starting the game", () => {
+		const onStart = vi.fn();
+		setup({ onStart });
+
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+		fireEvent.keyDown(screen.getByRole("switch", { name: "Music" }), {
+			key: "Enter",
+		});
+		fireEvent.keyDown(screen.getByRole("button", { name: "Settings" }), {
+			key: "Enter",
+		});
+
+		expect(onStart).not.toHaveBeenCalled();
 	});
 
 	it("starts with the choices made", () => {

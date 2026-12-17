@@ -9,7 +9,8 @@ type Settings = {
 	language: Language;
 	music: boolean;
 	soundEffects: boolean;
-	reduceMotion: boolean;
+	/** The player's choice; null follows the OS `prefers-reduced-motion`. */
+	reduceMotion: boolean | null;
 };
 
 type SettingsState = Settings & {
@@ -23,7 +24,7 @@ const defaultSettings: Settings = {
 	language: "English",
 	music: true,
 	soundEffects: true,
-	reduceMotion: false,
+	reduceMotion: null,
 };
 
 const languages: readonly Language[] = ["English", "Portuguese", "Spanish"];
@@ -41,7 +42,9 @@ const validSettings = (stored: unknown): Partial<Settings> => {
 			: {}),
 		...(typeof music === "boolean" ? { music } : {}),
 		...(typeof soundEffects === "boolean" ? { soundEffects } : {}),
-		...(typeof reduceMotion === "boolean" ? { reduceMotion } : {}),
+		...(typeof reduceMotion === "boolean" || reduceMotion === null
+			? { reduceMotion }
+			: {}),
 	};
 };
 
@@ -56,7 +59,17 @@ const useSettings = create<SettingsState>()(
 		}),
 		{
 			name: "wisdom-keeper-settings",
-			version: 1,
+			version: 2,
+			// Version 1 saved Reduce motion as false until the player switched it
+			// on, so a saved false may never have been the player's choice:
+			// follow the OS for it instead.
+			migrate: (stored, version) =>
+				version < 2 &&
+				typeof stored === "object" &&
+				stored !== null &&
+				(stored as Record<string, unknown>).reduceMotion === false
+					? { ...stored, reduceMotion: null }
+					: stored,
 			partialize: ({ language, music, soundEffects, reduceMotion }) => ({
 				language,
 				music,

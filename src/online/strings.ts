@@ -21,8 +21,6 @@ type StateCard = {
 type RoomStrings = {
 	/** Names a page that shows only a state card, for screen readers. */
 	room: string;
-	/** The pill at the top right of the waiting page. */
-	mainMenu: string;
 	/** A state card's button back to the start menu. */
 	menu: string;
 	/** On the Waiting page: the Host shares the Room's link. */
@@ -67,7 +65,6 @@ type RoomStrings = {
 const roomStrings: Record<Language, RoomStrings> = {
 	English: {
 		room: "Online Room",
-		mainMenu: "Main Menu",
 		menu: "Main menu",
 		waiting: {
 			kicker: "Versus · A friend online",
@@ -148,7 +145,6 @@ const roomStrings: Record<Language, RoomStrings> = {
 	},
 	Portuguese: {
 		room: "Sala Online",
-		mainMenu: "Menu Principal",
 		menu: "Menu principal",
 		waiting: {
 			kicker: "Versus · Alguém online",
@@ -226,7 +222,6 @@ const roomStrings: Record<Language, RoomStrings> = {
 	},
 	Spanish: {
 		room: "Sala en Línea",
-		mainMenu: "Menú Principal",
 		menu: "Menú principal",
 		waiting: {
 			kicker: "Versus · Alguien en línea",

@@ -1,8 +1,7 @@
-import { Link } from "react-router";
 import { shellStrings } from "../app/strings";
 import { focusRing, titleFontFamily } from "../app/styles";
 import { type CardKind, type Language, cardTexts } from "../cards";
-import { HouseIcon, pill } from "../shared/look";
+import { SettingsMenu } from "../shared/SettingsMenu";
 import { type GalleryFilter, kindCounts, schools } from "./browse";
 import { schoolColour } from "./schoolColours";
 import { galleryStrings } from "./strings";
@@ -72,13 +71,10 @@ export const GalleryHeader = ({
 						</button>
 					))}
 				</fieldset>
-				<Link
-					to="/"
-					className={`${pill} ml-auto md:ml-0 md:justify-self-end shrink-0`}
-				>
-					<HouseIcon />
-					{shell.mainMenu}
-				</Link>
+				<SettingsMenu
+					language={language}
+					className="ml-auto md:ml-0 md:justify-self-end shrink-0"
+				/>
 			</div>
 			<div className="flex items-center gap-2.5 md:px-10 pb-3 md:py-3.5 md:border-t md:border-coal-850 md:bg-coal-950">
 				<p

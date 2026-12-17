@@ -55,3 +55,47 @@ export const ShareIcon = () => (
 );
 export const PreviousIcon = () => <Icon size={16} d="M10.5 3L5.5 8l5 5" />;
 export const NextIcon = () => <Icon size={16} d="M5.5 3l5 5-5 5" />;
+export const GearIcon = () => (
+	<svg
+		width={16}
+		height={16}
+		viewBox="0 0 16 16"
+		aria-hidden="true"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={1.5}
+		strokeLinecap="round"
+	>
+		<circle cx="8" cy="8" r="2.2" />
+		<path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" />
+	</svg>
+);
+export const GlobeIcon = () => (
+	<svg
+		width={16}
+		height={16}
+		viewBox="0 0 16 16"
+		aria-hidden="true"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={1.4}
+	>
+		<circle cx="8" cy="8" r="6.2" />
+		<path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" />
+	</svg>
+);
+export const ChevronDownIcon = () => (
+	<svg
+		width={12}
+		height={12}
+		viewBox="0 0 12 12"
+		aria-hidden="true"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={1.5}
+		strokeLinecap="round"
+		strokeLinejoin="round"
+	>
+		<path d="M3 4.5l3 3 3-3" />
+	</svg>
+);

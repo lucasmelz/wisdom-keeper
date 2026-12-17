@@ -154,11 +154,12 @@ describe("Gallery grid", () => {
 		expect(glow("Thales of Miletus")).toBe("#2f6a22");
 	});
 
-	it("leads back to the main menu", async () => {
+	it("leads back to the start menu from its Settings menu", async () => {
 		const { router } = renderGallery("/gallery", ["/"]);
 		await grid();
 
-		fireEvent.click(screen.getByRole("link", { name: "Main Menu" }));
+		fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+		fireEvent.click(screen.getByRole("link", { name: "Initial menu" }));
 
 		expect(router.state.location.pathname).toBe("/");
 	});

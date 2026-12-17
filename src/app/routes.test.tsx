@@ -288,6 +288,18 @@ describe("settings", () => {
 		},
 	);
 
+	it("switches <html lang> from the Settings menu of the Versus setup", async () => {
+		renderApp("/versus");
+
+		fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+		fireEvent.change(screen.getByRole("combobox", { name: "Language" }), {
+			target: { value: "Spanish" },
+		});
+
+		expect(document.documentElement.lang).toBe("es");
+		expect(screen.getByRole("button", { name: "Ajustes" })).toBeInTheDocument();
+	});
+
 	it("starts in English with music and sounds on", async () => {
 		renderApp("/");
 		await clickThroughSplash();
@@ -335,6 +347,25 @@ describe("settings", () => {
 		expect(
 			await screen.findByRole("button", { name: "Click to Start" }),
 		).toBeInTheDocument();
+	});
+
+	it("lets the OS decide Reduce Motion where an older save stored it off", async () => {
+		localStorage.setItem(
+			"wisdom-keeper-settings",
+			JSON.stringify({
+				state: { language: "English", music: true, reduceMotion: false },
+				version: 1,
+			}),
+		);
+
+		await reloadApp();
+		const { useSettings: reloadedSettings } = await import("./settings");
+
+		expect(reloadedSettings.getState()).toMatchObject({
+			language: "English",
+			music: true,
+			reduceMotion: null,
+		});
 	});
 
 	it("keeps the valid saved settings and drops the rest", async () => {
